@@ -6,7 +6,8 @@ the worker and database are not deployed by this project.
 - Use the repository root (`./`) as the Vercel Root Directory.
 - `vercel.mjs` configures Vite, `npm run build`, `dist`, API rewrites and SPA
   deep links. Set `KALOSIGHT_BACKEND_ORIGIN` to the HTTPS origin of the API for
-  the target environment. Do not include `/api`, a path, credentials or query.
+  the target environment. Do not include `/api`, a path, credentials, query or
+  trailing slash. The API rewrite uses a deployment-scoped environment reference.
 - The production API origin is `https://kalosight-api-production.up.railway.app`.
   Configure it for Production only; do not share it with preview deployments.
 - Use an isolated staging API, database and worker for preview. Never put secrets

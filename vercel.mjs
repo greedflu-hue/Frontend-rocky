@@ -1,5 +1,3 @@
-import { routes } from '@vercel/config/v1';
-
 const value = process.env.KALOSIGHT_BACKEND_ORIGIN;
 
 if (!value) {
@@ -13,11 +11,11 @@ try {
   throw new Error('KALOSIGHT_BACKEND_ORIGIN must be a valid HTTPS origin.');
 }
 
-if (backend.protocol !== 'https:' || backend.username || backend.password ||
+if (value.endsWith('/') || backend.protocol !== 'https:' || backend.username || backend.password ||
     backend.pathname !== '/' || backend.search || backend.hash ||
     backend.hostname === 'localhost' || backend.hostname.endsWith('.localhost') ||
     backend.hostname.startsWith('127.') || backend.hostname === '[::1]') {
-  throw new Error('KALOSIGHT_BACKEND_ORIGIN must be a non-local HTTPS origin without a path or credentials.');
+  throw new Error('KALOSIGHT_BACKEND_ORIGIN must be a non-local HTTPS origin without a path, credentials or trailing slash.');
 }
 
 export const config = {
@@ -25,8 +23,12 @@ export const config = {
   buildCommand: 'npm run build',
   outputDirectory: 'dist',
   rewrites: [
-    routes.rewrite('/api/:path*', `${backend.origin}/api/:path*`),
-    routes.rewrite('/(.*)', '/index.html'),
+    {
+      source: '/api/:path*',
+      destination: '$KALOSIGHT_BACKEND_ORIGIN/api/:path*',
+      env: ['KALOSIGHT_BACKEND_ORIGIN'],
+    },
+    { source: '/(.*)', destination: '/index.html' },
   ],
   headers: [{
     source: '/api/:path*',
