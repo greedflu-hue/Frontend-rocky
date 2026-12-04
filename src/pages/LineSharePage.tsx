@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import { Notice } from '../components/RetroNotice';
+import { LineCard } from '../features/brand-summary/LinePreview';
+import { forwardLineCard, lineShareToken, type LineFlexMessage } from '../features/brand-summary/lineSharing';
+import type { LineDraft } from '../features/brand-summary/reportText';
+import { errorMessage } from '../lib/presentation';
+
+type SharedCard = { liff_id: string; content: LineFlexMessage; draft: LineDraft; report_url: string };
+type LiffClient = typeof import('@line/liff').default;
+
+export function LineSharePage() {
+  const [data, setData] = useState<SharedCard>();
+  const [client, setClient] = useState<LiffClient>();
+  const [status, setStatus] = useState<'loading' | 'login' | 'ready' | 'sending' | 'sent' | 'cancelled'>('loading');
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(''); setStatus('loading'); setClient(undefined); setData(undefined);
+    async function load() {
+      try {
+        const token = lineShareToken(window.location.search);
+        const card = await api<SharedCard>(`line-share/${encodeURIComponent(token)}/`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setData(card);
+        const { default: sdk } = await import('@line/liff');
+        await sdk.init({ liffId: card.liff_id });
+        if (controller.signal.aborted) return;
+        setClient(sdk); setStatus(sdk.isLoggedIn() ? 'ready' : 'login');
+      } catch (failure) {
+        if (!controller.signal.aborted) setError(errorMessage(failure));
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [attempt]);
+
+  async function share() {
+    if (!client || !data || status === 'sending' || status === 'sent') return;
+    setError(''); setStatus('sending');
+    try {
+      setStatus(await forwardLineCard(client, data.content));
+    } catch (failure) {
+      setError(errorMessage(failure)); setStatus('ready');
+    }
+  }
+
+  return <main className="retro">
+    <section className="home-wrap">
+      <div className="cmp-panel">
+        <h1>ส่งต่อการ์ด KaloSight</h1>
+        <p>เลือกเพื่อน กลุ่ม หรือแชตใน LINE ด้วยตัวเอง การ์ดจะส่งในนามบัญชี LINE ของคุณ ไม่ใช่ OA</p>
+        <p className="cmp-note">หน้านี้เปิดเฉพาะการ์ดสรุปที่ทีมตรวจแล้ว ไม่เปิดรายงานฉบับเต็ม วิดีโอ หรือข้อมูลบัญชี รายงานฉบับเต็มยังต้องเข้าสู่ระบบ KaloSight</p>
+        {error && <Notice>{error}</Notice>}
+        {!error && status === 'loading' && <p role="status">กำลังตรวจการ์ดและเปิด LINE</p>}
+        {data && <LineCard draft={data.draft} reportUrl={data.report_url} />}
+        <div className="cmp-actions">
+          {status === 'login' && <button className="btn btn--primary" type="button"
+            onClick={() => client?.login({ redirectUri: window.location.href })}>เข้าสู่ระบบ LINE เพื่อเลือกผู้รับ</button>}
+          {client && status !== 'login' && <button className="btn btn--primary" type="button"
+            disabled={status === 'loading' || status === 'sending' || status === 'sent'} onClick={() => void share()}>
+            {status === 'sending' ? 'กำลังเปิดตัวเลือกผู้รับ' : status === 'sent' ? 'LINE ยืนยันการส่งต่อแล้ว' : 'เลือกเพื่อน/กลุ่มเพื่อส่งการ์ด'}
+          </button>}
+          {error && !client && <button className="btn" type="button" onClick={() => setAttempt((value) => value + 1)}>ตรวจการ์ดอีกครั้ง</button>}
+        </div>
+        {status === 'sent' && <Notice tone="ok">LINE ยืนยันการส่งต่อแล้ว ไม่ใช่การยืนยันว่าผู้รับอ่านแล้ว</Notice>}
+        {status === 'cancelled' && <Notice tone="warn">ยกเลิกการเลือกผู้รับ ยังไม่ได้ส่งต่อการ์ด</Notice>}
+        <p className="cmp-note">ไม่มีการส่งเมื่อเปิดหน้านี้ และไม่มีการลองส่งซ้ำอัตโนมัติ ไม่รองรับ OpenChat</p>
+      </div>
+    </section>
+  </main>;
+}

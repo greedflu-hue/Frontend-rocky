@@ -106,28 +106,44 @@ export function comparisonShareUrl(origin: string, reportId: string): string | u
 }
 
 export function lineFlexMessage(draft: LineDraft, reportUrl: string) {
-  const text = (value: string, properties: { [key: string]: string | boolean } = {}) => ({
+  const text = (value: string, properties: { [key: string]: string | boolean | number } = {}) => ({
     type: 'text', text: value, wrap: true, ...properties,
   });
+  const alt = `${draft.title} · ${draft.teaser}`;
+  let altText = '';
+  for (const character of alt) {
+    if (altText.length + character.length > 400) break;
+    altText += character;
+  }
   return {
     type: 'flex',
-    altText: truncate(`${draft.title} · ${draft.teaser}`, 399),
+    altText,
     contents: {
-      type: 'bubble',
-      body: {
-        type: 'box', layout: 'vertical', spacing: 'md',
+      type: 'bubble', size: 'mega',
+      header: {
+        type: 'box', layout: 'horizontal', backgroundColor: '#FFD541', paddingAll: '16px',
         contents: [
-          text('CLIP INSIGHT · FOR YOUR TEAM', { size: 'xs', color: '#666666' }),
-          text(draft.title, { weight: 'bold', size: 'lg' }),
-          text(`ช่วงข้อมูล: ${draft.period}`, { size: 'sm', color: '#666666' }),
-          text(draft.teaser, { size: 'sm' }),
+          text('● ●', { size: 'lg', color: '#006B75', flex: 1 }),
+          text(draft.period, { size: 'xs', weight: 'bold', color: '#29251F', align: 'end', flex: 4 }),
+        ],
+      },
+      body: {
+        type: 'box', layout: 'vertical', spacing: 'md', backgroundColor: '#F8EBD0',
+        borderColor: '#29251F', borderWidth: '2px',
+        contents: [
+          text('CLIP INSIGHT · FOR YOUR TEAM', { size: 'xxs', color: '#006B75' }),
+          text(draft.title, { weight: 'bold', size: 'lg', color: '#29251F' }),
+          text(draft.teaser, { size: 'sm', color: '#29251F' }),
           ...(draft.idea ? [text(`ลองกับทีม: ${draft.idea}`, { size: 'sm' })] : []),
-          text('ต้องลงชื่อเข้าใช้เพื่ออ่านรายงาน', { size: 'xs', color: '#666666' }),
+          text('ข้อสังเกตจาก AI ไม่ใช่ข้อพิสูจน์เหตุและผล', { size: 'xxs', color: '#655D50' }),
         ],
       },
       footer: {
-        type: 'box', layout: 'vertical',
-        contents: [{ type: 'button', style: 'primary', action: { type: 'uri', label: draft.action, uri: reportUrl } }],
+        type: 'box', layout: 'vertical', backgroundColor: '#F8EBD0', spacing: 'sm',
+        contents: [
+          { type: 'button', style: 'primary', color: '#D94E17', action: { type: 'uri', label: draft.action, uri: reportUrl } },
+          text('รายงานฉบับเต็มต้องเข้าสู่ระบบ', { size: 'xxs', color: '#655D50', align: 'center' }),
+        ],
       },
     },
   };

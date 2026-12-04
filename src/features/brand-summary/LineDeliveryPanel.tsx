@@ -3,6 +3,10 @@ import { api, post } from '../../api';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Notice } from '../../components/RetroNotice';
 import { errorMessage, formatDate } from '../../lib/presentation';
+import { LineCard } from './LinePreview';
+import type { LineDraft } from './reportText';
+
+type MessageContent = { type: 'text'; text: string } | { type: 'flex'; altText: string };
 
 type Delivery = {
   id: string;
@@ -13,12 +17,19 @@ type Delivery = {
   message: string;
   can_retry: boolean;
   updated_at: string;
+  preview_hash: string;
+  content: MessageContent;
 };
 type LineOptions = {
   available: boolean;
   reason: string;
   text: string;
   preview_hash: string;
+  content: MessageContent;
+  draft: LineDraft;
+  report_url: string;
+  share_url: string;
+  share_reason: string;
   recipients: { key: string; label: string }[];
   deliveries: Delivery[];
 };
@@ -37,8 +48,10 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
   const endpoint = `brand-comparisons/jobs/${jobId}/line/`;
   const selected = options?.recipients.find((item) => item.key === recipient);
   const delivery = options?.deliveries.find((item) => item.recipient_key === recipient);
+  const content = delivery?.content ?? options?.content;
+  const changedCard = delivery?.content.type === 'flex' && delivery.preview_hash !== options?.preview_hash;
   const canSend = !!options?.available && !!selected && ready && !disabled && !sending && !loadError
-    && (!delivery || delivery.can_retry);
+    && !changedCard && (!delivery || delivery.can_retry);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,7 +73,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     setSending(true); setActionError('');
     try {
       await post<Delivery>(endpoint, {
-        confirm: true, recipient_key: recipient, preview_hash: options.preview_hash, retry: !!delivery,
+        confirm: true, recipient_key: recipient, preview_hash: delivery?.preview_hash ?? options.preview_hash, retry: !!delivery,
       });
     } catch (failure) {
       setActionError(`ส่ง LINE ไม่สำเร็จหรือยังยืนยันผลไม่ได้: ${errorMessage(failure)}`);
@@ -71,7 +84,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
   }
 
   return <section className="cmp-panel" aria-labelledby={`line-send-${jobId}`}>
-    <div className="cmp-panel__head"><h3 id={`line-send-${jobId}`}>ส่ง LINE จริง · ข้อความสรุปพร้อมลิงก์</h3></div>
+    <div className="cmp-panel__head"><h3 id={`line-send-${jobId}`}>ส่ง LINE จริง · การ์ดสรุปพร้อมลิงก์</h3></div>
     <p className="cmp-note">ส่งได้เฉพาะรายงานที่ตรวจแล้วและผู้รับที่ผู้ดูแลอนุมัติ ลิงก์ฉบับเต็มยังต้องเข้าสู่ระบบ อาจใช้โควตาข้อความ LINE</p>
     {loadError && <Notice>โหลดสถานะ LINE ไม่สำเร็จ: {loadError}</Notice>}
     {actionError && <Notice>{actionError}</Notice>}
@@ -87,8 +100,15 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
       </div>
       <details className="cmp-line-preview">
         <summary>ตรวจข้อความที่จะส่งจริง</summary>
-        <p className="whitespace-pre-wrap break-words p-4 text-sm">{options.text}</p>
+        {content?.type === 'text' ? <>
+          <p className="cmp-note">คำขอเดิมเป็นข้อความล้วน การลองซ้ำจะไม่เปลี่ยนเป็นการ์ดหรือสร้างรหัสส่งใหม่</p>
+          <p className="whitespace-pre-wrap break-words p-4 text-sm">{content.text}</p>
+        </> : changedCard ? <Notice tone="warn">คำขอเดิมไม่ตรงกับการ์ดปัจจุบัน จึงไม่ให้ลองส่งซ้ำด้วยข้อมูลใหม่</Notice>
+          : <LineCard draft={options.draft} reportUrl={options.report_url} shareUrl={options.share_url} />}
       </details>
+      {options.share_reason && <Notice tone="warn">{options.share_reason}</Notice>}
+      {ready && options.share_url && <a className="btn" href={options.share_url}>เลือกเพื่อน/กลุ่มเพื่อส่งต่อการ์ดผ่าน LINE</a>}
+      <p className="cmp-note">ส่งต่อผ่าน LINE ในนามผู้เลือกผู้รับ ไม่ใช่ OA ส่งอัตโนมัติ คนรับเห็นการ์ดสรุป ส่วนรายงานฉบับเต็มยังต้องเข้าสู่ระบบ</p>
       {!ready && <Notice tone="warn">ตรวจรายงานและเปลี่ยนเป็นพร้อมแชร์ก่อนส่ง</Notice>}
       <div className="cmp-actions">
         <button type="button" className="btn btn--primary" disabled={!canSend} onClick={() => setConfirmation(true)}>

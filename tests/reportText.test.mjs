@@ -102,9 +102,9 @@ test('Flex bubble uses the reviewed report draft and links to the same saved rep
   const texts = message.contents.body.contents.map((item) => item.text);
   assert.ok(texts.includes(draft.title));
   assert.ok(texts.includes(draft.teaser));
-  assert.ok(texts.includes(`ช่วงข้อมูล: ${draft.period}`));
+  assert.ok(message.contents.header.contents.some((item) => item.text === draft.period));
   assert.ok(texts.includes(`ลองกับทีม: ${draft.idea}`));
-  assert.ok(texts.some((text) => text.includes('ลงชื่อเข้าใช้')));
+  assert.ok(message.contents.footer.contents.some((item) => item.text?.includes('เข้าสู่ระบบ')));
   assert.deepEqual(message.contents.footer.contents[0].action, {
     type: 'uri', label: draft.action, uri: 'https://example.com/brand-comparisons?report=report-123',
   });
@@ -114,8 +114,8 @@ test('Flex bubble uses the reviewed report draft and links to the same saved rep
 test('Flex card handles missing ideas and limits long alt text without splitting emoji', () => {
   const draft = lineDraft('## สรุป 3 บรรทัด\n' + '😀'.repeat(500), []);
   const message = lineFlexMessage({ ...draft, title: '😀'.repeat(400) }, 'https://example.com');
-  assert.equal(Array.from(message.altText).length, 400);
-  assert.ok(message.altText.endsWith('…'));
+  assert.equal(message.altText.length, 400);
+  assert.equal(message.altText, '😀'.repeat(200));
   assert.ok(!message.contents.body.contents.some((item) => item.text.startsWith('ลองกับทีม:')));
 });
 

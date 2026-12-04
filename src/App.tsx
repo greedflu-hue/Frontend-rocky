@@ -11,10 +11,18 @@ import { BrandSummaryPage } from './pages/BrandSummaryPage';
 import { ComparisonPage } from './pages/ComparisonPage';
 import { HomePage } from './pages/HomePage';
 import { TrackingPage } from './pages/TrackingPage';
+import { LineSharePage } from './pages/LineSharePage';
 import './styles/retro-theme.css';
 import './styles/retro-system.css';
 
 export function App() {
+  return <Routes>
+    <Route path="/line-share" element={<LineSharePage />} />
+    <Route path="*" element={<AuthenticatedApp />} />
+  </Routes>;
+}
+
+function AuthenticatedApp() {
   const [user, setUser] = useState<User | null>();
   const [registrationEnabled, setRegistrationEnabled] = useState(false);
   const [error, setError] = useState('');

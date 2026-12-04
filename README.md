@@ -35,8 +35,8 @@ the worker and database are not deployed by this project.
 - The model picker displays the summary worker's own heartbeat, separate from
   the Windows scraper and tracking worker. Model listing alone does not prove
   generation, billing or provider quota.
-- Operators can send a reviewed, completed comparison report as a LINE text
-  summary and authenticated report link. The server supplies the exact message
+- Operators can send a reviewed, completed comparison report as a native Retro
+  LINE Flex card and authenticated report link. The server supplies the exact message
   preview and approved recipient aliases; the browser never receives LINE
   tokens or recipient IDs.
 - Set `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_RECIPIENTS_JSON` and
@@ -47,5 +47,20 @@ the worker and database are not deployed by this project.
   failure and uncertain outcomes are persisted. Retries reuse the original
   payload and LINE retry key; accepted messages cannot be resent through this
   flow, and retries expire after 23 hours. Acceptance does not prove receipt/read.
-- Existing Flex preview/copy controls do not send messages. This first sender
-  sends text and a link, not Flex, bulk messages, automatic notifications or LIFF.
+- Existing text deliveries retain their original payload/key after the upgrade;
+  they are not silently resent as Flex. Preview/copy controls alone never send.
+- For user-controlled forwarding, create a LINE Login LIFF app: Full size,
+  endpoint `https://<frontend-origin>/line-share`, `openid` scope, Share target
+  picker enabled, and a published channel for users outside developer roles.
+  Set public `LINE_LIFF_ID` on the API. Missing LIFF configuration is explicit
+  and omits the forwarding button; OA card push still works.
+- `/line-share` does not require a KaloSight session, but requires a signed
+  server-issued link to a reviewed, complete report. Only the card teaser,
+  brand names and period are exposed, not the full report/source data, OA
+  token or recipient IDs. Anyone holding that link can view the card.
+  Unreviewing, deleting or changing the report revokes the old link; it cannot
+  erase messages already sent to LINE. Full reports remain authenticated.
+- The LIFF page uses the official SDK and lets the user choose friends/groups
+  (not OpenChat) through Share target picker. It sends as that user, not as the OA.
+  Opening the page never sends; cancellation is not success, no automatic retry
+  occurs, and a successful SDK result does not prove recipient read/receipt.

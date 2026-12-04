@@ -1,12 +1,18 @@
 import { Link } from 'react-router-dom';
-import { lineDraft } from './reportText';
+import { lineDraft, type LineDraft } from './reportText';
 
 export function LinePreview({ report, brandNames, reportId, dateRange }: {
   report: string; brandNames: string[]; reportId: string; dateRange?: string;
 }) {
   const draft = lineDraft(report, brandNames, dateRange);
+  return <LineCard draft={draft} reportUrl={`/brand-comparisons?report=${encodeURIComponent(reportId)}`} />;
+}
+
+export function LineCard({ draft, reportUrl, shareUrl }: {
+  draft: LineDraft; reportUrl: string; shareUrl?: string;
+}) {
   return <div className="home-phone">
-    <span className="mono">ตัวอย่างการ์ดบนเว็บ · ยังไม่ได้ส่ง LINE</span>
+    <span className="mono">ตัวอย่างข้อมูลการ์ด · LINE อาจจัดหน้าแตกต่างจากเว็บ</span>
     <div className="home-bubble">
       <div className="home-bubble__head" aria-hidden="true">
         <span className="c1" /><span className="c2" /><span className="mono">{draft.period}</span>
@@ -16,7 +22,8 @@ export function LinePreview({ report, brandNames, reportId, dateRange }: {
         <div className="home-bubble__title">{draft.title}</div>
         <p className="home-bubble__text">{draft.teaser}</p>
         {draft.idea && <p className="home-bubble__idea"><strong>ลองกับทีม:</strong> {draft.idea}</p>}
-        <Link className="btn btn--primary" to={`/brand-comparisons?report=${encodeURIComponent(reportId)}`}>{draft.action}</Link>
+        <Link className="btn btn--primary" to={reportUrl}>{draft.action}</Link>
+        {shareUrl && <a className="btn" href={shareUrl}>ส่งต่อให้เพื่อน/กลุ่ม</a>}
       </div>
     </div>
   </div>;
