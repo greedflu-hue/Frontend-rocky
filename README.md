@@ -15,5 +15,9 @@ the worker and database are not deployed by this project.
   Configure it for Production only; do not share it with preview deployments.
 - Use an isolated staging API, database and worker for preview. Never put secrets
   in frontend files or variables prefixed with `VITE_`.
-- Before use, verify deep links, login, cookies, CSRF, API caching and permissions
-  on the deployed preview. This configuration has not been verified on Vercel.
+- Production smoke checks passed on `https://frontend-rocky.vercel.app`: assets,
+  deep links and refresh, JSON health/session APIs, anonymous access denial,
+  Secure CSRF cookies, POST/CSRF checks and uncached independent sessions.
+- Successful account login and authenticated data pages still require a user
+  to sign in directly. AI jobs, workers and report generation were not tested.
+  Preview deployments still require their own isolated API and verification.
