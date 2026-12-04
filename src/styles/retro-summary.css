@@ -1,0 +1,121 @@
+/* Brand summary page: run picker, brand list, brand dialog, saved report view, batch queue, selected reports. */
+
+.retro .sum-head { padding-block: 40px 28px; display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: flex-end; justify-content: space-between; }
+.retro .sum-head__copy { display: grid; gap: 12px; min-width: 0; max-width: 720px; justify-items: start; }
+.retro .sum-head h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+.retro .sum-head__side { display: grid; gap: 14px; justify-items: start; }
+.retro .sum-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.retro .sum-steps .tag[data-done="true"] { background: var(--sage); }
+.retro .sum-steps .tag[aria-current="step"] { background: var(--ink); color: var(--yellow); }
+
+.retro .sum-panel { border: var(--border); background: var(--paper-light); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 28px); margin-bottom: 36px; min-width: 0; }
+.retro .sum-panel h2 { font-size: clamp(1.5rem, 4.5vw, 2rem); }
+.retro .sum-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; margin-bottom: 20px; }
+.retro .sum-panel__head p { max-width: 560px; }
+.retro .sum-run { display: grid; gap: 24px 32px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; }
+.retro .sum-run .field { margin-bottom: 0; }
+.retro .sum-run .select { width: 100%; box-sizing: border-box; }
+.retro .run-picker { position: relative; min-width: 0; }
+.retro .run-picker__trigger { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow-sm); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.retro .run-picker__trigger > span:first-child { flex: 1; min-width: 0; }
+.retro .run-picker__trigger svg { flex: none; transition: transform .18s ease; }
+.retro .run-picker__trigger[aria-expanded="true"] { background: var(--yellow); }
+.retro .run-picker__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.retro .run-picker__trigger:disabled { opacity: .5; cursor: not-allowed; }
+.retro .run-picker__selected { font-size: .75rem; color: #5a4a3a; text-align: right; }
+.retro .run-picker__options { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; max-height: min(360px, 55vh); overflow-y: auto; border: var(--border); background: var(--paper-light); box-shadow: 6px 6px 0 var(--ink); }
+.retro .run-picker__option { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 2px dotted var(--ink); cursor: pointer; }
+.retro .run-picker__option:last-child { border-bottom: 0; }
+.retro .run-picker__option[data-active="true"] { background: var(--yellow); }
+.retro .run-picker__option[aria-selected="true"] .run-picker__number { background: var(--ink); color: var(--yellow); }
+.retro .run-picker__number { flex: none; width: 34px; padding: 4px; border: 2px solid var(--ink); font: 700 .75rem var(--font-mono); text-align: center; }
+.retro .run-picker__details { min-width: 0; flex: 1; display: grid; line-height: 1.4; }
+.retro .run-picker__details > span { font-size: .8rem; }
+.retro .run-picker__details small { color: #5a4a3a; font: .7rem var(--font-mono); overflow-wrap: anywhere; }
+.retro .sum-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.retro .sum-stats .cmp-stat { padding: 12px 14px; }
+.retro .sum-stats .stat__num { font-size: 2rem; }
+.retro .sum-muted { color: #5a4a3a; }
+.retro .sum-search { margin: 0; min-width: min(100%, 260px); }
+.retro .sum-search .input { width: 100%; box-sizing: border-box; }
+
+.retro .sum-toolbar { margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; border: var(--border); background: var(--yellow); padding: 14px 18px; box-shadow: var(--shadow-sm); }
+.retro .sum-toolbar__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.retro .sum-list { margin: 0; padding: 0; list-style: none; border: var(--border); background: var(--paper); }
+.retro .sum-brand { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 220px) 170px; gap: 8px 20px; align-items: center; padding: 10px 18px; border-bottom: 2px dotted var(--ink); cursor: pointer; }
+.retro .sum-brand:last-child { border-bottom: 0; }
+.retro .sum-brand:hover { background: var(--yellow); }
+.retro .sum-brand[data-busy="true"] { cursor: default; }
+.retro .sum-brand[data-current="true"] { background: var(--paper-light); box-shadow: inset 8px 0 0 var(--brick); }
+.retro .sum-check { display: grid; place-items: center; width: 44px; height: 44px; }
+.retro .sum-check input { width: 24px; height: 24px; accent-color: var(--ink); cursor: pointer; }
+.retro .sum-brand__name { font: inherit; font-weight: 600; font-size: 1.125rem; text-align: left; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; color: var(--ink); }
+.retro .sum-brand__name:hover { color: var(--brick); text-decoration: underline; }
+.retro .sum-brand__name:disabled { cursor: not-allowed; }
+.retro .sum-brand__meta { display: block; font-family: var(--font-mono); font-size: .8rem; }
+.retro .sum-brand__coverage small { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: .8rem; }
+.retro .sum-brand__coverage .bar > span { background: var(--moss); }
+.retro .sum-brand__action { justify-self: end; }
+@media (max-width: 720px) {
+  .retro .sum-run { grid-template-columns: minmax(0, 1fr); }
+  .retro .run-picker__selected { display: none; }
+  .retro .sum-brand { grid-template-columns: auto minmax(0, 1fr); }
+  .retro .sum-brand__coverage, .retro .sum-brand__action { grid-column: 2; justify-self: stretch; }
+  .retro .sum-brand__action .btn { width: 100%; box-sizing: border-box; }
+}
+@media (prefers-reduced-motion: reduce) { .retro .run-picker__trigger svg { transition: none; } }
+
+/* brand dialog */
+.retro .sum-dialog { width: min(94%, 760px); max-width: none; max-height: 90dvh; margin: auto; padding: 0; overflow-y: auto; border: var(--border); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+.retro .sum-dialog::backdrop { background: rgba(43, 33, 24, .72); }
+.retro .sum-dialog__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: var(--border); background: var(--paper); }
+.retro .sum-dialog__head h2 { margin-top: 4px; font-size: clamp(1.5rem, 5vw, 2rem); overflow-wrap: anywhere; }
+.retro .sum-dialog__body { padding: 22px; display: grid; gap: 18px; min-width: 0; }
+.retro .sum-box { border: 2px solid var(--ink); background: var(--paper-light); padding: 16px 18px; display: grid; gap: 10px; }
+.retro .sum-box h3 { font-size: 1.25rem; }
+.retro .sum-box ul { margin: 0; padding-left: 1.25rem; list-style: disc; display: grid; gap: 4px; }
+.retro .sum-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.retro .sum-pairs .stat__num { font-size: 2rem; }
+
+/* saved report */
+.retro .sum-report-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border: var(--border); background: var(--ink); color: var(--paper); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 28px); }
+.retro .sum-report-head .eyebrow { color: var(--yellow); }
+.retro .sum-report-head h2 { margin-top: 8px; font-size: clamp(1.75rem, 5vw, 2.5rem); overflow-wrap: anywhere; }
+.retro .sum-report-head p { margin-top: 8px; font-family: var(--font-mono); font-size: .85rem; }
+.retro .sum-report-grid { display: grid; gap: 28px; margin-top: 28px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+@media (max-width: 1100px) { .retro .sum-report-grid { grid-template-columns: minmax(0, 1fr); } }
+.retro .sum-article { border: var(--border); background: var(--paper-light); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 32px); min-width: 0; }
+
+.retro .sum-roadmap { position: relative; margin-top: 12px; }
+.retro .sum-roadmap ol { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.retro .sum-roadmap li { display: flex; gap: 12px; border: 2px solid var(--ink); background: var(--paper); padding: 12px 14px; }
+.retro .sum-roadmap li strong { font-weight: 600; display: block; }
+.retro .sum-roadmap .btn { width: 100%; box-sizing: border-box; margin-top: 18px; }
+
+/* embedded sections inside the brand panel */
+.retro .sum-embed { margin-top: 24px; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow-sm); padding: clamp(16px, 3vw, 24px); display: grid; gap: 16px; min-width: 0; }
+.retro .sum-embed h3 { font-size: 1.5rem; }
+.retro .sum-embed__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px; }
+.retro .sum-embed .field { margin-bottom: 0; }
+.retro .sum-embed .textarea { width: 100%; box-sizing: border-box; line-height: 1.7; }
+.retro .sum-checks { margin: 0; padding: 0; list-style: none; border: 2px solid var(--ink); background: var(--paper); }
+.retro .sum-checks > li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-bottom: 2px dotted var(--ink); }
+.retro .sum-checks > li:last-child { border-bottom: 0; }
+.retro .sum-checks .grow { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.retro .sum-checks strong { font-weight: 600; overflow-wrap: anywhere; }
+.retro .ico { flex: none; width: 22px; height: 22px; margin-top: 4px; }
+.retro .ico-ok { color: var(--moss); }
+.retro .ico-err { color: var(--brick); }
+.retro .ico-wait { color: var(--slate); }
+.retro .sum-progress .bar > span { background: var(--moss); }
+.retro .sum-progress__scene { height: 38px; margin-top: 6px; }
+.retro .sum-progress__track { width: calc(100% - 44px); height: 44px; }
+.retro .sum-progress__rock { width: 100%; height: 44px; }
+.retro .sum-progress__rock svg { display: block; width: 44px; height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .retro .ico-spin { animation: sum-spin 1s linear infinite; }
+  .retro .sum-progress__rock { animation: rock-travel 7s ease-in-out infinite; }
+  .retro .sum-progress__rock svg { animation: rock-roll 7s ease-in-out infinite; }
+}
+@keyframes sum-spin { to { transform: rotate(360deg); } }

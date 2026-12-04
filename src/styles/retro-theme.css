@@ -1,0 +1,170 @@
+/* Retro Print theme, scoped under .retro.
+   Source: frontend/newdesign/retro-theme.css. Fonts are loaded from index.html instead of @import. */
+
+.retro {
+  /* A: warm paper */
+  --paper: #F4EBD9;
+  --paper-light: #FBF3E2;
+  --ink: #2B2118;
+  --brick: #D9531E;
+  --mustard: #E8B33A;
+  --moss: #2F6B5E;
+
+  /* B: riso pop (only for things that must stand out) */
+  --pink: #FF6FA5;
+  --blue: #2D5BFF;
+  --yellow: #FFD23F;
+
+  /* C: faded film (secondary / soft backgrounds) */
+  --sage: #9DB4A0;
+  --dusty-pink: #D9A5A0;
+  --slate: #5B6C8F;
+
+  /* brand colours in charts */
+  --brand-a: var(--brick);
+  --brand-b: var(--blue);
+  --brand-c: var(--moss);
+
+  --font-display: "Chonburi", serif;
+  --font-body: "Prompt", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --border: 3px solid var(--ink);
+  --radius: 6px;
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-sm: 4px 4px 0 var(--ink);
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.7;
+}
+
+.retro :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* ---------- base ---------- */
+.retro h1, .retro h2, .retro h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.3; margin: 0; }
+.retro h1 { font-size: 3.5rem; }
+.retro h2 { font-size: 2.25rem; }
+.retro h3 { font-size: 1.5rem; }
+.retro p { margin: 0; }
+.retro a { color: var(--ink); }
+.retro a:hover { color: var(--brick); }
+.retro .mono { font-family: var(--font-mono); }
+.retro .eyebrow { font-family: var(--font-mono); font-size: .8rem; letter-spacing: 2px; font-weight: 700; color: var(--moss); }
+
+/* ---------- layout ---------- */
+.retro .page { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+.retro .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; }
+
+/* ---------- topbar ---------- */
+.retro .topbar {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-bottom: var(--border);
+}
+.retro .topbar .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.retro .topbar .nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 2px solid var(--ink);
+  text-decoration: none; font-family: var(--font-mono); font-size: .9rem;
+}
+.retro .topbar .nav a:hover { background: var(--paper-light); }
+.retro .topbar .nav a.active { background: var(--mustard); }
+
+/* ---------- button ---------- */
+.retro .btn {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: 12px 22px; min-height: 44px; text-decoration: none;
+  background: var(--paper); color: var(--ink);
+  border: var(--border); border-radius: 0; box-shadow: var(--shadow-sm);
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+.retro .btn:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); color: var(--ink); }
+.retro .btn:active { transform: translate(4px, 4px); box-shadow: none; }
+.retro .btn:disabled { opacity: .5; cursor: not-allowed; }
+.retro .btn--primary { background: var(--brick); color: #fff; }
+.retro .btn--primary:hover { color: #fff; }
+.retro .btn--dark { background: var(--ink); color: var(--paper); }
+.retro .btn--dark:hover { color: var(--paper); }
+
+/* ---------- card ---------- */
+.retro .card {
+  background: var(--paper-light); border: var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.retro .card__body { padding: 22px 24px 26px; }
+.retro .card__art { height: 160px; border-bottom: var(--border); position: relative; overflow: hidden; }
+.retro .card--tilt-l { transform: rotate(-1deg); }
+.retro .card--tilt-r { transform: rotate(.8deg); }
+.retro .card--riso { background: #FAF6EE; }
+.retro .card--film { background: #E4EADF; }
+
+/* ---------- tag / stamp ---------- */
+.retro .tag {
+  display: inline-block; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; line-height: 1.5;
+  padding: 4px 10px; border: 2px solid var(--ink); background: var(--paper);
+}
+.retro .tag--top { background: var(--ink); color: var(--yellow); }
+.retro .tag--pink { background: var(--pink); }
+.retro .tag--mustard { background: var(--mustard); }
+.retro .tag--sage { background: var(--sage); }
+.retro .stamp {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  width: 120px; height: 120px; border-radius: 50%; border: 3px dashed var(--ink);
+  font-family: var(--font-mono); font-weight: 700; font-size: .8rem; line-height: 1.4;
+  transform: rotate(12deg); background: var(--paper);
+}
+
+/* ---------- stat ---------- */
+.retro .stat__num { font-family: var(--font-display); font-size: 4rem; line-height: 1.1; }
+.retro .stat__label { font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: 1px; }
+
+/* ---------- bar ---------- */
+.retro .bar { height: 14px; border: 2px solid var(--ink); background: var(--paper-light); }
+.retro .bar > span { display: block; height: 100%; background: var(--blue); }
+
+@keyframes rock-travel {
+  0%, 8%, 92%, 100% { transform: translateX(0); }
+  42%, 58% { transform: translateX(100%); }
+}
+@keyframes rock-roll {
+  0%, 8%, 92%, 100% { transform: rotate(0); }
+  42%, 58% { transform: rotate(360deg); }
+}
+
+/* ---------- form ---------- */
+.retro .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.retro .field label { font-family: var(--font-mono); font-size: .85rem; font-weight: 700; }
+.retro .input, .retro .select, .retro .textarea {
+  font: inherit; padding: 12px 14px; min-height: 44px;
+  border: var(--border); border-radius: 0; background: var(--paper-light); color: var(--ink);
+}
+.retro .input:focus, .retro .select:focus, .retro .textarea:focus { outline: none; box-shadow: var(--shadow-sm); background: #fff; }
+.retro .input::placeholder { color: #7a6a58; }
+.retro .chip {
+  display: inline-block; font: inherit; font-weight: 600; padding: 10px 16px; min-height: 44px;
+  border: var(--border); background: var(--paper); cursor: pointer;
+}
+.retro .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* ---------- table (kept flat) ---------- */
+.retro .table { width: 100%; border-collapse: collapse; border: var(--border); background: var(--paper-light); }
+.retro .table th {
+  text-align: left; font-family: var(--font-mono); font-size: .8rem; letter-spacing: 1px;
+  background: var(--ink); color: var(--paper); padding: 12px 14px;
+}
+.retro .table td { padding: 14px; border-bottom: 2px dotted var(--ink); vertical-align: top; }
+.retro .table tr:hover td { background: var(--yellow); }
+.retro .table-wrap { overflow-x: auto; }
+
+/* ---------- states ---------- */
+.retro .empty { text-align: center; padding: 48px 24px; border: 3px dashed var(--ink); background: var(--paper-light); }
+.retro .alert { padding: 14px 18px; border: var(--border); box-shadow: var(--shadow-sm); font-weight: 500; }
+.retro .alert--ok { background: var(--sage); }
+.retro .alert--warn { background: var(--yellow); }
+.retro .alert--error { background: var(--pink); }
+
+/* ---------- decorations ---------- */
+.retro .halftone { background-image: radial-gradient(var(--ink) 1.4px, transparent 1.6px); background-size: 10px 10px; opacity: .22; position: absolute; inset: 0; }
+.retro .tape { position: absolute; top: -12px; left: 50%; width: 72px; height: 22px; margin-left: -36px; background: rgba(255,210,63,.85); border: 1px solid rgba(43,33,24,.4); transform: rotate(-3deg); }
+.retro .hazard { height: 14px; border: var(--border); background: repeating-linear-gradient(45deg, var(--ink) 0 12px, var(--yellow) 12px 24px); }

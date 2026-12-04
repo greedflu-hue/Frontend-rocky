@@ -1,0 +1,522 @@
+import { ArrowLeft, FileText } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { api, post, type BrandSummaryBrand, type BrandSummaryPreview, type BrandSummaryRun, type BrandSummaryStatus } from '../api';
+import { Notice } from '../components/RetroNotice';
+import { BatchBrandSummary } from '../features/brand-summary/BatchBrandSummary';
+import { FeedbackRoadmap } from '../features/brand-summary/FeedbackRoadmap';
+import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
+import { RunPicker } from '../features/brand-summary/RunPicker';
+import { SelectedBrandReports } from '../features/brand-summary/SelectedBrandReports';
+import { selectedReportIds } from '../features/brand-summary/reportText';
+import { errorMessage } from '../lib/presentation';
+
+const selectionKey = 'kalosight-brand-summary-selection';
+const BrandSummaryReport = lazy(() => import('../features/brand-summary/BrandSummaryReport')
+  .then((module) => ({ default: module.BrandSummaryReport })));
+const jobStatusNames: Record<string, string> = { queued: 'รอ worker', running: 'กำลังประมวลผล', complete: 'สำเร็จ', failed: 'ไม่สำเร็จ' };
+const coverage = (brand: BrandSummaryBrand) => brand.clip_count ? Math.round((brand.report_count / brand.clip_count) * 100) : 0;
+
+export function BrandSummaryPage({ operator }: { operator: boolean }) {
+  const [params, setParams] = useSearchParams();
+  const linkedSelection = useMemo(() => {
+    try {
+      return { ids: selectedReportIds(params.get('brands')), error: '' };
+    } catch (error) {
+      return { ids: [], error: errorMessage(error) };
+    }
+  }, [params]);
+  const [selection, setSelection] = useState(() => {
+    if (params.get('run')) return { runId: params.get('run')!, brandId: params.get('brand') || '', storageError: false };
+    try {
+      const saved = new URLSearchParams(sessionStorage.getItem(selectionKey) || '');
+      return { runId: saved.get('run') || '', brandId: saved.get('brand') || '', storageError: false };
+    } catch {
+      return { runId: '', brandId: '', storageError: true };
+    }
+  });
+  const [runs, setRuns] = useState<BrandSummaryRun[]>();
+  const { runId, brandId } = selection;
+  const [storageError, setStorageError] = useState(selection.storageError);
+  const [brands, setBrands] = useState<BrandSummaryBrand[]>();
+  const [brandSearch, setBrandSearch] = useState('');
+  const [batchIds, setBatchIds] = useState<number[]>(linkedSelection.ids);
+  const [showSelectedReports, setShowSelectedReports] = useState(params.get('view') === 'selected');
+  const [showBatchSummary, setShowBatchSummary] = useState(false);
+  const [models, setModels] = useState<string[]>();
+  const [model, setModel] = useState('');
+  const [batchModel, setBatchModel] = useState('');
+  const [modelsError, setModelsError] = useState('');
+  const [modelsAttempt, setModelsAttempt] = useState(0);
+  const [runsError, setRunsError] = useState('');
+  const [brandsError, setBrandsError] = useState('');
+  const [preview, setPreview] = useState<BrandSummaryPreview>();
+  const [previewError, setPreviewError] = useState('');
+  const [previewRequested, setPreviewRequested] = useState(false);
+  const [previewAttempt, setPreviewAttempt] = useState(0);
+  const [status, setStatus] = useState<BrandSummaryStatus>();
+  const [statusError, setStatusError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [statusVersion, setStatusVersion] = useState(0);
+  const requestId = useRef<string | undefined>(undefined);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reportSection = useRef<HTMLElement>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{ runId: string; brandId: string }>();
+  const [reportError, setReportError] = useState('');
+  const [viewingReport, setViewingReport] = useState(false);
+  const reportCache = useRef(new Map<string, BrandSummaryStatus>());
+  const loadSavedStatus = useCallback(async (id: number, signal: AbortSignal) => {
+    const key = `${runId}:${id}`;
+    const cached = reportCache.current.get(key);
+    if (cached?.saved_report) return cached;
+    const result = await api<BrandSummaryStatus>(`brand-summary/runs/${runId}/brands/${id}/status/`, { signal });
+    if (!signal.aborted) reportCache.current.set(key, result);
+    return result;
+  }, [runId]);
+
+  useEffect(() => {
+    const linkedRun = params.get('run');
+    if (!linkedRun) return;
+    const linkedBrand = params.get('brand') || '';
+    setSelection({ runId: linkedRun, brandId: linkedBrand, storageError: false });
+    setBatchIds(linkedSelection.ids);
+    setShowSelectedReports(params.get('view') === 'selected' && !linkedSelection.error);
+    setDialogOpen(false);
+    setViewingReport(params.get('view') === 'report' && !!linkedBrand);
+    setReportTarget(params.get('view') === 'report' && linkedBrand ? { runId: linkedRun, brandId: linkedBrand } : undefined);
+  }, [params, linkedSelection]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(selectionKey, new URLSearchParams({ run: runId, brand: brandId }).toString());
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }, [runId, brandId]);
+
+  useEffect(() => {
+    if ((!dialogOpen && (!operator || !showBatchSummary || batchIds.length === 0)) || models) return;
+    const controller = new AbortController();
+    setModelsError('');
+    api<{ models: string[]; default: string }>('brand-summary/models/', { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setModels(result.models);
+          setModel(result.default);
+          setBatchModel(result.default);
+        }
+      })
+      .catch((error) => { if (!controller.signal.aborted) setModelsError(errorMessage(error)); });
+    return () => controller.abort();
+  }, [dialogOpen, batchIds.length, models, modelsAttempt, operator, showBatchSummary]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api<{ runs: BrandSummaryRun[] }>('brand-summary/runs/', { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setRuns(result.runs); })
+      .catch((error) => { if (!controller.signal.aborted) setRunsError(errorMessage(error)); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    setBrands(undefined);
+    setBrandsError('');
+    if (!runId) return;
+    const controller = new AbortController();
+    api<{ brands: BrandSummaryBrand[] }>('brand-summary/runs/' + runId + '/brands/', { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setBrands(result.brands); })
+      .catch((error) => { if (!controller.signal.aborted) setBrandsError(errorMessage(error)); });
+    return () => controller.abort();
+  }, [runId]);
+
+  useEffect(() => {
+    setPreview(undefined);
+    setPreviewError('');
+    if (!previewRequested || !runId || !brandId || !model) return;
+    const controller = new AbortController();
+    api<BrandSummaryPreview>('brand-summary/runs/' + runId + '/brands/' + brandId + '/preview/?' + new URLSearchParams({ model }), { signal: controller.signal })
+      .then((result) => { if (!controller.signal.aborted) setPreview(result); })
+      .catch((error) => { if (!controller.signal.aborted) setPreviewError(errorMessage(error)); });
+    return () => controller.abort();
+  }, [runId, brandId, model, previewRequested, previewAttempt]);
+
+  useEffect(() => {
+    setStatus(reportCache.current.get(`${runId}:${brandId}`));
+    setStatusError('');
+    setActionError('');
+    requestId.current = undefined;
+    if (!runId || !brandId) return;
+    const controller = new AbortController();
+    let timer: number;
+    async function poll() {
+      let shouldPoll = false;
+      let delay = 15000;
+      try {
+        const result = await api<BrandSummaryStatus>('brand-summary/runs/' + runId + '/brands/' + brandId + '/status/', { signal: controller.signal });
+        if (!controller.signal.aborted) {
+          reportCache.current.set(`${runId}:${brandId}`, result);
+          setStatus(result);
+          setStatusError('');
+          if (result.saved_report) {
+            setBrands((current) => current?.map((brand) => String(brand.id) === brandId
+              ? { ...brand, summary_available: true } : brand));
+          }
+        }
+        shouldPoll = result.job?.status === 'queued' || result.job?.status === 'running';
+        delay = 5000;
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setStatusError(errorMessage(error));
+          shouldPoll = true;
+        }
+      }
+      if (!controller.signal.aborted && shouldPoll) timer = window.setTimeout(poll, delay);
+    }
+    void poll();
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [runId, brandId, statusVersion]);
+
+  async function startSummary() {
+    if (!preview || preview.model !== model || !status || !operator) return;
+    const existing = !!status.saved_report;
+    if (!window.confirm(`ยืนยันส่งข้อมูลแบรนด์ ${preview.brand_name} ไปยัง Gemini รุ่น ${preview.model} สูงสุด 1 คำขอ (output รวม thinking สูงสุด ${preview.max_output_tokens.toLocaleString()} tokens) ซึ่งอาจมีค่าใช้จ่าย${existing ? ' โดยรายงานเดิมจะยังเก็บไว้' : ''}?`)) return;
+    setBusy(true);
+    setActionError('');
+    try {
+      requestId.current ??= crypto.randomUUID();
+      await post('brand-summary/runs/' + runId + '/brands/' + brandId + '/start/', {
+        request_id: requestId.current, fingerprint: preview.fingerprint, model: preview.model, confirm: true,
+        confirm_new_report: existing,
+      });
+      requestId.current = undefined;
+      setStatusVersion((value) => value + 1);
+    } catch (error) { setActionError(errorMessage(error)); }
+    finally { setBusy(false); }
+  }
+
+  async function cancelSummary() {
+    if (!status?.job || !operator) return;
+    const running = status.job.status === 'running';
+    const message = running
+      ? 'ยกเลิกงานที่สถานะไม่แน่นอน? คำขอ Gemini อาจทำงานไปแล้วและมีค่าใช้จ่าย การเริ่มใหม่อาจเสียค่าใช้จ่ายซ้ำ ควรตรวจสอบ worker ก่อน'
+      : 'ยืนยันยกเลิกงานที่รอ worker?';
+    if (!window.confirm(message)) return;
+    setBusy(true);
+    setActionError('');
+    try {
+      await post('brand-summary/jobs/' + status.job.id + '/cancel/', { confirm: true });
+      setStatusVersion((value) => value + 1);
+    } catch (error) { setActionError(errorMessage(error)); }
+    finally { setBusy(false); }
+  }
+
+  const selectedBrand = brands?.find((brand) => String(brand.id) === brandId);
+  const visibleBrands = brands?.filter((brand) => brand.name.toLocaleLowerCase().includes(brandSearch.trim().toLocaleLowerCase()));
+  const selectedBrands = useMemo(() => brands?.filter((brand) => batchIds.includes(brand.id)) || [], [brands, batchIds]);
+  const selectionMissing = !!brands && selectedBrands.length !== batchIds.length;
+  const currentPreview = previewRequested && preview && preview.run_id === runId && String(preview.brand_id) === brandId && preview.model === model ? preview : undefined;
+  const activeJob = status?.job && ['queued', 'running'].includes(status.job.status);
+  const savedCount = brands?.filter((brand) => brand.summary_available).length;
+  const clipCount = brands?.reduce((total, brand) => total + brand.clip_count, 0);
+  const currentStep = !runId ? 0 : !brandId ? 1 : 2;
+  const summarySteps = [
+    { label: 'เลือกรอบ', complete: Boolean(runId) },
+    { label: 'เลือกแบรนด์', complete: Boolean(runId && brandId) },
+    { label: 'ดูรายงาน', complete: Boolean(status?.saved_report) },
+  ];
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (dialogOpen && selectedBrand && !element.open) element.showModal();
+    if ((!dialogOpen || !selectedBrand) && element.open) element.close();
+  }, [dialogOpen, selectedBrand]);
+
+  useEffect(() => {
+    if (!reportTarget || reportTarget.runId !== runId || reportTarget.brandId !== brandId) return;
+    if (statusError) {
+      setReportError(`เปิดรายงานไม่สำเร็จ: ${statusError}`);
+      setReportTarget(undefined);
+      setViewingReport(false);
+    } else if (status) {
+      if (status.saved_report) {
+        if (!brands && !brandsError) return;
+        if (selectedBrand && reportSection.current) {
+          setViewingReport(true);
+        } else {
+          setReportError('ไม่พบแบรนด์นี้ในรอบที่เลือก กรุณาตรวจสอบลิงก์รายงาน');
+          setViewingReport(false);
+        }
+      } else {
+        setReportError('ไม่พบรายงานที่บันทึกไว้ กรุณาตรวจสอบสถานะแบรนด์อีกครั้ง');
+        setViewingReport(false);
+      }
+      setReportTarget(undefined);
+    }
+  }, [reportTarget, runId, brandId, status, statusError, brands, brandsError, selectedBrand]);
+
+  useEffect(() => {
+    if (!viewingReport || !reportSection.current) return;
+    reportSection.current.focus({ preventScroll: true });
+    reportSection.current.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }, [viewingReport, runId, brandId, Boolean(status?.saved_report), Boolean(selectedBrand)]);
+
+  function selectBrand(id: number) {
+    if (busy) return;
+    setReportTarget(undefined);
+    setReportError('');
+    setDialogOpen(true);
+    if (String(id) === brandId) return;
+    setStatus(undefined); setPreview(undefined); setPreviewRequested(false);
+    setSelection({ runId, brandId: String(id), storageError: false });
+  }
+
+  function viewReport(id: number) {
+    if (busy) return;
+    setDialogOpen(false);
+    setReportError('');
+    setViewingReport(true);
+    setReportTarget({ runId, brandId: String(id) });
+    const cached = String(id) === brandId && status?.saved_report
+      ? status : reportCache.current.get(`${runId}:${id}`);
+    setStatus(cached?.saved_report ? cached : undefined);
+    setStatusError(''); setPreview(undefined); setPreviewRequested(false);
+    setSelection({ runId, brandId: String(id), storageError: false });
+    if (String(id) === brandId && !cached?.saved_report) setStatusVersion((value) => value + 1);
+  }
+
+  function returnToBrands() {
+    setReportTarget(undefined);
+    setViewingReport(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function toggleBrand(id: number, checked: boolean) {
+    setBatchIds((current) => checked ? [...current, id].sort((a, b) => a - b) : current.filter((item) => item !== id));
+  }
+
+  return <div className="home-wrap">
+    <header className="sum-head">
+      <div className="sum-head__copy">
+        <div className="eyebrow">BRAND INSIGHTS</div>
+        <h1>สรุปแบรนด์</h1>
+        <p className="cmp-lead">เปรียบเทียบข้อมูล สร้างข้อแนะนำ และนำข้อมูลไปวางแผนคลิปถัดไป</p>
+      </div>
+      {!viewingReport && <div className="sum-head__side">
+        <Link className="btn" to="/brand-comparisons">คลังบทวิเคราะห์รวม</Link>
+        <ol className="sum-steps" aria-label="ขั้นตอนการทำงาน">
+          {summarySteps.map((step, index) => <li key={step.label}>
+            <span className="tag" data-done={step.complete} aria-current={currentStep === index ? 'step' : undefined}>
+              {step.complete ? '✓' : `0${index + 1}`} {step.label}
+            </span>
+          </li>)}
+        </ol>
+      </div>}
+    </header>
+    {storageError && <Notice>เบราว์เซอร์ไม่สามารถจำแบรนด์ที่เลือกได้ เมื่อกลับมาหน้านี้อาจต้องเลือกใหม่</Notice>}
+    {linkedSelection.error && <Notice>{linkedSelection.error}</Notice>}
+    {reportError && <Notice>{reportError}</Notice>}
+    {reportTarget && !status?.saved_report && <div className="cmp-actions" style={{ marginBottom: 24 }}>
+      <p role="status" className="sum-muted">กำลังเปิดรายงานที่บันทึกไว้ · ไม่ได้เรียก AI ใหม่</p>
+      <button type="button" className="btn" onClick={returnToBrands}>กลับไปเลือกแบรนด์</button>
+    </div>}
+    <div hidden={viewingReport}>
+      <section className="sum-panel" aria-labelledby="summary-run-heading">
+        <div className="sum-run">
+          <div>
+            {runsError && <Notice>{runsError}</Notice>}
+            {!runsError && !runs && <div className="empty" role="status">กำลังโหลดรอบการทำงาน</div>}
+            {runs && runs.length > 0 && <div className="field">
+              <label id="summary-run-heading" htmlFor="summary-run">1. เลือกรอบการทำงาน</label>
+              <p className="sum-muted">เลือกรอบที่ต้องการนำข้อมูลมาวิเคราะห์</p>
+              <RunPicker runs={runs} value={runId} disabled={busy}
+                onChange={(value) => {
+                  if (value === runId) return;
+                  setStatus(undefined); setPreview(undefined); setBrands(undefined); setBrandSearch('');
+                  setBatchIds([]);
+                  setShowSelectedReports(false);
+                  setShowBatchSummary(false);
+                  setParams({}, { replace: true });
+                  setDialogOpen(false);
+                  setReportTarget(undefined); setReportError('');
+                  setPreviewRequested(false); setSelection({ runId: value, brandId: '', storageError: false });
+                }} />
+            </div>}
+            {runs && runs.length === 0 && <div className="empty" role="status">ยังไม่มีรอบการทำงาน</div>}
+          </div>
+          <div className="sum-stats" aria-label="ภาพรวมรอบที่เลือก">
+            <div className="cmp-stat"><span className="stat__label">แบรนด์ในรอบ</span><span className="stat__num">{brands?.length ?? '—'}</span></div>
+            <div className="cmp-stat"><span className="stat__label">คลิปในรายการ</span><span className="stat__num">{clipCount ?? '—'}</span></div>
+            <div className="cmp-stat"><span className="stat__label">แบรนด์ที่มีรายงาน</span><span className="stat__num">{savedCount ?? '—'}</span></div>
+          </div>
+        </div>
+        {!runId && runs && <p className="sum-muted" style={{ marginTop: 18 }}>
+          {runs.length ? 'เลือก “รอบการทำงาน” เพื่อโหลดจำนวนแบรนด์ คลิป และรายงานจากข้อมูลจริง' : 'ยังไม่มีรอบการทำงานให้เลือก'}
+        </p>}
+      </section>
+
+      <section className="sum-panel" aria-labelledby="summary-brands-heading">
+        <div className="sum-panel__head">
+          <div>
+            <h2 id="summary-brands-heading">2. เลือกแบรนด์</h2>
+            <p className="sum-muted">คลิกชื่อแบรนด์เพื่อดูรายละเอียด หรือติ๊กช่องเพื่อรวมรายงานที่บันทึกไว้{operator ? ' และเตรียมคิวสรุปรายแบรนด์' : ''}</p>
+          </div>
+          {brands && brands.length > 0 && <div className="field sum-search">
+            <label htmlFor="summary-brand-search">ค้นหาแบรนด์</label>
+            <input id="summary-brand-search" type="search" className="input" value={brandSearch}
+              onChange={(event) => setBrandSearch(event.target.value)} placeholder="ค้นหาชื่อแบรนด์" />
+          </div>}
+        </div>
+        {brands && brands.length > 0 && <p className="mono" style={{ marginBottom: 16, fontSize: '.85rem' }}>
+          แสดง {visibleBrands?.length ?? 0} จาก {brands.length} แบรนด์ · {batchIds.length ? `เลือกแล้ว ${batchIds.length} แบรนด์` : 'เลือกช่องหน้าแบรนด์เพื่อรวมรายงาน'}
+        </p>}
+        {brands && brands.length > 0 && batchIds.length > 0 && <div className="sum-toolbar" role="group" aria-label="การทำงานกับแบรนด์ที่เลือก">
+          <strong>เลือกแล้ว {batchIds.length} แบรนด์</strong>
+          <div className="sum-toolbar__actions">
+            {operator && (batchIds.length >= 2 && !selectionMissing
+              ? <Link className="btn btn--primary" to={'/brand-comparisons?' + new URLSearchParams({ run: runId, brands: batchIds.join(',') })}>วิเคราะห์เปรียบเทียบ · AI 1 งาน</Link>
+              : <button type="button" className="btn" disabled>วิเคราะห์เปรียบเทียบ · เลือกอย่างน้อย 2 แบรนด์</button>)}
+            <button type="button" className="btn" disabled={busy || selectionMissing} onClick={() => setShowSelectedReports(true)}>เปิดชุดรายงานเดิม · ไม่ใช้ AI</button>
+            {operator && <button type="button" className="btn" disabled={busy || selectionMissing} onClick={() => setShowBatchSummary((value) => !value)}>{showBatchSummary ? 'ซ่อนคิวรายแบรนด์' : 'สร้างรายงานเดี่ยวแยกแบรนด์'}</button>}
+            <button type="button" className="btn" disabled={busy} onClick={() => {
+              setBatchIds([]); setShowSelectedReports(false); setShowBatchSummary(false); setParams({}, { replace: true });
+            }}>ล้างที่เลือก</button>
+          </div>
+        </div>}
+        {selectionMissing && <Notice>มีแบรนด์ที่ไม่อยู่ในรอบนี้ กรุณาล้างที่เลือกแล้วเลือกใหม่ ระบบจะไม่รวมรายงานเพียงบางส่วน</Notice>}
+        {brandsError && <Notice>{brandsError}</Notice>}
+        {!runId && <div className="empty">เลือกรอบการทำงานด้านบนก่อน แล้วระบบจะแสดงรายชื่อแบรนด์และคลิปในรอบนั้น</div>}
+        {showSelectedReports && brands && batchIds.length > 0 && !selectionMissing && <SelectedBrandReports
+          key={`${runId}:${batchIds.join(',')}`} runId={runId} brands={selectedBrands}
+          loadStatus={loadSavedStatus} onViewReport={viewReport}
+        />}
+        {operator && showBatchSummary && brands && batchIds.length > 0 && !selectionMissing && <BatchBrandSummary
+          key={`${runId}:${batchIds.join(',')}`} runId={runId}
+          model={batchModel} models={models} modelsError={modelsError} onModelChange={setBatchModel}
+          onModelsRetry={() => setModelsAttempt((value) => value + 1)}
+          brands={selectedBrands} busy={busy} setBusy={setBusy}
+          onSubmitted={() => setStatusVersion((value) => value + 1)}
+          onAvailable={(ids) => setBrands((current) => current?.map((brand) =>
+            ids.includes(brand.id) && !brand.summary_available ? { ...brand, summary_available: true } : brand))}
+          onOpenBrand={selectBrand}
+          onViewReport={viewReport}
+        />}
+        {runId && !brandsError && (!brands ? <div className="empty" role="status">กำลังโหลดแบรนด์</div>
+          : brands.length === 0 ? <div className="empty" role="status">ยังไม่มีแบรนด์ในรอบนี้</div>
+          : visibleBrands?.length === 0 ? <div className="empty">ไม่พบแบรนด์ที่ค้นหา</div>
+          : <ul className="sum-list" style={{ marginTop: 20 }}>
+            {visibleBrands?.map((brand) => <li key={brand.id} className="sum-brand" data-busy={busy}
+              data-current={String(brand.id) === brandId} onClick={() => selectBrand(brand.id)}>
+              <label className="sum-check" onClick={(event) => event.stopPropagation()}>
+                <input type="checkbox" disabled={busy} aria-label={`เลือก ${brand.name} สำหรับรวมรายงาน`}
+                  checked={batchIds.includes(brand.id)} onClick={(event) => event.stopPropagation()}
+                  onChange={(event) => toggleBrand(brand.id, event.target.checked)} />
+              </label>
+              <div>
+                <button type="button" className="sum-brand__name" disabled={busy} aria-pressed={String(brand.id) === brandId}
+                  aria-label={`${String(brand.id) === brandId ? 'กำลังดู' : 'เลือก'} ${brand.name}`}
+                  onClick={(event) => { event.stopPropagation(); selectBrand(brand.id); }}>{brand.name}</button>
+                {String(brand.id) === brandId && <> <span className="tag tag--top">กำลังดู</span></>}
+                <span className="sum-brand__meta">{brand.clip_count} คลิป · วิเคราะห์แล้ว {brand.report_count} / {brand.clip_count}</span>
+              </div>
+              <div className="sum-brand__coverage">
+                <small>บทวิเคราะห์คลิป {coverage(brand)}%</small>
+                <div className="bar" aria-hidden="true"><span style={{ width: `${coverage(brand)}%` }} /></div>
+              </div>
+              <div className="sum-brand__action">
+                {brand.summary_available ? <button type="button" className="btn" disabled={busy}
+                  aria-label={`ดูรายงาน ${brand.name}`} onClick={(event) => { event.stopPropagation(); viewReport(brand.id); }}>
+                  <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงาน
+                </button> : <span className="tag">ยังไม่มีรายงาน</span>}
+              </div>
+            </li>)}
+          </ul>)}
+      </section>
+
+      <dialog ref={dialog} aria-labelledby="summary-preview-title" className="sum-dialog"
+        onCancel={(event) => { event.preventDefault(); if (!busy) setDialogOpen(false); }}>
+        {selectedBrand && <>
+          <div className="sum-dialog__head">
+            <div>
+              <div className="eyebrow">BRAND OVERVIEW</div>
+              <h2 id="summary-preview-title">{selectedBrand.name}</h2>
+              <p className="sum-muted">ตรวจข้อมูลก่อนสร้างหรือเปิดรายงาน</p>
+            </div>
+            <button type="button" className="btn" autoFocus disabled={busy} onClick={() => setDialogOpen(false)} aria-label="ปิดรายละเอียดแบรนด์">ปิด</button>
+          </div>
+          <div className="sum-dialog__body">
+            <div className="sum-pairs">
+              <div className="cmp-stat"><span className="stat__label">คลิปในแบรนด์</span><span className="stat__num">{selectedBrand.clip_count}</span></div>
+              <div className="cmp-stat"><span className="stat__label">วิเคราะห์รายคลิปแล้ว</span><span className="stat__num">{selectedBrand.report_count} <small>/ {selectedBrand.clip_count}</small></span></div>
+            </div>
+            {!busy && <div><Link className="btn" to={'/clips?' + new URLSearchParams({ run: runId, brand: selectedBrand.name })}>ดูคลิปของแบรนด์</Link></div>}
+            {!status && !statusError && <p role="status" className="sum-muted">กำลังตรวจสอบรายงานที่บันทึกไว้</p>}
+            <div className="sum-box">
+              <h3>ตรวจข้อมูลก่อนสร้างสรุป</h3>
+              <p className="sum-muted">ตรวจจำนวนคลิปและโมเดลโดยไม่ส่งคำขอ Gemini</p>
+              <SummaryModelSelector models={models} model={model} error={modelsError} disabled={busy}
+                onChange={(value) => { setPreview(undefined); setModel(value); }}
+                onRetry={() => setModelsAttempt((value) => value + 1)} />
+              <div><button type="button" className="btn" onClick={() => { setPreviewRequested(true); setPreviewAttempt((value) => value + 1); }}
+                disabled={busy || !model || (previewRequested && !preview && !previewError)}>{previewError ? 'ลองตรวจอีกครั้ง' : currentPreview ? 'ตรวจข้อมูลอีกครั้ง' : 'ตรวจข้อมูลก่อนสรุป'}</button></div>
+              {previewRequested && !preview && !previewError && <p role="status" className="sum-muted">กำลังเตรียมข้อมูล</p>}
+              {previewError && <Notice>{previewError}</Notice>}
+              {previewRequested && preview && preview.run_id === runId && String(preview.brand_id) === brandId && <div className="cmp-source" role="status">
+                <p>โมเดลที่เลือก: {preview.model} · สูงสุด {preview.max_requests} คำขอต่อแบรนด์</p>
+                <p>เพดาน output รวม thinking: {preview.max_output_tokens.toLocaleString()} tokens ต่อคำขอ · ค่าใช้จ่ายขึ้นอยู่กับการใช้งานจริง</p>
+                <p>ข้อมูลอันดับคลิป {preview.observation_count} รายการ · คลิปไม่ซ้ำ {preview.clip_count} รายการ · คลิปที่มีรายงาน Gemini {preview.analyzed_clip_count} รายการ</p>
+                <p className="sum-muted">การตรวจข้อมูลนี้ยังไม่มีการส่งคำขอ Gemini</p>
+                {preview.run_active && <p>รอบนี้ยังทำงานอยู่ ข้อมูลอาจเปลี่ยนก่อนสร้างสรุป</p>}
+                {preview.warnings.length > 0 && <ul>{preview.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
+              </div>}
+            </div>
+            {statusError && <Notice>{statusError}</Notice>}
+            {actionError && <Notice>{actionError}</Notice>}
+            {status?.job && <p role="status" className="sum-box">สถานะงาน: <strong>{jobStatusNames[status.job.status] || status.job.status}</strong>
+              {status.job.message && ` · ${status.job.message}`}</p>}
+            {status?.job?.status === 'running' && <p className="sum-muted">หาก worker หยุดระหว่างประมวลผล งานจะไม่ถูกส่งซ้ำอัตโนมัติเพื่อป้องกันค่าใช้จ่ายซ้ำ</p>}
+            <div className="cmp-actions" style={{ borderTop: '3px dashed var(--ink)', paddingTop: 18, marginTop: 0 }}>
+              {status?.saved_report && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => viewReport(Number(brandId))}>
+                <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงานที่บันทึกไว้
+              </button>}
+              {operator && <button type="button" className={status?.saved_report ? 'btn' : 'btn btn--primary'} onClick={() => void startSummary()}
+                disabled={!currentPreview || !status || !!statusError || busy || !!activeJob || currentPreview.run_active || status.saved_report?.fingerprint === currentPreview.fingerprint}>
+                {busy ? 'กำลังส่งงาน' : status?.saved_report ? 'สร้างรายงานใหม่' : 'สร้างสรุปแบรนด์'}
+              </button>}
+              {operator && activeJob && <button type="button" className="btn" disabled={busy} onClick={() => void cancelSummary()}>ยกเลิกงาน</button>}
+            </div>
+            {currentPreview && status?.saved_report?.fingerprint === currentPreview.fingerprint && <p className="sum-muted">มีรายงานตรงกับข้อมูลนี้แล้ว ระบบจะไม่ส่งคำขอซ้ำ</p>}
+            {!operator && <p className="sum-muted">เฉพาะผู้ดูแลที่เริ่มสร้างรายงานได้</p>}
+          </div>
+        </>}
+      </dialog>
+    </div>
+
+    {selectedBrand && status?.saved_report && <section ref={reportSection} id="saved-brand-summary" tabIndex={-1} style={{ outline: 'none', paddingBottom: 56 }} aria-labelledby="saved-summary-title">
+      <div className="sum-report-head">
+        <div style={{ minWidth: 0 }}>
+          <div className="eyebrow">รายงานที่บันทึกไว้</div>
+          <h2 id="saved-summary-title">{selectedBrand.name}</h2>
+          <p>โมเดล: {status.saved_report.model} · {status.saved_report.source === 'automationflow' ? 'AutomationFlow' : 'KaloSight'}</p>
+        </div>
+        {viewingReport
+          ? <button type="button" className="btn" onClick={returnToBrands}><ArrowLeft aria-hidden="true" size={16} />&nbsp;กลับไปเลือกแบรนด์</button>
+          : <a className="btn" href="#summary-run"><ArrowLeft aria-hidden="true" size={16} />&nbsp;กลับไปเลือกแบรนด์</a>}
+      </div>
+      <div className="sum-report-grid">
+        <article className="sum-article" aria-label="เนื้อหารายงาน">
+          {statusError && <Notice>ตรวจรายงานล่าสุดไม่สำเร็จ: {statusError} · กำลังแสดงรายงานเดิมที่โหลดไว้</Notice>}
+          <div><button type="button" className="btn" onClick={() => setStatusVersion((value) => value + 1)}>ตรวจรายงานล่าสุด</button></div>
+          <Notice tone="warn">รายงานสร้างโดย AI โปรดตรวจตัวเลข ข้ออ้างอิง และรายละเอียดคลิปกับข้อมูลต้นทางก่อนนำไปใช้ ข้อเสนอแนะเป็นสมมติฐาน ไม่ใช่ผลทดลอง</Notice>
+          <Suspense fallback={<div className="empty" role="status">กำลังโหลดเนื้อหารายงาน</div>}>
+            <BrandSummaryReport report={status.saved_report.report} />
+          </Suspense>
+        </article>
+        <FeedbackRoadmap />
+      </div>
+    </section>}
+  </div>;
+}

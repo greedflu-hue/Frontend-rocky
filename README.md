@@ -1,0 +1,13 @@
+# KaloSight frontend
+
+Vercel serves only the frontend. The Django API must run separately on HTTPS;
+the worker and database are not deployed by this project.
+
+- Use the repository root (`./`) as the Vercel Root Directory.
+- `vercel.mjs` configures Vite, `npm run build`, `dist`, API rewrites and SPA
+  deep links. Set `KALOSIGHT_BACKEND_ORIGIN` to the HTTPS origin of the API for
+  the target environment. Do not include `/api`, a path, credentials or query.
+- Use an isolated staging API, database and worker for preview. Never put secrets
+  in frontend files or variables prefixed with `VITE_`.
+- Before use, verify deep links, login, cookies, CSRF, API caching and permissions
+  on the deployed preview. This configuration has not been verified on Vercel.

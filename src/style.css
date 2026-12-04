@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #17334a;
+  --color-muted: #526d7d;
+  --color-paper: #ffffff;
+  --color-canvas: #f3f8fa;
+  --color-rail: #235f7b;
+  --color-rail-ink: #f4fbfd;
+  --color-rail-muted: #d7eaf1;
+  --color-rail-hover: #2c6c88;
+  --color-rail-active: #32738f;
+  --color-rail-border: #4c849c;
+  --color-sky-accent: #c7e6f1;
+  --color-sky-panel: #eaf5f8;
+  --color-sky-metrics: #dceef4;
+  --color-blue-line: #c4dce6;
+  --color-line: #d7e5ea;
+  --color-input-line: #91aebb;
+  --color-row-hover: #f4fafb;
+  --color-primary: #176b8e;
+  --color-primary-hover: #125a78;
+  --color-link: #155d7d;
+  --color-trace-idle: #a4c8d6;
+  --color-danger: #962d24;
+  --color-danger-hover: #76231d;
+  --color-error-ink: #842c20;
+  --color-error-surface: #fff0ef;
+  --color-warning-ink: #704711;
+  --color-warning-surface: #fff3dd;
+
+  --font-sans: "Leelawadee UI", Tahoma, Arial, sans-serif;
+  --font-count: Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas text-ink scheme-light;
+    scrollbar-color: var(--color-input-line) var(--color-canvas);
+  }
+
+  body {
+    @apply min-w-[280px];
+  }
+
+  button:enabled {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-primary;
+  }
+}

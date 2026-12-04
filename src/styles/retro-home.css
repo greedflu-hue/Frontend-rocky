@@ -1,0 +1,107 @@
+/* Layout for the retro home page. Colours/fonts/components come from retro-theme.css. */
+
+.retro-home { min-height: 100vh; overflow-x: clip; }
+.retro-home .home-wrap { max-width: 1280px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 40px); box-sizing: border-box; }
+
+.retro-home .skip { position: absolute; top: 8px; left: 8px; z-index: 10; background: var(--paper-light); padding: 8px 12px; border: var(--border); }
+.retro-home .skip:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.retro-home .home-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-size: 1.5rem; }
+.retro-home .home-logo { width: 34px; height: 34px; border-radius: 50%; background: var(--brick); border: var(--border); box-sizing: border-box; }
+.retro-home .home-alert { margin-top: 24px; }
+
+/* hero */
+.retro-home .home-hero { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; justify-content: space-between; padding-block: 56px 48px; }
+.retro-home .home-hero__copy { flex: 1 1 440px; min-width: 0; }
+.retro-home .home-hero h1 { margin-top: 14px; font-size: clamp(2.25rem, 7.5vw, 3.75rem); }
+.retro-home .home-hero__lead { margin-top: 20px; max-width: 520px; font-size: 1.125rem; }
+.retro-home .home-hero__actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 16px; }
+.retro-home .home-hero__art { flex: 0 1 380px; height: 340px; position: relative; min-width: min(280px, 100%); overflow: hidden; }
+.retro-home .home-hero__art > * { position: absolute; box-sizing: border-box; }
+.retro-home .art-sun { left: 30px; top: 20px; width: 260px; height: 260px; border-radius: 50%; background: var(--mustard); border: var(--border); }
+.retro-home .art-dots { left: 30px; top: 20px; width: 260px; height: 260px; border-radius: 50%; background-image: radial-gradient(var(--ink) 1.6px, transparent 1.8px); background-size: 11px 11px; opacity: .28; }
+.retro-home .art-pink { left: 150px; top: 90px; width: 200px; height: 200px; border-radius: 50%; background: var(--pink); mix-blend-mode: multiply; border: var(--border); }
+.retro-home .art-hill { left: 0; top: 200px; width: 150px; height: 75px; border-radius: 150px 150px 0 0; background: var(--moss); border: var(--border); border-bottom: 0; }
+.retro-home .home-hero__art .stamp { right: 6px; top: 0; width: 128px; height: 128px; font-size: .8rem; }
+
+/* ticker */
+.retro-home .home-ticker { background: var(--ink); color: var(--mustard); font-family: var(--font-mono); font-size: .9rem; letter-spacing: 1px; padding: 14px 24px; }
+.retro-home .home-ticker ul { margin: 0 auto; padding: 0; list-style: none; max-width: 1200px; display: flex; flex-wrap: wrap; gap: 6px 32px; justify-content: center; }
+
+/* sections */
+.retro-home .home-section { padding-block: 56px 24px; }
+.retro-home .home-section__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 32px; }
+.retro-home .home-section__head h2 { font-size: clamp(1.75rem, 5vw, 2.375rem); }
+.retro-home .home-section__head .mono { color: var(--moss); font-size: .9rem; font-weight: 700; }
+.retro-home .home-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 36px; }
+
+/* brand cards */
+.retro-home .brand-card { display: flex; flex-direction: column; box-shadow: 8px 8px 0 var(--ink); }
+.retro-home .brand-card[data-tone="0"] { --accent: var(--brand-a); --tilt: -1deg; }
+.retro-home .brand-card[data-tone="1"] { --accent: var(--brand-b); --tilt: .8deg; background: #FAF6EE; }
+.retro-home .brand-card[data-tone="2"] { --accent: var(--brand-c); --tilt: -.6deg; background: #E4EADF; }
+.retro-home .brand-card { transform: rotate(var(--tilt)); }
+.retro-home .brand-card .card__art { height: 180px; flex-shrink: 0; }
+.retro-home .brand-card .card__body { flex: 1; display: flex; flex-direction: column; }
+.retro-home .card__art > span { position: absolute; box-sizing: border-box; }
+.retro-home [data-tone="0"] .card__art { background: var(--mustard); }
+.retro-home [data-tone="0"] .a { right: 40px; top: 26px; width: 116px; height: 116px; border-radius: 50%; background: var(--brick); border: var(--border); }
+.retro-home [data-tone="0"] .b { left: 24px; bottom: 0; width: 170px; height: 85px; border-radius: 170px 170px 0 0; background: var(--moss); border: var(--border); border-bottom: 0; }
+.retro-home [data-tone="1"] .card__art { background: var(--yellow); }
+.retro-home [data-tone="1"] .a { left: 46px; top: 30px; width: 120px; height: 120px; border-radius: 50%; background: var(--pink); }
+.retro-home [data-tone="1"] .b { left: 110px; top: 44px; width: 120px; height: 120px; border-radius: 50%; background: var(--blue); mix-blend-mode: multiply; }
+.retro-home [data-tone="1"] .c { right: 30px; top: 24px; width: 56px; height: 56px; background: #FAF6EE; border: var(--border); transform: rotate(14deg); }
+.retro-home [data-tone="2"] .card__art { background: var(--sage); }
+.retro-home [data-tone="2"] .a { left: 40px; top: 28px; width: 110px; height: 110px; border-radius: 50%; background: var(--dusty-pink); border: var(--border); }
+.retro-home [data-tone="2"] .b { right: 30px; top: 60px; width: 150px; height: 64px; border-radius: 8px; background: var(--slate); border: var(--border); }
+.retro-home [data-tone="2"] .c { left: 0; right: 0; bottom: 0; height: 46px; background-image: repeating-linear-gradient(0deg, var(--ink) 0 2px, transparent 2px 10px); opacity: .25; }
+.retro-home .brand-card__meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; }
+.retro-home .brand-card h3 { margin-top: 16px; font-size: 2rem; overflow-wrap: anywhere; }
+.retro-home .brand-card .stat__num { margin-top: 6px; font-size: 4rem; color: var(--accent); }
+.retro-home .brand-card__note { margin-top: 4px; }
+.retro-home .brand-card__bars { margin-top: auto; padding-top: 20px; display: grid; gap: 12px; }
+.retro-home .brand-card__bar { display: grid; gap: 4px; }
+.retro-home .brand-card__bar .bar { background: transparent; }
+.retro-home .brand-card__bar .bar > span { background: var(--accent); }
+.retro-home .brand-card__bar:nth-child(2) .bar > span { background: var(--mustard); }
+
+/* insight + LINE */
+.retro-home .home-split { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; padding-block: 56px 64px; }
+.retro-home .home-insight { flex: 1 1 440px; min-width: 0; }
+.retro-home .home-line { flex: 0 1 360px; min-width: min(300px, 100%); }
+.retro-home .home-split h2 { margin-bottom: 28px; font-size: clamp(1.75rem, 5vw, 2.375rem); }
+.retro-home .home-tips { margin: 0; padding: 0; list-style: none; display: grid; gap: 20px; }
+.retro-home .home-tip { display: flex; gap: 18px; align-items: flex-start; border: var(--border); box-shadow: var(--shadow); padding: 20px 22px; }
+.retro-home .home-tip:nth-child(3n + 1) { background: var(--yellow); }
+.retro-home .home-tip:nth-child(3n + 2) { background: var(--pink); }
+.retro-home .home-tip:nth-child(3n) { background: var(--sage); }
+.retro-home .home-tip__num { font-family: var(--font-display); font-size: 2.75rem; line-height: 1; }
+.retro-home .home-tip__title { font-weight: 600; font-size: 1.125rem; overflow-wrap: anywhere; }
+.retro-home .home-tip__text { margin-top: 6px; overflow-wrap: anywhere; }
+.retro-home .home-phone { background: var(--sage); border: var(--border); border-radius: 18px; padding: 16px; box-shadow: 8px 8px 0 var(--ink); }
+.retro-home .home-phone .mono { display: block; margin-bottom: 8px; font-size: .75rem; }
+.retro-home .home-bubble { background: var(--paper); border: var(--border); border-radius: 10px; overflow: hidden; }
+.retro-home .home-bubble__head { height: 58px; background: var(--yellow); position: relative; border-bottom: var(--border); overflow: hidden; }
+.retro-home .home-bubble__head > * { position: absolute; }
+.retro-home .home-bubble__head .c1 { left: 16px; top: 9px; width: 38px; height: 38px; border-radius: 50%; background: var(--pink); }
+.retro-home .home-bubble__head .c2 { left: 36px; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: var(--blue); mix-blend-mode: multiply; }
+.retro-home .home-bubble__head .mono { left: 82px; right: 10px; top: 50%; transform: translateY(-50%); margin: 0; font-weight: 700; line-height: 1.2; text-align: right; }
+.retro-home .home-bubble__body { padding: 12px 14px; }
+.retro-home .home-bubble__label { display: block; margin-bottom: 6px; color: var(--moss); font: 700 .65rem var(--font-mono); }
+.retro-home .home-bubble__title { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.3; overflow-wrap: anywhere; }
+.retro-home .home-bubble__text { margin-top: 8px; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
+.retro-home .home-bubble__idea { margin-top: 10px; padding: 9px; border-left: 3px solid var(--moss); background: #e4eadf; font-size: .85rem; overflow-wrap: anywhere; }
+.retro-home .home-bubble .btn { width: 100%; margin-top: 10px; box-sizing: border-box; box-shadow: var(--shadow-sm); }
+.retro-home .cmp-line-preview { margin-top: 20px; }
+.retro-home .cmp-line-preview summary { cursor: pointer; min-height: 44px; padding: 8px 0; font-weight: 600; }
+.retro-home .cmp-line-preview .home-phone { max-width: 360px; margin-top: 8px; box-sizing: border-box; }
+.retro-home .cmp-line-preview .home-phone .mono, .retro-home .cmp-line-preview .home-bubble__title { font-family: var(--font-body); }
+
+/* history */
+.retro-home .home-history { padding-bottom: 56px; }
+.retro-home .home-history .table { min-width: 560px; }
+.retro-home .home-history .table td, .retro-home .home-history .table th { white-space: normal; }
+.retro-home .home-history .table td:nth-child(2) { min-width: 200px; }
+.retro-home .home-history .tag + .tag { margin-left: 6px; }
+.retro-home .home-note { border-top: var(--border); background: var(--ink); color: var(--paper); padding-block: 28px; }
+.retro-home .home-note a { color: var(--yellow); }

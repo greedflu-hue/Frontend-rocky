@@ -1,0 +1,42 @@
+export type Metric = 'views' | 'likes' | 'comments' | 'shares';
+export type Snapshot = { checked_at: string } & Record<Metric, number | null>;
+export type SourceReport = { id: string; brand_name: string; run_id: string; created_at: string };
+export type CompetitorClip = {
+  observation_id: number; clip_id: number; video_id: string; brand: string; title: string; creator: string;
+  views: string; sales: string; revenue: string; taken_at: string;
+  tiktok_url: string; already_tracked: boolean;
+};
+export type CompetitorBaseline = {
+  observation_id: number; clip_id: number; video_id: string; brand: string;
+  title: string; creator: string; views: string; sales: string; revenue: string; taken_at: string;
+};
+export type CompetitorClipPage = {
+  count: number; page: number; page_size: number; brands: string[]; results: CompetitorClip[];
+};
+export type TrackingFeedback = {
+  id: number; outcome: 'positive' | 'mixed' | 'negative' | 'unclear';
+  observations: string; next_action: string; author: string; created_at: string;
+};
+export type TrackedPost = {
+  id: number; url: string; title: string; video_id: string; kol_name: string; thumbnail_url: string; created_at: string;
+  published_at: string | null; active: boolean; status: string; message: string;
+  next_check_at: string; snapshots: Snapshot[]; recommendation: string; adaptation: string;
+  source_report: SourceReport | null; competitor_baseline: CompetitorBaseline | null;
+  checkpoint: { target_at: string | null; status: 'pending' | 'captured' | 'late' | 'missed' | 'overdue'; checked_at: string | null };
+  feedback: TrackingFeedback[];
+};
+export type TrackingData = { worker_online: boolean; posts: TrackedPost[] };
+export type Alignment = 'age' | 'date';
+
+export const metrics: { key: Metric; label: string }[] = [
+  { key: 'views', label: 'ยอดวิว' }, { key: 'likes', label: 'ไลก์' },
+  { key: 'comments', label: 'คอมเมนต์' }, { key: 'shares', label: 'แชร์' },
+];
+export const colors = ['#7db7ff', '#ffad7b', '#68d9c4', '#f3a5e8', '#f5d477', '#c4b8ff'];
+export const number = new Intl.NumberFormat('th-TH');
+export const valueText = (value: number | null | undefined) => value == null ? '—' : number.format(value);
+export const changeText = (value: number | null) => value == null ? '—' : `${value > 0 ? '+' : ''}${number.format(value)}`;
+export const postTitle = (item: TrackedPost) => item.title || `โพสต์ ${item.video_id}`;
+export const postStatus = (item: TrackedPost) => !item.active ? 'หยุดติดตาม' : item.status === 'failed'
+  ? `ดึงไม่สำเร็จ: ${item.message}` : item.status === 'checking' ? 'กำลังดึงข้อมูล'
+    : item.status === 'ready' ? 'ติดตามอยู่' : 'รอเก็บข้อมูล';

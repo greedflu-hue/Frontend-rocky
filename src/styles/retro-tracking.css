@@ -1,0 +1,85 @@
+/* Tracking keeps its existing controls and chart behavior inside the Retro Print layout. */
+.retro .track-page { padding-block: 40px 64px; }
+.retro .track-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px 32px; margin-bottom: 28px; }
+.retro .track-head__copy { display: grid; justify-items: start; gap: 12px; max-width: 720px; }
+.retro .track-head .eyebrow { display: flex; align-items: center; gap: 8px; }
+.retro .track-head h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+.retro .track-head__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.retro .track-status { margin-bottom: 24px; padding: 18px 20px; border: var(--border); background: var(--mustard); box-shadow: var(--shadow-sm); }
+.retro .track-status[data-state="online"] { background: var(--sage); }
+.retro .track-status[data-state="loading"] { background: var(--paper-light); }
+.retro .track-status__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.retro .track-status__dot { flex: none; width: 14px; height: 14px; margin-top: 6px; border: 2px solid var(--ink); border-radius: 50%; background: var(--brick); }
+.retro .track-status[data-state="online"] .track-status__dot { background: var(--moss); }
+.retro .track-status__title { font-weight: 700; }
+.retro .track-status__description { margin-top: 4px; font-size: .85rem; }
+.retro .track-status__help { font-size: .85rem; }
+.retro .track-status__help summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; text-decoration: underline; }
+.retro .track-status__help code { background: var(--ink); color: var(--paper); border-radius: 0; }
+.retro .track-status__help p + p { margin-top: 8px; }
+
+.retro .track-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 32px; }
+.retro .track-stat { min-width: 0; padding: 16px 18px; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow-sm); }
+.retro .track-stat:nth-child(2) { background: var(--sage); }
+.retro .track-stat:nth-child(3) { background: var(--yellow); }
+.retro .track-stat__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .85rem; font-weight: 700; }
+.retro .track-stat__value { margin-top: 10px; font-family: var(--font-display); font-size: 2.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.retro .track-stat__value--date { font-family: var(--font-body); font-size: 1rem; font-weight: 700; line-height: 1.5; }
+.retro .track-stat__note { margin-top: 4px; font-size: .8rem; }
+
+.retro .track-panel { border: var(--border); border-radius: 0; background: var(--paper-light); box-shadow: var(--shadow); }
+.retro .track-panel h2, .retro .track-list h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
+.retro .track-panel h3, .retro .track-drawer h3 { font-size: 1.2rem; }
+.retro .track-panel p[class*="mt-"], .retro .track-drawer p[class*="mt-"] { margin-top: .5rem; }
+.retro .track-list { margin-top: 36px; }
+.retro .track-list__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.retro .track-list__head p { margin-top: 6px; }
+.retro .track-gallery { margin: 0; padding: 0; list-style: none; column-gap: 22px; }
+.retro .track-card { border: var(--border); border-radius: 0; background: var(--paper-light); box-shadow: var(--shadow-sm); margin-bottom: 22px; }
+.retro .track-card__media { background: var(--sage); }
+.retro .track-card__media .text-sky-accent { color: var(--moss); }
+.retro .track-card__body { padding: 14px; }
+.retro .track-card__link { text-decoration: none; }
+.retro .track-card__link h3 { font-family: var(--font-body); font-weight: 700; overflow-wrap: anywhere; }
+.retro .track-card__link p[class*="mt-"] { margin-top: 6px; }
+.retro .track-card__link > div:first-child span { border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); }
+.retro .track-card__external { min-height: 36px; border: 2px solid var(--ink); background: var(--yellow); text-decoration: none; }
+.retro .track-card__external:hover { background: var(--mustard); }
+.retro .track-footnote { margin-top: 28px; font-size: .875rem; }
+.retro .track-footnote a { font-weight: 700; text-decoration: underline; }
+.retro .track-notice { margin-bottom: 20px; padding: 14px 18px; border: var(--border); background: var(--sage); box-shadow: var(--shadow-sm); }
+
+/* Existing tracking controls are scoped to the tracking page. */
+.retro .track-page button[class~="rounded-[7px]"] { min-height: 44px; border: var(--border); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
+.retro .track-page button[class~="bg-primary"] { background: var(--brick); color: white; }
+.retro .track-page button[class~="bg-danger"] { background: var(--ink); color: var(--paper); }
+.retro .track-page button[class~="rounded-[7px]"]:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.retro .track-page button:disabled { opacity: .5; cursor: not-allowed; }
+.retro .track-page :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { min-height: 44px; border: var(--border); border-radius: 0; background: var(--paper-light); color: var(--ink); }
+.retro .track-page :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ink); }
+.retro .track-page [role="alert"] { border: var(--border); border-radius: 0; background: var(--pink); color: var(--ink); box-shadow: var(--shadow-sm); }
+.retro .track-page .text-muted { color: #5a4a3a; }
+.retro .track-page .text-link { color: var(--moss); }
+.retro .track-page .border-line, .retro .track-page .border-blue-line { border-color: var(--ink); }
+.retro .track-page .bg-canvas, .retro .track-page .bg-sky-panel, .retro .track-page .bg-sky-metrics { background-color: var(--paper); }
+.retro .track-page :is(.rounded-xl, .rounded-lg, .rounded-md, .rounded-full):not(.track-status__dot) { border-radius: 0; }
+.retro .track-page table { border-collapse: collapse; }
+.retro .track-page thead { background: var(--ink); color: var(--paper); }
+.retro .track-page thead.text-muted { color: var(--paper); }
+.retro .track-page th, .retro .track-page td { border-bottom: 2px dotted var(--ink); }
+.retro .track-page label:has(input[type="radio"]:checked) { background: var(--ink); color: var(--paper); }
+
+.retro .track-drawer { border-left: var(--border); background: var(--paper-light); color: var(--ink); box-shadow: -8px 0 0 var(--ink); }
+.retro .track-drawer::backdrop { background: rgba(43, 33, 24, .72); }
+.retro .track-drawer h2 { font-size: clamp(1.5rem, 4vw, 2rem); overflow-wrap: anywhere; }
+
+@media (max-width: 900px) { .retro .track-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .retro .track-page { padding-block: 28px 48px; }
+  .retro .track-head__actions, .retro .track-head__actions button { width: 100%; }
+  .retro .track-stats { gap: 10px; }
+  .retro .track-stat { padding: 12px; }
+  .retro .track-stat__value { font-size: 2rem; }
+  .retro .track-stat__value--date { font-size: .9rem; }
+}
