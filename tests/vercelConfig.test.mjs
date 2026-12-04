@@ -1,35 +1,43 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deploymentEnv, routes } from '@vercel/config/v1';
 import { spawnSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
-const validator = fileURLToPath(new URL('../scripts/validate-vercel-env.mjs', import.meta.url));
+const validator = fileURLToPath(new URL('../scripts/vercel-build.mjs', import.meta.url));
 
-function validateOrigin(value) {
+function validateOrigin(value, cwd, writeOutput = false) {
   const env = { ...process.env, VERCEL: '1' };
   if (value === undefined) delete env.KALOSIGHT_BACKEND_ORIGIN;
   else env.KALOSIGHT_BACKEND_ORIGIN = value;
-  return spawnSync(process.execPath, [validator], { env, encoding: 'utf8' });
+  return spawnSync(process.execPath, [validator, ...(writeOutput ? ['--write-output'] : [])], { cwd, env, encoding: 'utf8' });
 }
 
-test('Vercel routes API requests using the deployment-scoped origin before SPA fallback', () => {
-  const validation = validateOrigin('https://api.example.test');
-  assert.equal(validation.status, 0, validation.stderr);
-  assert.equal(config.framework, 'vite');
-  assert.equal(config.buildCommand, 'npm run build');
-  assert.equal(config.outputDirectory, 'dist');
-  assert.deepEqual(config.rewrites, [
-    routes.rewrite('/api/:path*', `${deploymentEnv('KALOSIGHT_BACKEND_ORIGIN')}/api/:path*`),
-    { source: '/(.*)', destination: '/index.html' },
-  ]);
-  const headers = Object.fromEntries(config.headers[0].headers.map(({ key, value }) => [key, value]));
-  assert.equal(config.headers[0].source, '/api/:path*');
-  assert.equal(headers['Cache-Control'], 'private, no-store');
-  assert.equal(headers['Vercel-CDN-Cache-Control'], 'no-store');
-  assert.equal(headers['x-vercel-enable-rewrite-caching'], '0');
+test('Vercel output proxies API before static files and SPA fallback', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'kalosight-vercel-'));
+  try {
+    await mkdir(join(directory, 'dist', 'assets'), { recursive: true });
+    await writeFile(join(directory, 'dist', 'index.html'), '<main>fixture</main>');
+    await writeFile(join(directory, 'dist', 'assets', 'app.js'), 'fixture');
+    const validation = validateOrigin('https://api.example.test', directory, true);
+    assert.equal(validation.status, 0, validation.stderr);
+    const output = join(directory, '.vercel', 'output');
+    const config = JSON.parse(await readFile(join(output, 'config.json'), 'utf8'));
+    assert.equal(config.version, 3);
+    const [api, filesystem, fallback] = config.routes;
+    assert.equal('/api/auth/session/'.replace(new RegExp(api.src), api.dest), 'https://api.example.test/api/auth/session/');
+    assert.deepEqual(filesystem, { handle: 'filesystem' });
+    assert.deepEqual(fallback, { src: '/(.*)', dest: '/index.html' });
+    assert.equal(api.headers['Cache-Control'], 'private, no-store');
+    assert.equal(api.headers['Vercel-CDN-Cache-Control'], 'no-store');
+    assert.equal(api.headers['x-vercel-enable-rewrite-caching'], '0');
+    assert.equal(await readFile(join(output, 'static', 'index.html'), 'utf8'), '<main>fixture</main>');
+    assert.equal(await readFile(join(output, 'static', 'assets', 'app.js'), 'utf8'), 'fixture');
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test('Vercel builds reject absent, local or unsafe backend origins', () => {

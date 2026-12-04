@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "test": "node --test",
-    "prebuild": "node scripts/validate-vercel-env.mjs",
+    "prebuild": "node scripts/vercel-build.mjs",
     "build": "tsc --noEmit && vite build",
+    "build:vercel": "npm run build && node scripts/vercel-build.mjs --write-output",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
@@ -21,7 +22,6 @@
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
-    "@vercel/config": "^0.14.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
