@@ -5,6 +5,7 @@ import { errorMessage, formatDate } from '../../lib/presentation';
 type ModelAvailability = {
   status: 'ok' | 'unknown' | 'stale' | 'missing_key' | 'check_failed';
   checked_at: string | null;
+  worker_online?: boolean;
   models: Record<string, 'listed' | 'not_listed' | 'unsupported' | 'unknown'>;
 };
 
@@ -72,6 +73,10 @@ export function SummaryModelSelector({ models, model, error, disabled, onChange,
         : availability ? `${checkStatusLabels[availability.status]}${availability.checked_at ? ` · ตรวจล่าสุด ${formatDate(availability.checked_at)}` : ''}`
           : 'กำลังโหลดสถานะโมเดล'}
       <p>สถานะเป็นข้อมูลประกอบ ยังเลือกได้ การพบโมเดลไม่รับประกันสิทธิ์ โควตา หรือความสำเร็จเมื่อส่งจริง</p>
+      {availability && typeof availability.worker_online === 'boolean' && <p>
+        {availability.worker_online ? 'ตัวรับงานสรุปออนไลน์' : 'ตัวรับงานสรุปยังไม่มี heartbeat ล่าสุด งานใหม่อาจค้างรอ'}
+        {' · แยกจากตัวดึงข้อมูลและตัวติดตามคลิป'}
+      </p>}
     </div>}
   </div>;
 }

@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Notice } from '../components/RetroNotice';
 import { ComparisonProgress } from '../features/brand-summary/ComparisonProgress';
 import { LinePreview } from '../features/brand-summary/LinePreview';
+import { LineDeliveryPanel } from '../features/brand-summary/LineDeliveryPanel';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
 import { comparisonShareUrl, lineCopyText, lineDraft, lineFlexMessage, selectedReportIds } from '../features/brand-summary/reportText';
 import { errorMessage, formatDate, formatDay } from '../lib/presentation';
@@ -231,7 +232,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
     if (busy) return;
     setConfirmation({
       title: 'ลบรายงานนี้?',
-      description: `ลบรายงาน ${brandList(job.sources)} หรือไม่? เนื้อหาจะถูกลบ กู้คืนไม่ได้ และโควตาไม่คืน`,
+      description: `ลบรายงาน ${brandList(job.sources)} หรือไม่? เนื้อหาจะถูกลบ กู้คืนไม่ได้ และโควตาไม่คืน ไม่ลบข้อความที่ส่ง LINE แล้วหรือประวัติการส่ง`,
       confirmLabel: 'ยืนยันลบ',
       onConfirm: () => void remove(job),
     });
@@ -402,6 +403,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
               reportId={current.id} dateRange={dateRange} />
             <p className="cmp-note">Flex JSON ใช้ตรวจรูปแบบใน LINE Flex Message Simulator ไม่ใช่ข้อความที่ส่งเข้าแชท ตรวจนโยบายข้อมูลก่อนนำเนื้อหาไปวางในบริการภายนอก</p>
           </details>
+          {operator && <LineDeliveryPanel key={current.id} jobId={current.id} ready={current.ready_to_share} disabled={busy} />}
           <hr className="hazard" aria-hidden="true" style={{ margin: '28px 0 8px' }} />
           <Suspense fallback={<div className="empty" role="status">กำลังแสดงเนื้อหารายงาน</div>}><BrandSummaryReport report={current.report} analytics={current.analytics} /></Suspense>
         </>}

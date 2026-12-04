@@ -29,3 +29,23 @@ the worker and database are not deployed by this project.
 - Tracking stores the counters returned by yt-dlp without rounding them in the
   app. TikTok can return rounded or independently updated counters: a recorded
   delta of zero means the received value is unchanged, not proof of no growth.
+
+## Gemini readiness and LINE delivery
+
+- The model picker displays the summary worker's own heartbeat, separate from
+  the Windows scraper and tracking worker. Model listing alone does not prove
+  generation, billing or provider quota.
+- Operators can send a reviewed, completed comparison report as a LINE text
+  summary and authenticated report link. The server supplies the exact message
+  preview and approved recipient aliases; the browser never receives LINE
+  tokens or recipient IDs.
+- Set `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_RECIPIENTS_JSON` and
+  `KALOSIGHT_PUBLIC_ORIGIN` on the API, not Vercel. The API requires migration
+  `0011_summary_worker_line_delivery`. Missing configuration is shown explicitly
+  and sending remains unavailable.
+- A confirmation is required for every send or manual retry. Acceptance,
+  failure and uncertain outcomes are persisted. Retries reuse the original
+  payload and LINE retry key; accepted messages cannot be resent through this
+  flow, and retries expire after 23 hours. Acceptance does not prove receipt/read.
+- Existing Flex preview/copy controls do not send messages. This first sender
+  sends text and a link, not Flex, bulk messages, automatic notifications or LIFF.

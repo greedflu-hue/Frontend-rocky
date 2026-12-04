@@ -1,0 +1,116 @@
+import { useEffect, useState } from 'react';
+import { api, post } from '../../api';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Notice } from '../../components/RetroNotice';
+import { errorMessage, formatDate } from '../../lib/presentation';
+
+type Delivery = {
+  id: string;
+  recipient_key: string;
+  recipient_label: string;
+  status: 'pending' | 'accepted' | 'unknown' | 'failed';
+  attempts: number;
+  message: string;
+  can_retry: boolean;
+  updated_at: string;
+};
+type LineOptions = {
+  available: boolean;
+  reason: string;
+  text: string;
+  preview_hash: string;
+  recipients: { key: string; label: string }[];
+  deliveries: Delivery[];
+};
+const statusNames: Record<Delivery['status'], string> = {
+  pending: 'กำลังรอผล', accepted: 'LINE รับคำขอแล้ว', unknown: 'ยังยืนยันผลไม่ได้', failed: 'LINE ไม่รับคำขอ',
+};
+
+export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; ready: boolean; disabled: boolean }) {
+  const [options, setOptions] = useState<LineOptions>();
+  const [recipient, setRecipient] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [version, setVersion] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [confirmation, setConfirmation] = useState(false);
+  const endpoint = `brand-comparisons/jobs/${jobId}/line/`;
+  const selected = options?.recipients.find((item) => item.key === recipient);
+  const delivery = options?.deliveries.find((item) => item.recipient_key === recipient);
+  const canSend = !!options?.available && !!selected && ready && !disabled && !sending && !loadError
+    && (!delivery || delivery.can_retry);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError('');
+    setOptions(undefined);
+    api<LineOptions>(endpoint, { signal: controller.signal }).then((result) => {
+      if (controller.signal.aborted) return;
+      setOptions(result);
+      setRecipient((current) => result.recipients.some((item) => item.key === current)
+        ? current : result.recipients[0]?.key ?? '');
+    }).catch((failure) => {
+      if (!controller.signal.aborted) setLoadError(errorMessage(failure));
+    });
+    return () => controller.abort();
+  }, [endpoint, ready, version]);
+
+  async function send() {
+    if (!canSend || !options) return;
+    setSending(true); setActionError('');
+    try {
+      await post<Delivery>(endpoint, {
+        confirm: true, recipient_key: recipient, preview_hash: options.preview_hash, retry: !!delivery,
+      });
+    } catch (failure) {
+      setActionError(`ส่ง LINE ไม่สำเร็จหรือยังยืนยันผลไม่ได้: ${errorMessage(failure)}`);
+    } finally {
+      setSending(false);
+      setVersion((value) => value + 1);
+    }
+  }
+
+  return <section className="cmp-panel" aria-labelledby={`line-send-${jobId}`}>
+    <div className="cmp-panel__head"><h3 id={`line-send-${jobId}`}>ส่ง LINE จริง · ข้อความสรุปพร้อมลิงก์</h3></div>
+    <p className="cmp-note">ส่งได้เฉพาะรายงานที่ตรวจแล้วและผู้รับที่ผู้ดูแลอนุมัติ ลิงก์ฉบับเต็มยังต้องเข้าสู่ระบบ อาจใช้โควตาข้อความ LINE</p>
+    {loadError && <Notice>โหลดสถานะ LINE ไม่สำเร็จ: {loadError}</Notice>}
+    {actionError && <Notice>{actionError}</Notice>}
+    {!options && !loadError && <p role="status">กำลังตรวจการตั้งค่า LINE</p>}
+    {options && !options.available && <Notice tone="warn">{options.reason} · ยังไม่ได้ส่งข้อความ</Notice>}
+    {options?.available && <>
+      <div className="field">
+        <label htmlFor={`line-recipient-${jobId}`}>ผู้รับที่อนุมัติ</label>
+        <select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
+          onChange={(event) => { setRecipient(event.target.value); setActionError(''); }}>
+          {options.recipients.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+        </select>
+      </div>
+      <details className="cmp-line-preview">
+        <summary>ตรวจข้อความที่จะส่งจริง</summary>
+        <p className="whitespace-pre-wrap break-words p-4 text-sm">{options.text}</p>
+      </details>
+      {!ready && <Notice tone="warn">ตรวจรายงานและเปลี่ยนเป็นพร้อมแชร์ก่อนส่ง</Notice>}
+      <div className="cmp-actions">
+        <button type="button" className="btn btn--primary" disabled={!canSend} onClick={() => setConfirmation(true)}>
+          {sending ? 'กำลังส่ง LINE' : delivery?.status === 'accepted' ? 'LINE รับคำขอแล้ว'
+            : delivery ? 'ลองคำขอเดิมซ้ำอย่างปลอดภัย' : 'ส่ง LINE ถึงผู้รับนี้'}
+        </button>
+      </div>
+    </>}
+    <div className="cmp-actions">
+      <button type="button" className="btn" disabled={sending} onClick={() => setVersion((value) => value + 1)}>ตรวจสถานะ LINE อีกครั้ง</button>
+    </div>
+    {!!options?.deliveries.length && <ul aria-label="ประวัติการส่ง LINE" className="grid gap-3">
+      {options.deliveries.map((item) => <li key={item.id} className="border border-line p-3 text-sm">
+        <strong>{item.recipient_label} · {statusNames[item.status]}</strong>
+        <p>{item.message}</p>
+        <p className="cmp-note">ล่าสุด {formatDate(item.updated_at)} · ส่งคำขอ {item.attempts} ครั้ง</p>
+      </li>)}
+    </ul>}
+    <p className="cmp-note">“LINE รับคำขอแล้ว” ไม่ยืนยันการได้รับหรือการอ่าน ไม่มีการส่งซ้ำอัตโนมัติ เมื่อผลไม่แน่นอนให้ใช้คำขอเดิมเท่านั้น ระบบปิดการลองซ้ำหลัง 23 ชั่วโมง</p>
+    <ConfirmDialog open={confirmation} title={delivery ? 'ยืนยันลองคำขอ LINE เดิมซ้ำ' : 'ยืนยันส่งข้อความ LINE จริง'}
+      description={`ส่งข้อความสรุปและลิงก์รายงานถึง ${selected?.label ?? ''} หรือไม่? อาจใช้โควตา LINE${delivery ? ' จะใช้ข้อความ ผู้รับ และรหัสคำขอเดิมเพื่อกันส่งซ้ำ' : ''}`}
+      cancelLabel="กลับไปตรวจ" confirmLabel={delivery ? 'ยืนยันลองคำขอเดิม' : 'ยืนยันส่ง LINE'}
+      onClose={() => setConfirmation(false)} onConfirm={() => { setConfirmation(false); void send(); }} />
+  </section>;
+}
