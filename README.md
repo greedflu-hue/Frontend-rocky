@@ -21,3 +21,11 @@ the worker and database are not deployed by this project.
 - Successful account login and authenticated data pages still require a user
   to sign in directly. AI jobs, workers and report generation were not tested.
   Preview deployments still require their own isolated API and verification.
+
+## Tracking
+
+- Charts, tooltips, series legends and preview headers use the shared Retro
+  paper, ink and brand color tokens.
+- Tracking stores the counters returned by yt-dlp without rounding them in the
+  app. TikTok can return rounded or independently updated counters: a recorded
+  delta of zero means the received value is unchanged, not proof of no growth.

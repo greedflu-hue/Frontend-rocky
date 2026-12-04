@@ -86,7 +86,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         <p className="mt-1 text-sm leading-6 text-muted">ตัวเลขแต่ละจุดบันทึกตามเวลาที่เก็บได้จริง ไม่เติมข้อมูลย้อนหลัง</p>
         <div className="mt-3"><MetricPicker metric={metric} onChange={setMetric} name={compact ? 'preview-metric' : 'detail-metric'} /></div>
         <div className="mt-4"><GrowthChart posts={[item]} metric={metric} alignment="date" postColors={postColors} /></div>
-        <p className="mt-2 text-xs leading-5 text-muted">ข้อมูลที่ขาดไม่ใช่ศูนย์ · แสดงประวัติล่าสุดไม่เกิน 500 ครั้ง · ตัวเลขจาก TikTok อาจถูกปัดเศษ</p>
+        <p className="mt-2 text-xs leading-5 text-muted">ข้อมูลที่ขาดไม่ใช่ศูนย์ · แสดงประวัติล่าสุดไม่เกิน 500 ครั้ง · ตัวเลขจาก TikTok อาจถูกปัดเศษหรืออัปเดตไม่พร้อมกัน ผลต่าง 0 หมายถึงค่าที่ได้รับเท่าเดิม ไม่ได้ยืนยันว่ายอดจริงไม่เพิ่ม</p>
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map((m) => <div key={m.key} className="rounded-xl border border-line bg-canvas p-4"><p className="text-xs font-bold text-muted">{m.label}</p><p className="mt-2 text-xl font-extrabold">{valueText(last?.[m.key])}</p></div>)}
         </div>

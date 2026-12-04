@@ -32,7 +32,7 @@ export const metrics: { key: Metric; label: string }[] = [
   { key: 'views', label: 'ยอดวิว' }, { key: 'likes', label: 'ไลก์' },
   { key: 'comments', label: 'คอมเมนต์' }, { key: 'shares', label: 'แชร์' },
 ];
-export const colors = ['#7db7ff', '#ffad7b', '#68d9c4', '#f3a5e8', '#f5d477', '#c4b8ff'];
+export const colors = ['var(--brand-a)', 'var(--brand-b)', 'var(--brand-c)', 'var(--slate)', 'var(--ink)'];
 export const number = new Intl.NumberFormat('th-TH');
 export const valueText = (value: number | null | undefined) => value == null ? '—' : number.format(value);
 export const changeText = (value: number | null) => value == null ? '—' : `${value > 0 ? '+' : ''}${number.format(value)}`;

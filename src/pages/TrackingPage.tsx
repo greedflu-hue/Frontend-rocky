@@ -212,7 +212,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     </div>}
 
     {previewParam && gallery && <PreviewDrawer onClose={() => setParams({})} opener={previewOpener.current}>
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper p-4">
+      <div className="track-drawer__head sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line bg-paper p-4">
         <div className="flex items-center gap-1">
           <Button aria-label="ปิดหน้าตัวอย่าง" onClick={() => setParams({})}><X aria-hidden="true" className="h-4 w-4" /></Button>
           {preview && <><Button aria-label="คลิปก่อนหน้า" disabled={previewIndex <= 0} onClick={() => setParams({ preview: String(previewPosts[previewIndex - 1].id) })}><ChevronUp aria-hidden="true" className="h-4 w-4" /></Button>

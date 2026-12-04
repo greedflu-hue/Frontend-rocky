@@ -24,10 +24,10 @@ export function GrowthChart({ posts, metric, alignment, postColors }: {
   const all = series.flatMap(({ points }) => points.filter(
     (p): p is typeof p & { x: number; y: number } => p.x != null && p.x >= 0 && p.y != null,
   ));
-  if (!all.length) return <div className="grid min-h-[250px] place-items-center rounded-xl border border-dashed border-rail-border bg-rail p-6 text-center text-rail-ink">
-    <div><ChartNoAxesCombined aria-hidden="true" className="mx-auto h-7 w-7 text-sky-accent" />
+  if (!all.length) return <div className="track-chart grid min-h-[250px] place-items-center p-6 text-center">
+    <div><ChartNoAxesCombined aria-hidden="true" className="mx-auto h-7 w-7" />
       <p className="mt-2 text-sm font-bold">ยังไม่มีข้อมูลสำหรับกราฟ</p>
-      <p className="mt-1 text-xs text-rail-muted">เลือกโพสต์ที่ดึงยอดสำเร็จ {alignment === 'age' && 'และมีเวลาเผยแพร่'}</p></div>
+      <p className="mt-1 text-xs text-muted">เลือกโพสต์ที่ดึงยอดสำเร็จ {alignment === 'age' && 'และมีเวลาเผยแพร่'}</p></div>
   </div>;
   const xs = all.map((p) => p.x);
   const ys = all.map((p) => p.y);
@@ -38,11 +38,11 @@ export function GrowthChart({ posts, metric, alignment, postColors }: {
   const active = all.find((point) => point.key === (hovered ?? focused));
   const activeDelta = active?.y != null && active.previous != null ? active.y - active.previous : null;
   const metricLabel = metrics.find((m) => m.key === metric)?.label ?? '';
-  return <div className="relative rounded-xl border border-rail-border bg-rail px-2 py-4">
+  return <div className="track-chart relative px-2 py-4">
     <svg viewBox="0 0 720 245" role="group" aria-label="กราฟยอดที่เก็บจริงตามเวลา เลือกจุดเพื่อดูรายละเอียด" className="h-auto w-full">
       {[0, 0.5, 1].map((fraction) => <g key={fraction}>
-        <line x1="78" x2="648" y1={y(maxY * fraction)} y2={y(maxY * fraction)} stroke="#36557e" />
-        <text x="70" y={y(maxY * fraction) - 4} textAnchor="end" fontSize="11" fill="#c0d3eb">{number.format(Math.round(maxY * fraction))}</text>
+        <line className="track-chart__grid" x1="78" x2="648" y1={y(maxY * fraction)} y2={y(maxY * fraction)} stroke="currentColor" />
+        <text x="70" y={y(maxY * fraction) - 4} textAnchor="end" fontSize="11" fill="currentColor">{number.format(Math.round(maxY * fraction))}</text>
       </g>)}
       {series.map(({ item, points, color }) => {
         const segments: (typeof points[number] & { x: number; y: number })[][] = [];
@@ -61,22 +61,22 @@ export function GrowthChart({ posts, metric, alignment, postColors }: {
             onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHovered(null); }}
             onClick={() => setFocused(p.key)} className="cursor-pointer outline-none">
             <circle cx={x(p.x)} cy={y(p.y)} r="14" fill="transparent" />
-            <circle cx={x(p.x)} cy={y(p.y)} r={active?.key === p.key ? 6 : 4} fill={color} stroke={active?.key === p.key ? '#fff' : color} strokeWidth="2" />
+            <circle cx={x(p.x)} cy={y(p.y)} r={active?.key === p.key ? 6 : 4} fill={color} stroke={active?.key === p.key ? 'var(--ink)' : color} strokeWidth="2" />
             <title>{postTitle(item)}: {valueText(p.y)} · {formatDate(p.snapshot.checked_at)}</title>
           </g>)}
         </g>)}</g>;
       })}
-      <text x="78" y="235" fontSize="11" fill="#c0d3eb">{axis(minX)}</text>
-      {maxX !== minX && <text x="648" y="235" textAnchor="end" fontSize="11" fill="#c0d3eb">{axis(maxX)}</text>}
+      <text x="78" y="235" fontSize="11" fill="currentColor">{axis(minX)}</text>
+      {maxX !== minX && <text x="648" y="235" textAnchor="end" fontSize="11" fill="currentColor">{axis(maxX)}</text>}
     </svg>
     {active?.x != null && active.y != null && <div id={tooltipId} role="tooltip"
-      className="pointer-events-none absolute z-10 w-56 rounded-xl border border-rail-border bg-rail p-3 text-xs text-rail-ink shadow-xl"
+      className="track-chart__tooltip pointer-events-none absolute z-10 w-56 p-3 text-xs"
       style={{ left: `clamp(112px, ${x(active.x) / 720 * 100}%, calc(100% - 112px))`, top: `${Math.min(y(active.y) / 245 * 100 + 12, 72)}%`, transform: 'translateX(-50%)' }}>
       {posts.length > 1 && <p className="mb-1 truncate font-bold">{postTitle(active.item)}</p>}
-      <p className="text-rail-muted">{formatDate(active.snapshot.checked_at)}</p>
+      <p className="text-muted">{formatDate(active.snapshot.checked_at)}</p>
       <p className="mt-1 text-sm font-extrabold">{valueText(active.y)} {metricLabel}</p>
-      <p className="mt-1 text-rail-muted">จากรอบก่อน: {changeText(activeDelta)}</p>
-      <p className="mt-2 leading-5 text-rail-muted">{metrics.map((m) => `${m.label} ${valueText(active.snapshot[m.key])}`).join(' · ')}</p>
+      <p className="mt-1 text-muted">จากรอบก่อน: {changeText(activeDelta)}</p>
+      <p className="mt-2 leading-5 text-muted">{metrics.map((m) => `${m.label} ${valueText(active.snapshot[m.key])}`).join(' · ')}</p>
     </div>}
   </div>;
 }
