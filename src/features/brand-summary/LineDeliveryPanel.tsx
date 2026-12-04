@@ -17,19 +17,19 @@ type Delivery = {
   message: string;
   can_retry: boolean;
   updated_at: string;
-  preview_hash: string;
-  content: MessageContent;
+  preview_hash?: string;
+  content?: MessageContent;
 };
 type LineOptions = {
   available: boolean;
   reason: string;
   text: string;
   preview_hash: string;
-  content: MessageContent;
-  draft: LineDraft;
-  report_url: string;
-  share_url: string;
-  share_reason: string;
+  content?: MessageContent;
+  draft?: LineDraft;
+  report_url?: string;
+  share_url?: string;
+  share_reason?: string;
   recipients: { key: string; label: string }[];
   deliveries: Delivery[];
 };
@@ -49,9 +49,10 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
   const selected = options?.recipients.find((item) => item.key === recipient);
   const delivery = options?.deliveries.find((item) => item.recipient_key === recipient);
   const content = delivery?.content ?? options?.content;
-  const changedCard = delivery?.content.type === 'flex' && delivery.preview_hash !== options?.preview_hash;
+  const supportsFlex = !!options?.content && !!options?.draft && !!options?.report_url;
+  const changedCard = delivery?.content?.type === 'flex' && delivery.preview_hash !== options?.preview_hash;
   const canSend = !!options?.available && !!selected && ready && !disabled && !sending && !loadError
-    && !changedCard && (!delivery || delivery.can_retry);
+    && supportsFlex && !changedCard && (!delivery || delivery.can_retry);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +92,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     {!options && !loadError && <p role="status">กำลังตรวจการตั้งค่า LINE</p>}
     {options && !options.available && <Notice tone="warn">{options.reason} · ยังไม่ได้ส่งข้อความ</Notice>}
     {options?.available && <>
+      {!supportsFlex && <Notice tone="warn">API ยังไม่รองรับการ์ด Flex กรุณารอ backend deploy ให้ตรงรุ่น ระบบจะไม่ส่งข้อความล้วนแทนโดยอัตโนมัติ</Notice>}
       <div className="field">
         <label htmlFor={`line-recipient-${jobId}`}>ผู้รับที่อนุมัติ</label>
         <select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
@@ -104,7 +106,9 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
           <p className="cmp-note">คำขอเดิมเป็นข้อความล้วน การลองซ้ำจะไม่เปลี่ยนเป็นการ์ดหรือสร้างรหัสส่งใหม่</p>
           <p className="whitespace-pre-wrap break-words p-4 text-sm">{content.text}</p>
         </> : changedCard ? <Notice tone="warn">คำขอเดิมไม่ตรงกับการ์ดปัจจุบัน จึงไม่ให้ลองส่งซ้ำด้วยข้อมูลใหม่</Notice>
-          : <LineCard draft={options.draft} reportUrl={options.report_url} shareUrl={options.share_url} />}
+          : options.draft && options.report_url
+            ? <LineCard draft={options.draft} reportUrl={options.report_url} shareUrl={options.share_url} />
+            : <p className="whitespace-pre-wrap break-words p-4 text-sm">{options.text}</p>}
       </details>
       {options.share_reason && <Notice tone="warn">{options.share_reason}</Notice>}
       {ready && options.share_url && <a className="btn" href={options.share_url}>เลือกเพื่อน/กลุ่มเพื่อส่งต่อการ์ดผ่าน LINE</a>}
