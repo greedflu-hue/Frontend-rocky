@@ -1,3 +1,5 @@
+import { routes } from '@vercel/config/v1';
+
 const value = process.env.KALOSIGHT_BACKEND_ORIGIN;
 
 if (!value) {
@@ -23,8 +25,8 @@ export const config = {
   buildCommand: 'npm run build',
   outputDirectory: 'dist',
   rewrites: [
-    { source: '/api/:path*', destination: `${backend.origin}/api/:path*` },
-    { source: '/(.*)', destination: '/index.html' },
+    routes.rewrite('/api/:path*', `${backend.origin}/api/:path*`),
+    routes.rewrite('/(.*)', '/index.html'),
   ],
   headers: [{
     source: '/api/:path*',
