@@ -94,7 +94,7 @@
 .retro-home .home-bubble .btn { width: 100%; margin-top: 10px; box-sizing: border-box; box-shadow: var(--shadow-sm); }
 .retro-home .cmp-line-preview { margin-top: 20px; }
 .retro-home .cmp-line-preview summary { cursor: pointer; min-height: 44px; padding: 8px 0; font-weight: 600; }
-.retro-home .cmp-line-preview .home-phone { max-width: 360px; margin-top: 8px; box-sizing: border-box; }
+.retro-home .cmp-line-preview .home-phone { max-width: 360px; margin: 8px auto 0; box-sizing: border-box; }
 .retro-home .cmp-line-preview .home-phone .mono, .retro-home .cmp-line-preview .home-bubble__title { font-family: var(--font-body); }
 
 /* history */

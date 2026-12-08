@@ -4,7 +4,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Notice } from '../../components/RetroNotice';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { LineCard } from './LinePreview';
-import type { LineDraft } from './reportText';
+import { lineCopyText, type LineDraft } from './reportText';
 
 type MessageContent = { type: 'text'; text: string } | { type: 'flex'; altText: string };
 
@@ -19,12 +19,14 @@ type Delivery = {
   updated_at: string;
   preview_hash?: string;
   content?: MessageContent;
+  original_preview?: { draft: LineDraft; report_url: string; share_url: string };
 };
 type LineOptions = {
   available: boolean;
   reason: string;
   text: string;
   preview_hash: string;
+  card_version?: number;
   content?: MessageContent;
   draft?: LineDraft;
   report_url?: string;
@@ -50,9 +52,12 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
   const delivery = options?.deliveries.find((item) => item.recipient_key === recipient);
   const content = delivery?.content ?? options?.content;
   const supportsFlex = !!options?.content && !!options?.draft && !!options?.report_url;
-  const changedCard = delivery?.content?.type === 'flex' && delivery.preview_hash !== options?.preview_hash;
+  const supportsCurrentCard = options?.card_version === 2;
+  const changedCard = delivery?.content?.type === 'flex' && delivery.preview_hash !== options?.preview_hash
+    && !delivery.original_preview;
+  const displayedPreview = delivery?.original_preview ?? options;
   const canSend = !!options?.available && !!selected && ready && !disabled && !sending && !loadError
-    && supportsFlex && !changedCard && (!delivery || delivery.can_retry);
+    && supportsFlex && !changedCard && (!!delivery || supportsCurrentCard) && (!delivery || delivery.can_retry);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,7 +79,8 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     setSending(true); setActionError('');
     try {
       await post<Delivery>(endpoint, {
-        confirm: true, recipient_key: recipient, preview_hash: delivery?.preview_hash ?? options.preview_hash, retry: !!delivery,
+        confirm: true, recipient_key: recipient, preview_hash: delivery?.preview_hash ?? options.preview_hash,
+        card_version: options.card_version, retry: !!delivery,
       });
     } catch (failure) {
       setActionError(`ส่ง LINE ไม่สำเร็จหรือยังยืนยันผลไม่ได้: ${errorMessage(failure)}`);
@@ -93,6 +99,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     {options && !options.available && <Notice tone="warn">{options.reason} · ยังไม่ได้ส่งข้อความ</Notice>}
     {options?.available && <>
       {!supportsFlex && <Notice tone="warn">API ยังไม่รองรับการ์ด Flex กรุณารอ backend deploy ให้ตรงรุ่น ระบบจะไม่ส่งข้อความล้วนแทนโดยอัตโนมัติ</Notice>}
+      {supportsFlex && !supportsCurrentCard && !delivery && <Notice tone="warn">API ยังไม่รองรับการ์ดสรุปรุ่นใหม่ กรุณารอ backend deploy ให้ตรงรุ่นก่อนส่ง</Notice>}
       <div className="field">
         <label htmlFor={`line-recipient-${jobId}`}>ผู้รับที่อนุมัติ</label>
         <select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
@@ -106,8 +113,8 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
           <p className="cmp-note">คำขอเดิมเป็นข้อความล้วน การลองซ้ำจะไม่เปลี่ยนเป็นการ์ดหรือสร้างรหัสส่งใหม่</p>
           <p className="whitespace-pre-wrap break-words p-4 text-sm">{content.text}</p>
         </> : changedCard ? <Notice tone="warn">คำขอเดิมไม่ตรงกับการ์ดปัจจุบัน จึงไม่ให้ลองส่งซ้ำด้วยข้อมูลใหม่</Notice>
-          : options.draft && options.report_url
-            ? <LineCard draft={options.draft} reportUrl={options.report_url} shareUrl={options.share_url} />
+          : displayedPreview?.draft && displayedPreview.report_url
+            ? <LineCard draft={displayedPreview.draft} reportUrl={displayedPreview.report_url} shareUrl={displayedPreview.share_url} />
             : <p className="whitespace-pre-wrap break-words p-4 text-sm">{options.text}</p>}
       </details>
       {options.share_reason && <Notice tone="warn">{options.share_reason}</Notice>}
@@ -135,6 +142,13 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     <ConfirmDialog open={confirmation} title={delivery ? 'ยืนยันลองคำขอ LINE เดิมซ้ำ' : 'ยืนยันส่งข้อความ LINE จริง'}
       description={`ส่งข้อความสรุปและลิงก์รายงานถึง ${selected?.label ?? ''} หรือไม่? อาจใช้โควตา LINE${delivery ? ' จะใช้ข้อความ ผู้รับ และรหัสคำขอเดิมเพื่อกันส่งซ้ำ' : ''}`}
       cancelLabel="กลับไปตรวจ" confirmLabel={delivery ? 'ยืนยันลองคำขอเดิม' : 'ยืนยันส่ง LINE'}
-      onClose={() => setConfirmation(false)} onConfirm={() => { setConfirmation(false); void send(); }} />
+      onClose={() => setConfirmation(false)} onConfirm={() => { setConfirmation(false); void send(); }}>
+      <p>ตรวจเนื้อหาและรายงานต้นทางก่อนยืนยัน ข้อสังเกตเป็นสมมติฐานจาก AI</p>
+      {content?.type === 'text' ? <p className="whitespace-pre-wrap">{content.text}</p>
+        : displayedPreview?.draft && displayedPreview.report_url && <>
+          <p className="whitespace-pre-wrap">{lineCopyText(displayedPreview.draft, displayedPreview.report_url)}</p>
+          {displayedPreview.share_url && <p>การ์ดมีปุ่มส่งต่อผ่าน LINE</p>}
+        </>}
+    </ConfirmDialog>
   </section>;
 }

@@ -366,6 +366,16 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
           {current.favorite && <span className="tag tag--top">รายการโปรด</span>}
         </div>
         <p className="cmp-meta">โมเดลที่เลือก {current.model}{current.model_used && <> · รุ่นที่ Gemini รายงาน {current.model_used}</>} · สร้าง {formatDate(current.created_at)} · ช่วงข้อมูล {dateRange ?? 'ต้นทางไม่ได้ระบุช่วงเวลา'} · เก็บฉบับนี้แยก ไม่เขียนทับรายงานเดิม</p>
+        {['complete', 'failed'].includes(current.status) && <p className="cmp-note">
+          {current.usage && Object.keys(current.usage).length > 0
+            ? <>Gemini รายงาน tokens: {[
+              ['input', current.usage.prompt_token_count], ['output', current.usage.candidates_token_count],
+              ['thinking', current.usage.thoughts_token_count], ['รวม', current.usage.total_token_count],
+            ].filter((item): item is [string, number] => typeof item[1] === 'number')
+              .map(([label, count]) => `${label} ${count.toLocaleString('th-TH')}`).join(' · ')}</>
+            : 'ไม่มีข้อมูลจำนวน tokens จาก Gemini สำหรับงานนี้'}
+          {' · '}ไม่ใช่ยอดเงิน ตรวจค่าใช้จ่ายจริงจากบัญชีผู้ให้บริการและโควตา LINE แยกกัน
+        </p>}
         <ul className="cmp-sources">{current.sources.map((source) => <li key={source.brand_id} className="cmp-source">
           <strong>{source.brand_name}</strong>
           <span><span className="tag">{sourceLabel(source)}</span>{source.freshness === 'unverified' && <> <span className="tag tag--pink">ยังยืนยันความสดไม่ได้</span></>}</span>

@@ -87,6 +87,73 @@ test('new report LINE text uses the saved numeric teaser and link', () => {
   assert.match(lineCopyText(draft, 'https://example.com/brand-comparisons?report=123'), /https:\/\/example.com\/brand-comparisons/);
 });
 
+test('new report card selects the observation and idea for the same highlighted clip', () => {
+  const report = [
+    '## สรุป 3 บรรทัด', '- เจออะไร: คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+    '## คลิปเด่นของแต่ละแบรนด์', '### Brand ID 1 — Alpha',
+    '| 1 | [Other](/clips/1) (Rank ต้นทาง 1) | 2026-11-01 | 100 | 500 | 50 | - | Wrong reason | Wrong idea |',
+    '### Brand ID 2 — Beta',
+    '| 1 | [Right](/clips/2) (Rank ต้นทาง 4) | 2026-11-01 | 100 | 500 | 50 | - | อาจเด่นเพราะเน้นความคุ้มค่า | ทดลองเปิดด้วยข้อเสนอ |',
+    '## ข้อความชวนอ่านสำหรับ LINE', 'คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+  ].join('\n');
+  const draft = lineDraft(report, ['Alpha', 'Beta']);
+  assert.equal(draft.reason, 'อาจเด่นเพราะเน้นความคุ้มค่า');
+  assert.equal(draft.idea, 'ทดลองเปิดด้วยข้อเสนอ');
+  const text = lineCopyText(draft, 'https://example.com');
+  assert.match(text, /ทำไมอาจเด่น: อาจเด่นเพราะเน้นความคุ้มค่า/);
+  assert.match(text, /ลองกับทีม: ทดลองเปิดด้วยข้อเสนอ/);
+  const message = lineFlexMessage(draft, 'https://example.com');
+  assert.ok(message.contents.body.contents.some((item) => item.text === 'ทำไมอาจเด่น: อาจเด่นเพราะเน้นความคุ้มค่า'));
+  assert.ok(message.contents.body.contents.some((item) => item.text === 'ลองกับทีม: ทดลองเปิดด้วยข้อเสนอ'));
+});
+
+test('new report card does not invent an idea when the matching clip has no analysis', () => {
+  const report = [
+    '## สรุป 3 บรรทัด', '- เจออะไร: คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+    '## คลิปเด่นของแต่ละแบรนด์', '### Brand ID 2 — Beta',
+    '| 1 | [Right](/clips/2) (Rank ต้นทาง 4) | 2026-11-01 | 100 | 500 | 50 | - | ไม่มีบทวิเคราะห์คลิปสำหรับตั้งสมมติฐาน | ไอเดียที่ไม่มีหลักฐาน |',
+    '## ข้อความชวนอ่านสำหรับ LINE', 'คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+  ].join('\n');
+  const draft = lineDraft(report, ['Beta']);
+  assert.equal(draft.idea, '');
+  assert.doesNotMatch(JSON.stringify(lineFlexMessage(draft, 'https://example.com')), /ไอเดียที่ไม่มีหลักฐาน/);
+});
+
+test('new report card explicitly omits insight if the highlighted clip cannot be matched', () => {
+  const report = [
+    '## สรุป 3 บรรทัด', '- เจออะไร: คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+    '## คลิปเด่นของแต่ละแบรนด์', '### Brand ID 2 — Beta',
+    '| 1 | [Other](/clips/2) (Rank ต้นทาง 4) | 2026-11-01 | 100 | 499 | 50 | - | Wrong reason | Wrong idea |',
+    '## ข้อความชวนอ่านสำหรับ LINE', 'คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+  ].join('\n');
+  const draft = lineDraft(report, ['Beta']);
+  assert.match(draft.reason, /ไม่พบข้อสังเกต/);
+  assert.equal(draft.idea, '');
+});
+
+test('new report card does not guess when multiple clips have the same displayed rate', () => {
+  const report = [
+    '## สรุป 3 บรรทัด', '## คลิปเด่นของแต่ละแบรนด์', '### Brand ID 2 — Beta',
+    '| 1 | [First](/clips/2) | 2026-11-01 | 100 | 500 | 50 | - | First reason | First idea |',
+    '| 2 | [Second](/clips/3) | 2026-11-01 | 100 | 500 | 50 | - | Second reason | Second idea |',
+    '## ข้อความชวนอ่านสำหรับ LINE', 'คลิปของ Beta มีรายได้ 500 บาทต่อ 1,000 วิว',
+  ].join('\n');
+  const draft = lineDraft(report, ['Beta']);
+  assert.match(draft.reason, /ไม่พบข้อสังเกต/);
+  assert.equal(draft.idea, '');
+});
+
+test('new report card matches brand heading after markdown formatting', () => {
+  const report = [
+    '## สรุป 3 บรรทัด', '## คลิปเด่นของแต่ละแบรนด์', '### Brand ID 2 — Brand _Beta_ \\| X',
+    '| 1 | [Clip](/clips/2) | 2026-11-01 | 100 | 500 | 50 | - | Reason | Idea |',
+    '## ข้อความชวนอ่านสำหรับ LINE', 'คลิปของ Brand _Beta_ \\| X มีรายได้ 500 บาทต่อ 1,000 วิว',
+  ].join('\n');
+  const draft = lineDraft(report, ['Brand Beta']);
+  assert.equal(draft.reason, 'Reason');
+  assert.equal(draft.idea, 'Idea');
+});
+
 test('Flex bubble uses the reviewed report draft and links to the same saved report', () => {
   const report = [
     '## สรุปภาพรวม', 'ภาพรวม',

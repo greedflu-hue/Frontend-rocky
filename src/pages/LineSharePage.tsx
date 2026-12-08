@@ -22,7 +22,7 @@ export function LineSharePage() {
     async function load() {
       try {
         const token = lineShareToken(window.location.search);
-        const card = await api<SharedCard>(`line-share/${encodeURIComponent(token)}/`, { signal: controller.signal });
+        const card = await api<SharedCard>(`line-share/${encodeURIComponent(token)}/?card_version=2`, { signal: controller.signal });
         if (controller.signal.aborted) return;
         setData(card);
         const { default: sdk } = await import('@line/liff');

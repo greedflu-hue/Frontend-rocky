@@ -39,6 +39,12 @@ the worker and database are not deployed by this project.
   LINE Flex card and authenticated report link. The server supplies the exact message
   preview and approved recipient aliases; the browser never receives LINE
   tokens or recipient IDs.
+- For v4 reports, the card includes the saved observation and experiment only
+  when the highlighted clip can be matched unambiguously and has analysis.
+  These observations are AI hypotheses, not proof of cause. No new Gemini call
+  is made when preparing a card.
+- The report shows provider token counts when available; these are not a price.
+  Check Gemini billing and the LINE message quota separately.
 - Set `LINE_CHANNEL_ACCESS_TOKEN`, `LINE_RECIPIENTS_JSON` and
   `KALOSIGHT_PUBLIC_ORIGIN` on the API, not Vercel. The API requires migration
   `0011_summary_worker_line_delivery`. Missing configuration is shown explicitly
@@ -49,6 +55,8 @@ the worker and database are not deployed by this project.
   flow, and retries expire after 23 hours. Acceptance does not prove receipt/read.
 - Existing text deliveries retain their original payload/key after the upgrade;
   they are not silently resent as Flex. Preview/copy controls alone never send.
+  Old signed card links retain their original content. New cards require the
+  updated API and frontend so the sender sees their full content before sending.
 - For user-controlled forwarding, create a LINE Login LIFF app: Full size,
   endpoint `https://<frontend-origin>/line-share`, `openid` scope, Share target
   picker enabled, and a published channel for users outside developer roles.
@@ -56,7 +64,7 @@ the worker and database are not deployed by this project.
   and omits the forwarding button; OA card push still works.
 - `/line-share` does not require a KaloSight session, but requires a signed
   server-issued link to a reviewed, complete report. Only the card teaser,
-  brand names and period are exposed, not the full report/source data, OA
+  observations, ideas, brand names and period are exposed, not the full report/source data, OA
   token or recipient IDs. Anyone holding that link can view the card.
   Unreviewing, deleting or changing the report revokes the old link; it cannot
   erase messages already sent to LINE. Full reports remain authenticated.

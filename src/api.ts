@@ -99,6 +99,7 @@ export interface ComparisonJob {
   id: string; run_id: string; brand_ids: number[]; sources: ComparisonSource[];
   status: string; model: string; fingerprint: string; report?: string; message: string;
   model_used?: string;
+  usage?: { prompt_token_count?: number; candidates_token_count?: number; thoughts_token_count?: number; total_token_count?: number };
   created_at: string; updated_at: string; ready_to_share: boolean; favorite: boolean;
   selection_date_range: string[] | null;
   analytics?: ComparisonAnalytics | null;

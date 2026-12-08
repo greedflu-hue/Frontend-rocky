@@ -64,7 +64,35 @@ export function reportRecommendations(report: string, limit = 3): ReportRecommen
   return items.filter((item) => item.title);
 }
 
-export interface LineDraft { title: string; period: string; teaser: string; idea: string; action: string }
+export interface LineDraft { title: string; period: string; teaser: string; reason?: string; idea: string; action: string }
+
+function clipInsight(lines: string[], teaser: string): { reason: string; idea: string } {
+  const match = teaser.match(/^คลิปของ (.+) มีรายได้ ([\d,.]+) บาทต่อ 1,000 วิว$/);
+  if (!match) return { reason: '', idea: '' };
+  let inClips = false;
+  let inBrand = false;
+  const matches: string[][] = [];
+  for (const line of lines) {
+    if (/^##\s+/.test(line)) {
+      inClips = /^##\s+คลิปเด่นของแต่ละแบรนด์\s*$/.test(line);
+      inBrand = false;
+    } else if (inClips && line.startsWith('### ')) {
+      const heading = line.match(/^###\s+Brand ID\s+\d+\s+[—–:-]\s+(.+?)\s*$/);
+      inBrand = !!heading && plainText(`คลิปของ ${heading[1]} มีรายได้ ${match[2]} บาทต่อ 1,000 วิว`) === teaser;
+    } else if (inClips && inBrand && line.startsWith('|')) {
+      const cells = line.split(/(?<!\\)\|/).map((cell) => cell.trim());
+      if (cells.length !== 11 || !/^\d+$/.test(cells[1]) || !/\]\(\/clips\/\d+\)/.test(cells[2])
+        || cells[5].replace(/,/g, '') !== match[2].replace(/,/g, '')) continue;
+      matches.push(cells);
+    }
+  }
+  if (matches.length !== 1) return { reason: 'ไม่พบข้อสังเกตของคลิปเด่นที่ตรวจสอบได้', idea: '' };
+  const reason = plainText(matches[0][8]);
+  if (!reason || /ข้อมูลไม่พอ|ข้อมูลไม่เพียงพอ|ไม่มีบทวิเคราะห์|ไม่มีหลักฐาน|ไม่พบ|ไม่ทราบ/.test(reason)) {
+    return { reason: 'ข้อมูลคลิปไม่เพียงพอสำหรับตั้งสมมติฐาน', idea: '' };
+  }
+  return { reason: truncate(reason, 150), idea: truncate(plainText(matches[0][9]), 150) };
+}
 
 export function lineDraft(report: string, brandNames: string[], dateRange?: string): LineDraft {
   const lines = reportContent(report).split(/\r?\n/);
@@ -82,18 +110,22 @@ export function lineDraft(report: string, brandNames: string[], dateRange?: stri
   }
   const names = brandNames.slice(0, 3).map((name) => truncate(name, 32)).join(' · ');
   const more = brandNames.length > 3 ? ` +${brandNames.length - 3} แบรนด์` : '';
+  const teaser = plainText(paragraph.join(' ')) || reportExcerpt(report);
+  const insight = clipInsight(lines, teaser);
   return {
     title: names ? `ส่องคลิปและไอเดีย · ${names}${more}` : 'ส่องคลิปและไอเดีย',
     period: dateRange || 'ไม่ระบุช่วงข้อมูล',
-    teaser: truncate(plainText(paragraph.join(' ')) || reportExcerpt(report), 150),
-    idea: /^##\s+สรุป 3 บรรทัด\s*$/m.test(reportContent(report)) ? '' : reportRecommendations(report, 1)[0]?.change ?? '',
+    teaser: truncate(teaser, 150),
+    reason: insight.reason,
+    idea: /^##\s+สรุป 3 บรรทัด\s*$/m.test(reportContent(report)) ? insight.idea : reportRecommendations(report, 1)[0]?.change ?? '',
     action: 'เปิดบทวิเคราะห์ฉบับเต็ม',
   };
 }
 
 export function lineCopyText(draft: LineDraft, reportUrl?: string): string {
   return [
-    draft.title, `ช่วงข้อมูล: ${draft.period}`, draft.teaser, draft.idea ? `ลองกับทีม: ${draft.idea}` : '',
+    draft.title, `ช่วงข้อมูล: ${draft.period}`, draft.teaser,
+    draft.reason ? `ทำไมอาจเด่น: ${draft.reason}` : '', draft.idea ? `ลองกับทีม: ${draft.idea}` : '',
     reportUrl ? `${draft.action} (ต้องลงชื่อเข้าใช้): ${reportUrl}` : 'ยังไม่แนบลิงก์ เพราะเว็บไม่ได้ใช้ HTTPS ที่เข้าถึงได้',
   ].filter(Boolean).join('\n\n');
 }
@@ -134,6 +166,7 @@ export function lineFlexMessage(draft: LineDraft, reportUrl: string) {
           text('CLIP INSIGHT · FOR YOUR TEAM', { size: 'xxs', color: '#006B75' }),
           text(draft.title, { weight: 'bold', size: 'lg', color: '#29251F' }),
           text(draft.teaser, { size: 'sm', color: '#29251F' }),
+          ...(draft.reason ? [text(`ทำไมอาจเด่น: ${draft.reason}`, { size: 'sm', color: '#29251F' })] : []),
           ...(draft.idea ? [text(`ลองกับทีม: ${draft.idea}`, { size: 'sm' })] : []),
           text('ข้อสังเกตจาก AI ไม่ใช่ข้อพิสูจน์เหตุและผล', { size: 'xxs', color: '#655D50' }),
         ],
