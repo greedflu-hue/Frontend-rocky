@@ -19,7 +19,7 @@ type Delivery = {
   updated_at: string;
   preview_hash?: string;
   content?: MessageContent;
-  original_preview?: { draft: LineDraft; report_url: string; share_url: string };
+  original_preview?: { draft: LineDraft; report_url: string };
 };
 type LineOptions = {
   available: boolean;
@@ -30,8 +30,6 @@ type LineOptions = {
   content?: MessageContent;
   draft?: LineDraft;
   report_url?: string;
-  share_url?: string;
-  share_reason?: string;
   recipients: { key: string; label: string }[];
   deliveries: Delivery[];
 };
@@ -52,7 +50,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
   const delivery = options?.deliveries.find((item) => item.recipient_key === recipient);
   const content = delivery?.content ?? options?.content;
   const supportsFlex = !!options?.content && !!options?.draft && !!options?.report_url;
-  const supportsCurrentCard = options?.card_version === 2;
+  const supportsCurrentCard = options?.card_version === 3;
   const changedCard = delivery?.content?.type === 'flex' && delivery.preview_hash !== options?.preview_hash
     && !delivery.original_preview;
   const displayedPreview = delivery?.original_preview ?? options;
@@ -100,13 +98,15 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     {options?.available && <>
       {!supportsFlex && <Notice tone="warn">API ยังไม่รองรับการ์ด Flex กรุณารอ backend deploy ให้ตรงรุ่น ระบบจะไม่ส่งข้อความล้วนแทนโดยอัตโนมัติ</Notice>}
       {supportsFlex && !supportsCurrentCard && !delivery && <Notice tone="warn">API ยังไม่รองรับการ์ดสรุปรุ่นใหม่ กรุณารอ backend deploy ให้ตรงรุ่นก่อนส่ง</Notice>}
-      <div className="field">
-        <label htmlFor={`line-recipient-${jobId}`}>ผู้รับที่อนุมัติ</label>
-        <select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
-          onChange={(event) => { setRecipient(event.target.value); setActionError(''); }}>
-          {options.recipients.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-        </select>
-      </div>
+      {options.recipients.length === 1
+        ? <p className="cmp-note">ผู้รับที่อนุมัติ: <strong>{options.recipients[0].label}</strong></p>
+        : <div className="field">
+          <label htmlFor={`line-recipient-${jobId}`}>ผู้รับที่อนุมัติ</label>
+          <select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
+            onChange={(event) => { setRecipient(event.target.value); setActionError(''); }}>
+            {options.recipients.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+          </select>
+        </div>}
       <details className="cmp-line-preview">
         <summary>ตรวจข้อความที่จะส่งจริง</summary>
         {content?.type === 'text' ? <>
@@ -114,12 +114,10 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
           <p className="whitespace-pre-wrap break-words p-4 text-sm">{content.text}</p>
         </> : changedCard ? <Notice tone="warn">คำขอเดิมไม่ตรงกับการ์ดปัจจุบัน จึงไม่ให้ลองส่งซ้ำด้วยข้อมูลใหม่</Notice>
           : displayedPreview?.draft && displayedPreview.report_url
-            ? <LineCard draft={displayedPreview.draft} reportUrl={displayedPreview.report_url} shareUrl={displayedPreview.share_url} />
+            ? <LineCard draft={displayedPreview.draft} reportUrl={displayedPreview.report_url} />
             : <p className="whitespace-pre-wrap break-words p-4 text-sm">{options.text}</p>}
       </details>
-      {options.share_reason && <Notice tone="warn">{options.share_reason}</Notice>}
-      {ready && options.share_url && <a className="btn" href={options.share_url}>เลือกเพื่อน/กลุ่มเพื่อส่งต่อการ์ดผ่าน LINE</a>}
-      <p className="cmp-note">ส่งต่อผ่าน LINE ในนามผู้เลือกผู้รับ ไม่ใช่ OA ส่งอัตโนมัติ คนรับเห็นการ์ดสรุป ส่วนรายงานฉบับเต็มยังต้องเข้าสู่ระบบ</p>
+      <p className="cmp-note">การ์ดส่งจาก Rocky OA ถึงผู้รับที่เลือก ผู้รับส่งต่อการ์ดไปแชตอื่นได้จากเมนู Forward ของ LINE โดยไม่ต้องเปิดหน้า LIFF</p>
       {!ready && <Notice tone="warn">ตรวจรายงานและเปลี่ยนเป็นพร้อมแชร์ก่อนส่ง</Notice>}
       <div className="cmp-actions">
         <button type="button" className="btn btn--primary" disabled={!canSend} onClick={() => setConfirmation(true)}>
@@ -147,7 +145,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
       {content?.type === 'text' ? <p className="whitespace-pre-wrap">{content.text}</p>
         : displayedPreview?.draft && displayedPreview.report_url && <>
           <p className="whitespace-pre-wrap">{lineCopyText(displayedPreview.draft, displayedPreview.report_url)}</p>
-          {displayedPreview.share_url && <p>การ์ดมีปุ่มส่งต่อผ่าน LINE</p>}
+          <p>ผู้รับสามารถส่งต่อการ์ดจากแชต LINE ได้</p>
         </>}
     </ConfirmDialog>
   </section>;

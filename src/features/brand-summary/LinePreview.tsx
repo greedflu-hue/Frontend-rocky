@@ -8,8 +8,8 @@ export function LinePreview({ report, brandNames, reportId, dateRange }: {
   return <LineCard draft={draft} reportUrl={`/brand-comparisons?report=${encodeURIComponent(reportId)}`} />;
 }
 
-export function LineCard({ draft, reportUrl, shareUrl }: {
-  draft: LineDraft; reportUrl: string; shareUrl?: string;
+export function LineCard({ draft, reportUrl }: {
+  draft: LineDraft; reportUrl: string;
 }) {
   return <div className="home-phone">
     <span className="mono">ตัวอย่างข้อมูลการ์ด · LINE อาจจัดหน้าแตกต่างจากเว็บ</span>
@@ -25,7 +25,6 @@ export function LineCard({ draft, reportUrl, shareUrl }: {
         {draft.idea && <p className="home-bubble__idea"><strong>ลองกับทีม:</strong> {draft.idea}</p>}
         <p className="cmp-note">ข้อสังเกตจาก AI ไม่ใช่ข้อพิสูจน์เหตุและผล</p>
         <Link className="btn btn--primary" to={reportUrl}>{draft.action}</Link>
-        {shareUrl && <a className="btn" href={shareUrl}>ส่งต่อให้เพื่อน/กลุ่ม</a>}
       </div>
     </div>
   </div>;

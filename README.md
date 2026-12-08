@@ -57,7 +57,11 @@ the worker and database are not deployed by this project.
   they are not silently resent as Flex. Preview/copy controls alone never send.
   Old signed card links retain their original content. New cards require the
   updated API and frontend so the sender sees their full content before sending.
-- For user-controlled forwarding, create a LINE Login LIFF app: Full size,
+- New v3 cards are sent by Rocky OA and forwarded from the LINE chat using
+  LINE's native Forward menu. No LIFF login or separate share page is needed.
+  A single approved recipient is shown by name without a redundant selector.
+  Deploy the v3 API and frontend together before sending new cards.
+- For legacy card links with user-controlled LIFF forwarding, keep a LINE Login LIFF app: Full size,
   endpoint `https://<frontend-origin>/line-share`, `openid` scope, Share target
   picker enabled, and a published channel for users outside developer roles.
   Set public `LINE_LIFF_ID` on the API. Missing LIFF configuration is explicit
