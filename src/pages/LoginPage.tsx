@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { post, type User } from '../api';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-theme.css';
-import '../styles/retro-auth.css';
+import '../styles/sv-auth.css';
 
 export function LoginPage({ onLogin, registrationEnabled }: {
   onLogin: (user: User) => void; registrationEnabled: boolean;
@@ -58,79 +58,80 @@ export function LoginPage({ onLogin, registrationEnabled }: {
     finally { setBusy(false); }
   }
 
-  return <main className="retro workspace-theme auth-page">
-    <header className="auth-top">
-      <div className="auth-brand"><span className="auth-brand__mark" aria-hidden="true" />ShugarVibe Sight</div>
-      <span className="auth-top__note">THE CONTENT INTELLIGENCE CLUB <Sparkles aria-hidden="true" size={16} /></span>
-    </header>
-    <div className="auth-layout">
-      <section className="auth-story" aria-labelledby="auth-story-title">
-        <span className="tag tag--mustard">YOUR CONTENT, IN FOCUS</span>
-        <h1 id="auth-story-title">ทุกคลิปมีเรื่องเล่า<br /><span>มาหาคำตอบกัน</span></h1>
-        <p>จากข้อมูลคลิป สู่ไอเดียที่ทีมลงมือทำต่อได้ รวบรวม วิเคราะห์ และติดตามไว้ในที่เดียว</p>
-        <div className="auth-art" aria-hidden="true">
-          <div className="auth-art__sun" />
-          <div className="auth-art__dots" />
-          <div className="auth-art__card">
-            <div className="auth-art__card-head"><span>THE SHUGARVIBE SIGHT EDIT</span><span>✦</span></div>
-            <div className="auth-art__play"><span>▶</span></div>
-            <div className="auth-art__card-bottom"><span>CLIP / INSIGHT / ACTION</span><span>01 — 03</span></div>
-          </div>
-          <div className="auth-art__stamp">LESS GUESS<br />MORE<br />INSIGHT</div>
-          <div className="auth-art__spark">✳</div>
+  return <main className="retro workspace-theme sv-auth">
+    <section className="sv-auth__scene" aria-hidden="true">
+      <svg className="sv-auth__art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sv-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fbe3e4" /><stop offset=".55" stopColor="#fdf1ef" /><stop offset="1" stopColor="#f7d9da" />
+          </linearGradient>
+          <linearGradient id="sv-hill-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9a2a5" /><stop offset="1" stopColor="#d9767a" /></linearGradient>
+          <linearGradient id="sv-hill-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#cf4a50" /><stop offset="1" stopColor="#b3262c" /></linearGradient>
+          <linearGradient id="sv-hill-3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a81c21" /><stop offset="1" stopColor="#6f1216" /></linearGradient>
+        </defs>
+        <rect width="800" height="900" fill="url(#sv-sky)" />
+        <g className="sv-auth__clouds" fill="#fff" opacity=".7">
+          <ellipse cx="140" cy="250" rx="160" ry="14" /><ellipse cx="560" cy="330" rx="200" ry="12" /><ellipse cx="300" cy="400" rx="140" ry="10" />
+        </g>
+        <circle className="sv-auth__sun" cx="600" cy="300" r="58" fill="#fff" />
+        <path className="sv-auth__hill sv-auth__hill--1" fill="url(#sv-hill-1)" d="M0 560 C120 500 220 470 330 520 S560 600 800 500 L800 900 L0 900Z" />
+        <path className="sv-auth__hill sv-auth__hill--2" fill="url(#sv-hill-2)" d="M0 650 C140 560 260 540 380 610 S620 700 800 620 L800 900 L0 900Z" />
+        <path className="sv-auth__hill sv-auth__hill--3" fill="url(#sv-hill-3)" d="M0 760 C160 690 300 700 420 750 S660 820 800 760 L800 900 L0 900Z" />
+      </svg>
+      <div className="sv-auth__scene-copy">
+        <div className="sv-auth__brand">
+          <span className="sv-brand__mark"><span>SHU</span><span>GAR</span></span>
+          <span className="sv-brand__name">ShugarVibe <em>Sight</em></span>
         </div>
-        <div className="auth-story__footer"><span>MADE FOR CURIOUS TEAMS</span><span>✦</span><span>LET'S FIND THE STORY</span></div>
-      </section>
+        <h1>ทุกคลิปมีเรื่องเล่า<br /><span>มาหาคำตอบกัน</span></h1>
+      </div>
+    </section>
+    <span className="sv-auth__dot" aria-hidden="true" />
 
-      <section className="auth-side" aria-labelledby="auth-heading">
-        <div className="auth-ticket">
-          <div className="auth-ticket__top"><span>MEMBER ACCESS</span><span>KS / 01</span></div>
-          <div className="auth-ticket__body">
-            <div className="auth-tabs" aria-label="เลือกการเข้าสู่ระบบหรือสมัครสมาชิก">
-              <button type="button" aria-pressed={!registering} disabled={busy} onClick={() => changeMode('login')}>เข้าสู่ระบบ</button>
-              <button type="button" aria-pressed={registering} disabled={busy} onClick={() => changeMode('register')}>สมัครสมาชิก</button>
-            </div>
-            <div className="auth-heading">
-              <span className="eyebrow">{registering ? 'JOIN THE CLUB' : 'WELCOME BACK'}</span>
-              <h2 id="auth-heading">{registering ? 'มาร่วมทีมกัน' : 'พร้อมดูคลิปให้ลึกขึ้น?'}</h2>
-              <p>{registering ? 'สมัครบัญชีเพื่อขอเข้าร่วมพื้นที่ของทีม' : 'เข้าสู่ระบบ แล้วไปต่อจากไอเดียที่คุณค้นพบ'}</p>
-            </div>
-            {error && <div className="alert alert--error auth-message" role="alert">{error}</div>}
-            {notice && <div className="alert alert--ok auth-message" role="status">{notice}</div>}
-            {registering && !registrationEnabled ? <div className="auth-closed">
-              <strong>ยังไม่เปิดรับสมัครผ่านเว็บไซต์</strong>
-              <p>ติดต่อผู้ดูแลเพื่อขอบัญชีสำหรับทีม แล้วกลับมาเข้าสู่ระบบได้ที่นี่</p>
-              <button type="button" className="btn" onClick={() => changeMode('login')}>กลับไปเข้าสู่ระบบ</button>
-            </div> : <form key={mode} className="auth-form" noValidate onSubmit={submit}>
-              <label className="auth-field" htmlFor="auth-username"><span>ชื่อผู้ใช้ <small>USERNAME</small></span>
-                <input className="input" id="auth-username" name="username" autoComplete="username" maxLength={150} required placeholder="ชื่อผู้ใช้ของคุณ" />
-              </label>
-              <label className="auth-field" htmlFor="auth-password"><span>รหัสผ่าน <small>PASSWORD</small></span></label>
-              <div className="auth-password">
-                <input className="input" id="auth-password" name="password" type={showPassword ? 'text' : 'password'}
-                  autoComplete={registering ? 'new-password' : 'current-password'} maxLength={256} required placeholder="รหัสผ่านของคุณ" />
-                <button type="button" aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-                  aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>
-                  {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
-                </button>
-              </div>
-              {registering && <>
-                <p className="auth-hint">อย่างน้อย 8 ตัวอักษร ไม่ใช้รหัสผ่านที่เดาง่ายหรือคล้ายชื่อผู้ใช้</p>
-                <label className="auth-field" htmlFor="auth-confirm"><span>ยืนยันรหัสผ่าน <small>CONFIRM PASSWORD</small></span>
-                  <input className="input" id="auth-confirm" name="password_confirmation" type={showPassword ? 'text' : 'password'}
-                    autoComplete="new-password" maxLength={256} required placeholder="พิมพ์รหัสผ่านอีกครั้ง" />
-                </label>
-                <p className="auth-approval">บัญชีใหม่ต้องได้รับการอนุมัติจากผู้ดูแลก่อนเข้าสู่ระบบ</p>
-              </>}
-              <button className="btn btn--primary auth-submit" type="submit" disabled={busy}>
-                {busy ? 'กำลังดำเนินการ…' : registering ? 'ส่งคำขอสมัคร' : 'เข้าสู่ระบบ'} <ArrowRight size={19} aria-hidden="true" />
-              </button>
-            </form>}
-          </div>
-          <div className="auth-ticket__bottom"><span>GOOD IDEAS START HERE</span><span>✦</span></div>
+    <section className="sv-auth__side" aria-labelledby="auth-heading">
+      <div className="sv-auth__card">
+        <div className="sv-auth__heading" key={`heading-${mode}`}>
+          <h2 id="auth-heading">{registering ? 'ขอเข้าร่วมทีม' : 'สวัสดีครับ!'}</h2>
+          <p>{registering ? <>กรุณา<strong>สมัครสมาชิก</strong>เพื่อขอเข้าใช้งาน</> : <>กรุณา<strong>เข้าสู่ระบบ</strong>เพื่อดำเนินการต่อ</>}</p>
         </div>
-        <p className="auth-side__note">พื้นที่สำหรับทีม · ดูแลบัญชีโดยผู้ดูแลระบบ</p>
-      </section>
-    </div>
+        {error && <div className="alert alert--error sv-auth__message" role="alert">{error}</div>}
+        {notice && <div className="alert alert--ok sv-auth__message" role="status">{notice}</div>}
+        {registering && !registrationEnabled ? <div className="sv-auth__closed">
+          <strong>ยังไม่เปิดรับสมัครผ่านเว็บไซต์</strong>
+          <p>ติดต่อผู้ดูแลเพื่อขอบัญชีสำหรับทีม แล้วกลับมาเข้าสู่ระบบได้ที่นี่</p>
+        </div> : <form key={mode} className="sv-auth__form" noValidate onSubmit={submit}>
+          <label className="sv-auth__field" htmlFor="auth-username"><span>ชื่อผู้ใช้</span>
+            <input id="auth-username" name="username" autoComplete="username" maxLength={150} required />
+          </label>
+          <label className="sv-auth__field" htmlFor="auth-password"><span>รหัสผ่าน</span>
+            <span className="sv-auth__with-eye">
+              <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'}
+                autoComplete={registering ? 'new-password' : 'current-password'} maxLength={256} required />
+              <button type="button" className="sv-auth__eye" aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>
+                {showPassword ? <Eye size={17} aria-hidden="true" /> : <EyeOff size={17} aria-hidden="true" />}
+              </button>
+            </span>
+          </label>
+          {registering && <>
+            <label className="sv-auth__field" htmlFor="auth-confirm"><span>ยืนยันรหัสผ่าน</span>
+              <input id="auth-confirm" name="password_confirmation" type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password" maxLength={256} required />
+            </label>
+            <p className="sv-auth__hint">อย่างน้อย 8 ตัวอักษร · บัญชีใหม่ต้องได้รับการอนุมัติจากผู้ดูแลก่อนใช้งาน</p>
+          </>}
+          <button className="sv-auth__submit" type="submit" disabled={busy}>
+            {busy ? <><span className="sv-auth__spinner" aria-hidden="true" />กำลังดำเนินการ</> : registering ? 'ส่งคำขอสมัคร' : 'เข้าสู่ระบบ'}
+          </button>
+        </form>}
+        <p className="sv-auth__switch">
+          {registering ? 'มีบัญชีแล้ว? ' : 'สมาชิกใหม่? '}
+          <button type="button" disabled={busy} onClick={() => changeMode(registering ? 'login' : 'register')}>
+            {registering ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก'}
+          </button>
+        </p>
+      </div>
+      <p className="sv-auth__foot">ShugarVibe Sight · พื้นที่สำหรับทีม ดูแลบัญชีโดยผู้ดูแลระบบ</p>
+    </section>
   </main>;
 }
