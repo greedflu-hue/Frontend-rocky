@@ -1,6 +1,6 @@
 /* Login and registration, ShugarVibe Sight: an illustrated panel with a soft wave edge and a floating card. */
 .retro.workspace-theme.sv-auth { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 1fr); min-height: 100vh;
-  background: #fafafb; color: var(--sv-ink); font-family: "Montserrat", "IBM Plex Sans Thai", sans-serif; overflow: hidden; }
+  background: #fafafb; color: var(--sv-ink); font-family: "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; overflow: hidden; }
 .retro.workspace-theme.sv-auth::before { display: none; }
 
 /* left: illustration clipped by a wave */
@@ -20,7 +20,7 @@
 @keyframes sv-auth-hill { from { transform: translateY(40%); } }
 .sv-auth__scene-copy { position: relative; z-index: 1; display: grid; gap: 28px; padding: clamp(28px, 5vw, 56px); }
 .sv-auth__brand { display: inline-flex; align-items: center; gap: 12px; animation: sv-rise .6s var(--sv-ease) .5s both; }
-.retro .sv-auth__scene-copy h1 { margin: 0; max-width: 420px; color: var(--sv-ink); font: 700 clamp(1.9rem, 3.4vw, 2.8rem)/1.2 "Montserrat", "IBM Plex Sans Thai", sans-serif;
+.retro .sv-auth__scene-copy h1 { margin: 0; max-width: 420px; color: var(--sv-ink); font: 700 clamp(1.9rem, 3.4vw, 2.8rem)/1.2 "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif;
   animation: sv-rise .7s var(--sv-ease) .65s both; }
 .sv-auth__scene-copy h1 span { color: var(--sv-red); }
 .sv-auth__dot { position: absolute; z-index: 2; left: calc(46% - 15px); top: 66%; width: 30px; height: 30px; border-radius: 50%; background: var(--sv-ring);
@@ -32,44 +32,44 @@
 .sv-auth__card { width: min(100%, 380px); padding: 44px 40px 36px; border-radius: 26px; background: #fff;
   box-shadow: 0 2px 6px rgb(16 24 40 / 4%), 0 30px 70px rgb(16 24 40 / 8%); animation: sv-rise .7s var(--sv-ease) .35s both; }
 .sv-auth__heading { margin-bottom: 28px; animation: sv-rise .4s var(--sv-ease) both; }
-.retro .sv-auth__heading h2 { margin: 0 0 10px; font: 700 1.6rem/1.2 "Montserrat", "IBM Plex Sans Thai", sans-serif; color: var(--sv-ink); }
-.retro .sv-auth__heading p { margin: 0; color: var(--sv-ink-2); font-size: .8rem; letter-spacing: .04em; }
+.retro .sv-auth__heading h2 { margin: 0 0 10px; font: 700 1.625rem/1.2 "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; color: var(--sv-ink); }
+.retro .sv-auth__heading p { margin: 0; color: var(--sv-ink-2); font-size: .8125rem; letter-spacing: .04em; }
 .sv-auth__heading strong { margin: 0 4px; color: var(--sv-ink); }
-.sv-auth__message { margin-bottom: 18px; border-radius: 10px; font-size: .82rem; animation: sv-auth-shake .4s ease both; }
+.sv-auth__message { margin-bottom: 18px; border-radius: 10px; font-size: .8125rem; animation: sv-auth-shake .4s ease both; }
 @keyframes sv-auth-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .sv-auth__form { display: grid; gap: 22px; }
-.sv-auth__field { position: relative; display: grid; gap: 4px; color: var(--sv-ink-2); font-size: .8rem; }
+.sv-auth__field { position: relative; display: grid; gap: 4px; color: var(--sv-ink-2); font-size: .8125rem; }
 .sv-auth__field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sv-red); transform: scaleX(0); transform-origin: left;
   transition: transform .35s var(--sv-ease); }
 .sv-auth__field:focus-within::after { transform: scaleX(1); }
 .sv-auth__field:focus-within > span:first-child { color: var(--sv-red); }
 .retro.workspace-theme .sv-auth__field input { width: 100% !important; height: 38px; padding: 0 !important; border: 0 !important; border-bottom: 1px solid #b9bdc6 !important;
-  border-radius: 0 !important; background: none !important; box-shadow: none !important; outline: none; color: var(--sv-ink); font: 500 .95rem "Montserrat", "IBM Plex Sans Thai", sans-serif; }
+  border-radius: 0 !important; background: none !important; box-shadow: none !important; outline: none; color: var(--sv-ink); font: 500 .9375rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; }
 .sv-auth__with-eye { position: relative; display: block; }
 .retro.workspace-theme .sv-auth__with-eye input { padding-right: 34px !important; }
 .retro .sv-auth__eye { position: absolute; right: 0; bottom: 4px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 6px;
   background: none; box-shadow: none; color: var(--sv-ink); cursor: pointer; }
 .retro .sv-auth__eye:hover { color: var(--sv-red); }
-.retro .sv-auth__hint { margin: -8px 0 0; color: var(--sv-ink-3); font-size: .72rem; line-height: 1.5; }
+.retro .sv-auth__hint { margin: -8px 0 0; color: var(--sv-ink-3); font-size: .75rem; line-height: 1.5; }
 .retro.workspace-theme .sv-auth__submit { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 78%; height: 42px; margin-top: 8px;
-  border: 0; border-radius: 999px; background: var(--sv-soft); color: var(--sv-red-700); font: 600 .78rem "Montserrat", "IBM Plex Sans Thai", sans-serif; letter-spacing: .08em;
+  border: 0; border-radius: 999px; background: var(--sv-soft); color: var(--sv-red-700); font: 600 .8125rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; letter-spacing: .08em;
   box-shadow: none; cursor: pointer; transition: background .25s, color .25s, transform .15s, box-shadow .25s; }
 .retro.workspace-theme .sv-auth__submit:hover:not(:disabled) { background: var(--sv-red); color: #fff; box-shadow: 0 10px 24px rgb(194 33 39 / 28%); }
 .retro.workspace-theme .sv-auth__submit:active:not(:disabled) { transform: scale(.97); }
 .retro.workspace-theme .sv-auth__submit:disabled { cursor: progress; opacity: .8; }
 .sv-auth__spinner { width: 14px; height: 14px; border: 2px solid rgb(146 26 31 / 30%); border-top-color: var(--sv-red-700); border-radius: 50%; animation: sv-spin .7s linear infinite; }
-.retro .sv-auth__switch { margin: 22px 0 0; color: var(--sv-ink-2); font-size: .76rem; text-align: center; }
-.retro .sv-auth__switch button { padding: 0; border: 0; background: none; box-shadow: none; color: var(--sv-red); font: 600 .76rem "Montserrat", "IBM Plex Sans Thai", sans-serif; cursor: pointer; }
+.retro .sv-auth__switch { margin: 22px 0 0; color: var(--sv-ink-2); font-size: .8125rem; text-align: center; }
+.retro .sv-auth__switch button { padding: 0; border: 0; background: none; box-shadow: none; color: var(--sv-red); font: 600 .8125rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; cursor: pointer; }
 .retro .sv-auth__switch button:hover { text-decoration: underline; }
-.sv-auth__closed { display: grid; gap: 8px; padding: 16px; border-radius: 12px; background: var(--sv-page); color: var(--sv-ink-2); font-size: .85rem; }
+.sv-auth__closed { display: grid; gap: 8px; padding: 16px; border-radius: 12px; background: var(--sv-page); color: var(--sv-ink-2); font-size: .8125rem; }
 .retro .sv-auth__closed p { margin: 0; }
-.retro .sv-auth__foot { margin: 0; color: var(--sv-ink-3); font-size: .72rem; text-align: center; animation: sv-fade .6s ease .9s both; }
+.retro .sv-auth__foot { margin: 0; color: var(--sv-ink-3); font-size: .75rem; text-align: center; animation: sv-fade .6s ease .9s both; }
 
 @media (max-width: 860px) {
   .retro.workspace-theme.sv-auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .sv-auth__scene { min-height: 260px; -webkit-mask: none; mask: none; border-radius: 0 0 40% 40% / 0 0 18% 18%; }
   .sv-auth__scene-copy { gap: 16px; padding: 22px; }
-  .retro .sv-auth__scene-copy h1 { font-size: 1.6rem; }
+  .retro .sv-auth__scene-copy h1 { font-size: 1.625rem; }
   .sv-auth__dot { display: none; }
   .sv-auth__side { align-content: start; margin-top: -60px; padding: 0 16px 28px; }
   .sv-auth__card { padding: 32px 26px 28px; }

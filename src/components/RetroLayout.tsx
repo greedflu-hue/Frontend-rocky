@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { LogOut } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { User } from '../api';
 import '../styles/retro-theme.css';
@@ -10,8 +10,12 @@ import '../styles/luxury-home.css';
 import '../styles/sv-shell.css';
 
 const navigation = [
-  ['/', 'หน้าแรก'], ['/clip-report', 'Clip Report'], ['/clips', 'คลังคลิป'], ['/runs', 'รอบการทำงาน'],
-  ['/brand-summary', 'สรุปแบรนด์'], ['/brand-comparisons', 'บทวิเคราะห์รวม'], ['/tracking', 'ติดตามคลิป'],
+  ['/', 'หน้าแรก'], ['/clip-report', 'Clip Report'], ['/compare', 'เปรียบเทียบแบรนด์'], ['/clips', 'คลังคลิป'],
+] as const;
+/** Working pages the team opens less often, grouped behind one menu button. */
+const tools = [
+  ['/runs', 'รอบการทำงาน', 'ดึงข้อมูลและดูประวัติแต่ละรอบ'], ['/brand-summary', 'สรุปแบรนด์', 'สร้างรายงานสรุปทีละแบรนด์'],
+  ['/brand-comparisons', 'บทวิเคราะห์รวม', 'เทียบหลายแบรนด์ด้วย AI'], ['/tracking', 'ติดตามคลิป', 'ติดตามยอดคลิปที่ลงแล้ว'],
 ] as const;
 
 export function RetroLayout({ user, onLogout, error, children }: {
@@ -43,7 +47,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
     mark.style.transform = `translateX(${target.offsetLeft}px)`;
     mark.style.opacity = '1';
   }, []);
-  const settle = useCallback((instant = false) => moveTo(nav.current?.querySelector('a.active'), instant), [moveTo]);
+  const settle = useCallback((instant = false) => moveTo(nav.current?.querySelector('.active'), instant), [moveTo]);
   useLayoutEffect(() => {
     settle(true);
     const onResize = () => settle(true);
@@ -51,7 +55,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
     document.fonts?.ready.then(() => settle(true));
     return () => window.removeEventListener('resize', onResize);
   }, [settle]);
-  useEffect(() => { settle(); nav.current?.querySelector('a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname, settle]);
+  useEffect(() => { settle(); nav.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname, settle]);
 
   const home = pathname === '/';
   const initial = user.username.trim().charAt(0).toUpperCase() || '?';
@@ -77,6 +81,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
         {navigation.map(([path, label]) => <NavLink key={path} to={path} end={path === '/'}
           onMouseEnter={(event) => moveTo(event.currentTarget)} onFocus={(event) => moveTo(event.currentTarget)}
           onBlur={() => settle()}>{label}</NavLink>)}
+        <ToolsMenu pathname={pathname} onHover={moveTo} onLeave={() => settle()} />
       </nav>
     </header>
     <main id="home-main" key={pathname} className="page-enter">
@@ -87,4 +92,54 @@ export function RetroLayout({ user, onLogout, error, children }: {
       <div className="home-wrap">รายงาน AI ต้องตรวจตัวเลข หลักฐาน และข้อสันนิษฐานก่อนนำไปใช้ ยอดวิวไม่ใช่ยอดขาย และข้อมูลชุดนี้ยังพิสูจน์เหตุและผลไม่ได้</div>
     </footer>
   </div>;
+}
+
+
+/** "เครื่องมือ" button with a dropdown; the menu is fixed-positioned so the scrolling nav bar cannot clip it. */
+function ToolsMenu({ pathname, onHover, onLeave }: {
+  pathname: string; onHover: (target: Element) => void; onLeave: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState({ top: 0, left: 0 });
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const current = tools.find(([path]) => pathname.startsWith(path));
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const rect = button.current!.getBoundingClientRect();
+      setPlace({ top: rect.bottom + 6, left: Math.min(Math.max(8, rect.left + rect.width / 2 - 140), window.innerWidth - 288) });
+    };
+    place();
+    const outside = (event: PointerEvent) => {
+      if (!menu.current?.contains(event.target as Node) && !button.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); button.current?.focus(); } };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', key);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, { passive: true });
+    menu.current?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', key);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place);
+    };
+  }, [open]);
+
+  return <>
+    <button ref={button} type="button" className={`sv-nav__more${current ? ' active' : ''}`} aria-haspopup="menu" aria-expanded={open}
+      onClick={() => setOpen((value) => !value)} onMouseEnter={(event) => onHover(event.currentTarget)}
+      onFocus={(event) => onHover(event.currentTarget)} onBlur={onLeave}>
+      {current ? current[1] : 'เครื่องมือ'} <ChevronDown size={14} aria-hidden="true" />
+    </button>
+    {open && <div ref={menu} className="sv-tools" role="menu" style={place}>
+      {tools.map(([path, label, hint]) => <NavLink key={path} to={path} role="menuitem" onClick={() => setOpen(false)}>
+        <b>{label}</b><small>{hint}</small>
+      </NavLink>)}
+    </div>}
+  </>;
 }

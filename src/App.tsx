@@ -14,6 +14,7 @@ import { Loading } from './components/Loading';
 // Pages other than home and login load on first visit, so the first screen downloads less.
 const RunsPage = lazy(() => import('./pages/RunsPage').then((module) => ({ default: module.RunsPage })));
 const ClipsPage = lazy(() => import('./pages/ClipsPage').then((module) => ({ default: module.ClipsPage })));
+const ComparePage = lazy(() => import('./pages/ComparePage').then((module) => ({ default: module.ComparePage })));
 const ClipReportPage = lazy(() => import('./pages/ClipReportPage').then((module) => ({ default: module.ClipReportPage })));
 const ClipDetailPage = lazy(() => import('./pages/ClipDetailPage').then((module) => ({ default: module.ClipDetailPage })));
 const BrandSummaryPage = lazy(() => import('./pages/BrandSummaryPage').then((module) => ({ default: module.BrandSummaryPage })));
@@ -80,6 +81,7 @@ function AuthenticatedApp() {
     <Route element={<RetroLayout user={user} onLogout={() => void logout()} error={error}><Suspense fallback={<PageLoading />}><Outlet /></Suspense></RetroLayout>}>
       <Route path="/" element={<HomePage />} />
       <Route path="/clip-report" element={<ClipReportPage />} />
+      <Route path="/compare" element={<ComparePage />} />
       <Route path="/brand-comparisons" element={<ComparisonPage operator={user.operator} />} />
       <Route path="/brand-summary" element={<BrandSummaryPage operator={user.operator} />} />
       <Route path="/tracking" element={<TrackingPage operator={user.operator} />} />

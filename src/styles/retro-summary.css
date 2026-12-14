@@ -22,15 +22,15 @@
 .retro .run-picker__trigger[aria-expanded="true"] { background: var(--yellow); }
 .retro .run-picker__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 .retro .run-picker__trigger:disabled { opacity: .5; cursor: not-allowed; }
-.retro .run-picker__selected { font-size: .75rem; color: #5a4a3a; text-align: right; }
+.retro .run-picker__selected { font-size: .8125rem; color: #5a4a3a; text-align: right; }
 .retro .run-picker__options { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; max-height: min(360px, 55vh); overflow-y: auto; border: var(--border); background: var(--paper-light); box-shadow: var(--hard-shadow, 6px 6px 0 var(--ink)); }
 .retro .run-picker__option { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); cursor: pointer; }
 .retro .run-picker__option:last-child { border-bottom: 0; }
 .retro .run-picker__option[data-active="true"] { background: var(--yellow); }
 .retro .run-picker__option[aria-selected="true"] .run-picker__number { background: var(--ink); color: var(--yellow); }
-.retro .run-picker__number { flex: none; width: 34px; padding: 4px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); font: 700 .75rem var(--font-mono); text-align: center; }
+.retro .run-picker__number { flex: none; width: 34px; padding: 4px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); font: 700 .8125rem var(--font-mono); text-align: center; }
 .retro .run-picker__details { min-width: 0; flex: 1; display: grid; line-height: 1.4; }
-.retro .run-picker__details > span { font-size: .8rem; }
+.retro .run-picker__details > span { font-size: .8125rem; }
 .retro .run-picker__details small { color: #5a4a3a; font: .7rem var(--font-mono); overflow-wrap: anywhere; }
 .retro .sum-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .retro .sum-stats .cmp-stat { padding: 12px 14px; }
@@ -50,11 +50,11 @@
 .retro .sum-brand[data-current="true"] { background: var(--paper-light); box-shadow: inset 8px 0 0 var(--brick); }
 .retro .sum-check { display: grid; place-items: center; width: 44px; height: 44px; }
 .retro .sum-check input { width: 24px; height: 24px; accent-color: var(--ink); cursor: pointer; }
-.retro .sum-brand__name { font: inherit; font-weight: 600; font-size: 1.125rem; text-align: left; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; color: var(--ink); }
+.retro .sum-brand__name { font: inherit; font-weight: 600; font-size: 1.25rem; text-align: left; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; overflow-wrap: anywhere; color: var(--ink); }
 .retro .sum-brand__name:hover { color: var(--brick); text-decoration: underline; }
 .retro .sum-brand__name:disabled { cursor: not-allowed; }
-.retro .sum-brand__meta { display: block; font-family: var(--font-mono); font-size: .8rem; }
-.retro .sum-brand__coverage small { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: .8rem; }
+.retro .sum-brand__meta { display: block; font-family: var(--font-mono); font-size: .8125rem; }
+.retro .sum-brand__coverage small { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: .8125rem; }
 .retro .sum-brand__coverage .bar > span { background: var(--moss); }
 .retro .sum-brand__action { justify-self: end; }
 @media (max-width: 720px) {
@@ -82,7 +82,7 @@
 .retro .sum-report-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; border: var(--border); background: var(--ink); color: var(--paper); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 28px); }
 .retro .sum-report-head .eyebrow { color: var(--yellow); }
 .retro .sum-report-head h2 { margin-top: 8px; font-size: clamp(1.75rem, 5vw, 2.5rem); overflow-wrap: anywhere; }
-.retro .sum-report-head p { margin-top: 8px; font-family: var(--font-mono); font-size: .85rem; }
+.retro .sum-report-head p { margin-top: 8px; font-family: var(--font-mono); font-size: .8125rem; }
 .retro .sum-report-grid { display: grid; gap: 28px; margin-top: 28px; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
 @media (max-width: 1100px) { .retro .sum-report-grid { grid-template-columns: minmax(0, 1fr); } }
 .retro .sum-article { border: var(--border); background: var(--paper-light); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 32px); min-width: 0; }
@@ -95,7 +95,7 @@
 
 /* embedded sections inside the brand panel */
 .retro .sum-embed { margin-top: 24px; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow-sm); padding: clamp(16px, 3vw, 24px); display: grid; gap: 16px; min-width: 0; }
-.retro .sum-embed h3 { font-size: 1.5rem; }
+.retro .sum-embed h3 { font-size: 1.625rem; }
 .retro .sum-embed__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px; }
 .retro .sum-embed .field { margin-bottom: 0; }
 .retro .sum-embed .textarea { width: 100%; box-sizing: border-box; line-height: 1.7; }

@@ -2,7 +2,11 @@
 
 @theme {
   --color-ink: #20232f;
-  --color-muted: #526d7d;
+  --color-muted: #474d5e;
+  --text-xs: .8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: .9375rem;
+  --text-sm--line-height: 1.6;
   --color-paper: #ffffff;
   --color-canvas: #f9f9fa;
   --color-rail: #235f7b;

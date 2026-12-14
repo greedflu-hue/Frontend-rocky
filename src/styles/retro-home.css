@@ -6,7 +6,7 @@
 .retro-home .skip { position: absolute; top: 8px; left: 8px; z-index: 10; background: var(--paper-light); padding: 8px 12px; border: var(--border); }
 .retro-home .skip:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.retro-home .home-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-size: 1.5rem; }
+.retro-home .home-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-size: 1.625rem; }
 .retro-home .home-logo { width: 34px; height: 34px; border-radius: 50%; background: var(--brick); border: var(--border); box-sizing: border-box; }
 .retro-home .home-alert { margin-top: 24px; }
 
@@ -14,10 +14,10 @@
 .retro-home .home-section { padding-block: 56px 24px; }
 .retro-home .home-section__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-bottom: 32px; }
 .retro-home .home-section__head h2 { font-size: clamp(1.75rem, 5vw, 2.375rem); }
-.retro-home .home-section__head .mono { color: var(--moss); font-size: .9rem; font-weight: 700; }
+.retro-home .home-section__head .mono { color: var(--moss); font-size: .9375rem; font-weight: 700; }
 /* LINE preview */
 .retro-home .home-phone { background: var(--sage); border: var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--hard-shadow, 8px 8px 0 var(--ink)); }
-.retro-home .home-phone .mono { display: block; margin-bottom: 8px; font-size: .75rem; }
+.retro-home .home-phone .mono { display: block; margin-bottom: 8px; font-size: .8125rem; }
 .retro-home .home-bubble { background: var(--paper); border: var(--border); border-radius: 10px; overflow: hidden; }
 .retro-home .home-bubble__head { height: 58px; background: var(--yellow); position: relative; border-bottom: var(--border); overflow: hidden; }
 .retro-home .home-bubble__head > * { position: absolute; }
@@ -25,10 +25,10 @@
 .retro-home .home-bubble__head .c2 { left: 36px; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: var(--blue); mix-blend-mode: multiply; }
 .retro-home .home-bubble__head .mono { left: 82px; right: 10px; top: 50%; transform: translateY(-50%); margin: 0; font-weight: 700; line-height: 1.2; text-align: right; }
 .retro-home .home-bubble__body { padding: 12px 14px; }
-.retro-home .home-bubble__label { display: block; margin-bottom: 6px; color: var(--moss); font: 700 .65rem var(--font-mono); }
-.retro-home .home-bubble__title { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.3; overflow-wrap: anywhere; }
-.retro-home .home-bubble__text { margin-top: 8px; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; }
-.retro-home .home-bubble__idea { margin-top: 10px; padding: 9px; border-left: 3px solid var(--moss); background: #e4eadf; font-size: .85rem; overflow-wrap: anywhere; }
+.retro-home .home-bubble__label { display: block; margin-bottom: 6px; color: var(--moss); font: 700 .75rem var(--font-mono); }
+.retro-home .home-bubble__title { font-family: var(--font-display); font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
+.retro-home .home-bubble__text { margin-top: 8px; font-size: .9375rem; line-height: 1.5; overflow-wrap: anywhere; }
+.retro-home .home-bubble__idea { margin-top: 10px; padding: 9px; border-left: 3px solid var(--moss); background: #e4eadf; font-size: .8125rem; overflow-wrap: anywhere; }
 .retro-home .home-bubble .btn { width: 100%; margin-top: 10px; box-sizing: border-box; box-shadow: var(--shadow-sm); }
 .retro-home .cmp-line-preview { margin-top: 20px; }
 .retro-home .cmp-line-preview summary { cursor: pointer; min-height: 44px; padding: 8px 0; font-weight: 600; }

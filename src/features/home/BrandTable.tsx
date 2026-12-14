@@ -1,8 +1,9 @@
-import { ChevronDown, Globe, Lightbulb, PlayCircle, Sparkles } from 'lucide-react';
+import { ChevronDown, Globe, Lightbulb, Package, PlayCircle, Sparkles } from 'lucide-react';
 import { Fragment, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { homeInsightSource } from '../brand-summary/homeInsightStatus';
 import { formatDate } from '../../lib/presentation';
+import { ProductList } from './ProductPreview';
 import { DataBar, DetailRow, SkeletonRows, SortHeader, useFlipRows, StatusPill } from './HomeParts';
 import { barShare, nextSort, percent, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
 
@@ -15,12 +16,27 @@ export type HomeBrand = {
   revenue_total?: number | null; revenue_count?: number;
   clip_count: number; analyzed_count: number;
   analysis?: BrandAnalysis | null; job_created_at?: string | null; profile?: BrandProfile | null;
+  products?: BrandProduct[];
+};
+
+/** A product the brand's clips sell; revenue, units and conversion are the product's own over date_label, not the clip's. */
+export type BrandProduct = {
+  id: string; name: string; category: string; image_url: string; url: string; price: string;
+  selling_points: string[]; date_label: string; clip_count: number;
+  revenue: number | null; units_sold: number | null; creator_conversion: number | null; video_share: number | null;
+  revenue_label: string; units_label: string;
+  attributes: Record<string, string>; rating: string; commission: string; avg_price_label: string;
 };
 
 export type BrandProfile = {
   checked: string; confidence: 'high' | 'medium' | 'low'; character: string;
   strengths: string[]; why: string; caveat: string; sources: [string, string][];
 };
+/** Thai has no spaces between words but does between phrases: keep each phrase whole so lines break at a space. */
+function phrases(text: string) {
+  return text.split(/(\s+)/).map((part, index) => /\s/.test(part) ? part : <span key={index} className="lux-phrase">{part}</span>);
+}
+
 const confidenceLabels = { high: 'แหล่งข้อมูลตรงกัน', medium: 'ข้อมูลบางส่วนไม่ตรงกัน', low: 'ยังยืนยันไม่ได้' };
 
 export type BrandAnalysis = {
@@ -115,7 +131,7 @@ export function BrandTable({ brands, loading, featuredRank }: {
                 <small>{brand.analyzed_count}/{brand.clip_count} คลิป</small>
               </td>
               <td className="lux-text" data-label="จุดเด่นแบรนด์">
-                {profile?.character ? <><p className="lux-clamp">{profile.character}</p>
+                {profile?.character ? <><p className="lux-clamp">{phrases(profile.character)}</p>
                     <small className="lux-muted" data-confidence={profile.confidence}>ข้อมูลออนไลน์ · {confidenceLabels[profile.confidence]}</small></>
                   : trial ? <><ul className="lux-selling">{trial.selling.map((line) => <li key={line} title={line}>{line}</li>)}</ul>
                     <small className="lux-muted">จากคลิป · ข้อมูลทดลอง</small></>
@@ -140,6 +156,11 @@ export function BrandTable({ brands, loading, featuredRank }: {
                   {profile.caveat && <p className="lux-muted">⚠ {profile.caveat}</p>}
                   {profile.sources.length > 0 && <p className="lux-sources">ที่มา: {profile.sources.map(([title, url]) =>
                     <a key={url} href={url} target="_blank" rel="noreferrer">{title}</a>)}</p>}
+                </section>}
+                {brand.products && brand.products.length > 0 && <section className="lux-products">
+                  <h3><Package size={15} aria-hidden="true" /> สินค้าที่ขายในคลิป</h3>
+                  <ProductList products={brand.products} />
+                  <small className="lux-muted">กดที่สินค้าเพื่อดูรายละเอียด · ยอดทุกช่องทาง 30 วัน</small>
                 </section>}
                 <section>
                   <h3><Sparkles size={15} aria-hidden="true" /> จุดเด่นจากคลิป</h3>

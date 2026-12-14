@@ -2,6 +2,16 @@
    Palette and type follow the ShugarVibe site: red #C22127 / #A81C21 / #921A1F, soft #FDECED, ring #F4C5C7,
    ink #1D2130 / #4A5061 / #868B98, page #F6F7F9, lines #E6E8EC, Montserrat + IBM Plex Sans Thai. */
 
+/* IBM Plex Sans Thai drawn 6% larger so Thai matches Montserrat in mixed lines; listed before IBM Plex in every stack. */
+@font-face { font-family: "SV Thai"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 106%;
+  src: url(https://fonts.gstatic.com/s/ibmplexsansthai/v11/m8JPje1VVIzcq1HzJq2AEdo2Tj_qvLqMHdYgVcM.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "SV Thai"; font-style: normal; font-weight: 500; font-display: swap; size-adjust: 106%;
+  src: url(https://fonts.gstatic.com/s/ibmplexsansthai/v11/m8JMje1VVIzcq1HzJq2AEdo2Tj_qvLqE-vU1fuJHa74.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "SV Thai"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 106%;
+  src: url(https://fonts.gstatic.com/s/ibmplexsansthai/v11/m8JMje1VVIzcq1HzJq2AEdo2Tj_qvLqE1vI1fuJHa74.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: "SV Thai"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 106%;
+  src: url(https://fonts.gstatic.com/s/ibmplexsansthai/v11/m8JMje1VVIzcq1HzJq2AEdo2Tj_qvLqEsvM1fuJHa74.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+
 .retro.workspace-theme {
   --sv-red: #c22127; --sv-red-600: #a81c21; --sv-red-700: #921a1f; --sv-soft: #fdeced; --sv-hover: #fef6f6; --sv-ring: #f4c5c7;
   --sv-ink: #1d2130; --sv-ink-2: #4a5061; --sv-ink-3: #868b98; --sv-line: #e6e8ec; --sv-page: #f6f7f9; --sv-card: #fff;
@@ -38,17 +48,17 @@
   transform: translateX(-120%); }
 .sv-brand:hover .sv-brand__mark { transform: rotate(-6deg) scale(1.06); }
 .sv-brand:hover .sv-brand__mark::after { transition: transform .8s var(--sv-ease); transform: translateX(120%); }
-.sv-brand__name { font: 600 1.45rem/1 "Montserrat", "IBM Plex Sans Thai", sans-serif; letter-spacing: .06em; transition: font-size .3s var(--sv-ease); }
+.sv-brand__name { font: 600 1.45rem/1 "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; letter-spacing: .06em; transition: font-size .3s var(--sv-ease); }
 .sv-brand__name em { font-style: normal; color: var(--sv-red); }
 .sv-header[data-scrolled="true"] .sv-brand__mark { width: 32px; height: 32px; font-size: .52rem; }
 .sv-header[data-scrolled="true"] .sv-brand__name { font-size: 1.2rem; }
 
 .sv-user { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 12px 0 4px; border: 1px solid var(--sv-line);
-  border-radius: 999px; background: #fff; color: var(--sv-ink-2); font-size: .8rem; }
-.sv-user__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-soft); color: var(--sv-red-700); font-weight: 700; font-size: .75rem; }
+  border-radius: 999px; background: #fff; color: var(--sv-ink-2); font-size: .8125rem; }
+.sv-user__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-soft); color: var(--sv-red-700); font-weight: 700; font-size: .8125rem; }
 .sv-user__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
 .retro .sv-logout { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--sv-line); border-radius: 999px;
-  background: #fff; color: var(--sv-ink-2); font: 500 .8rem "Montserrat", "IBM Plex Sans Thai", sans-serif; cursor: pointer; box-shadow: none; }
+  background: #fff; color: var(--sv-ink-2); font: 500 .8125rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; cursor: pointer; box-shadow: none; }
 .retro .sv-logout:hover { border-color: var(--sv-ring); color: var(--sv-red); background: var(--sv-hover); }
 .retro .sv-logout svg { transition: transform .3s var(--sv-ease); }
 .retro .sv-logout:hover svg { transform: translateX(3px); }
@@ -58,11 +68,26 @@
 .sv-nav__pill { position: absolute; top: 4px; left: 0; height: 36px; border-radius: 999px; background: var(--sv-soft); opacity: 0; pointer-events: none;
   transition: transform .35s var(--sv-ease), width .35s var(--sv-ease), opacity .2s; }
 .retro .sv-nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; flex: none;
-  color: var(--sv-ink-2); font: 500 .85rem "Montserrat", "IBM Plex Sans Thai", sans-serif; text-decoration: none; white-space: nowrap; transition: color .2s; }
+  color: var(--sv-ink-2); font: 500 .8125rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; text-decoration: none; white-space: nowrap; transition: color .2s; }
 .retro .sv-nav a:hover { color: var(--sv-red-700); }
 .retro .sv-nav a.active { color: var(--sv-red-700); font-weight: 600; }
 .retro .sv-nav a.active::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--sv-red);
   animation: sv-pop .4s var(--sv-spring) both; }
+.retro .sv-nav__more { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px 0 16px; border: 0;
+  border-radius: 999px; flex: none; background: none; box-shadow: none; color: var(--sv-ink-2); cursor: pointer;
+  font: 500 .8125rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; white-space: nowrap; transition: color .2s; }
+.retro .sv-nav__more:hover, .retro .sv-nav__more[aria-expanded="true"] { color: var(--sv-red-700); }
+.retro .sv-nav__more.active { color: var(--sv-red-700); font-weight: 600; }
+.retro .sv-nav__more svg { transition: transform .25s var(--sv-ease); }
+.retro .sv-nav__more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.retro .sv-tools { position: fixed; z-index: 60; display: grid; width: 280px; padding: 6px; border: 1px solid var(--sv-line); border-radius: 14px;
+  background: #fff; box-shadow: 0 16px 40px rgba(29, 33, 48, .14); animation: sv-rise .2s var(--sv-ease) both; }
+.retro .sv-nav .sv-tools a { display: grid; gap: 1px; height: auto; padding: 9px 12px; border-radius: 10px; white-space: normal; font-weight: 400; color: var(--sv-ink); text-decoration: none; background: none; outline: none; }
+.retro .sv-nav .sv-tools a:hover, .retro .sv-nav .sv-tools a:focus-visible { background: var(--sv-soft); }
+.retro .sv-nav .sv-tools a.active::after { content: none; }
+.retro .sv-nav .sv-tools a b { font-size: .8125rem; font-weight: 600; }
+.retro .sv-nav .sv-tools a small { color: var(--sv-ink-3); font-size: .75rem; }
+.retro .sv-nav .sv-tools a.active b { color: var(--sv-red-700); }
 @media (max-width: 720px) {
   .sv-header__top { grid-template-columns: auto 1fr; }
   .sv-header__top > .sv-header__side:first-child { display: none; }
@@ -87,7 +112,7 @@
 /* ---------- dropdown (components/Select.tsx) ---------- */
 .retro .sv-select { position: relative; display: inline-block; min-width: 180px; border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0; }
 .retro .sv-select__trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px 0 14px;
-  border: 1px solid var(--sv-line); border-radius: 8px; background: #fff; color: var(--sv-ink); font: 500 .9rem "Montserrat", "IBM Plex Sans Thai", sans-serif;
+  border: 1px solid var(--sv-line); border-radius: 8px; background: #fff; color: var(--sv-ink); font: 500 .9375rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif;
   text-align: left; cursor: pointer; box-shadow: var(--sv-shadow); transition: border-color .2s, box-shadow .2s, background .2s; }
 .retro .sv-select__trigger:hover:not(:disabled) { border-color: var(--sv-ring); background: var(--sv-hover); }
 .retro .sv-select[data-open="true"] .sv-select__trigger, .retro .sv-select__trigger:focus-visible { outline: none; border-color: var(--sv-red); box-shadow: 0 0 0 3px rgb(194 33 39 / 14%); }
@@ -101,13 +126,13 @@
   transform-origin: top center; animation: sv-menu-in .22s var(--sv-ease) both; scrollbar-width: thin; }
 .retro .sv-select__menu[data-above="true"] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
 .retro .sv-select__menu li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 6px;
-  color: var(--sv-ink-2); font-size: .88rem; line-height: 1.4; cursor: pointer; animation: sv-rise .25s var(--sv-ease) both; transition: background .15s, color .15s; }
+  color: var(--sv-ink-2); font-size: .9375rem; line-height: 1.4; cursor: pointer; animation: sv-rise .25s var(--sv-ease) both; transition: background .15s, color .15s; }
 .retro .sv-select__menu li[data-active="true"] { background: var(--sv-hover); color: var(--sv-red-700); }
 .retro .sv-select__menu li[aria-selected="true"] { color: var(--sv-red-700); font-weight: 600; background: var(--sv-soft); }
 .retro .sv-select__menu li[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--sv-red); }
 .retro .sv-select__menu li[aria-disabled="true"] { color: var(--sv-ink-3); cursor: not-allowed; background: none; }
 .retro .sv-select__menu li[data-group-start] { margin-top: 26px; }
-.retro .sv-select__menu li[data-group-start]::after { content: attr(data-group-start); position: absolute; left: 10px; top: -22px; color: var(--sv-ink-3); font-size: .7rem; font-weight: 600; letter-spacing: .04em; }
+.retro .sv-select__menu li[data-group-start]::after { content: attr(data-group-start); position: absolute; left: 10px; top: -22px; color: var(--sv-ink-3); font-size: .75rem; font-weight: 600; letter-spacing: .04em; }
 .retro .sv-select__menu li:first-child[data-group-start] { margin-top: 22px; }
 .sv-select__label { min-width: 0; overflow-wrap: anywhere; }
 @keyframes sv-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
@@ -120,9 +145,9 @@
 .sv-loading__mark { position: relative; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 10px; background: var(--sv-soft); }
 .sv-loading[data-size="inline"] .sv-loading__mark { width: 26px; height: 26px; border-radius: 6px; }
 .sv-loading__mark::before { content: ""; position: absolute; inset: 0; background: var(--sv-red); transform: translateY(100%); animation: sv-fill 1.6s var(--sv-ease) infinite; }
-.sv-loading__mark span { position: relative; color: #fff; font: 700 .8rem "Montserrat", sans-serif; mix-blend-mode: normal; }
+.sv-loading__mark span { position: relative; color: #fff; font: 700 .8125rem "Montserrat", sans-serif; mix-blend-mode: normal; }
 .sv-loading[data-size="inline"] .sv-loading__mark span { font-size: .55rem; }
-.sv-loading__text { font-size: .9rem; font-weight: 500; }
+.sv-loading__text { font-size: .9375rem; font-weight: 500; }
 .sv-loading__dots { display: inline-flex; gap: 3px; margin-left: 4px; }
 .sv-loading__dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--sv-red); animation: sv-bounce 1s ease-in-out infinite; }
 .sv-loading__dots i:nth-child(2) { animation-delay: .15s; }
@@ -146,9 +171,9 @@
   background: rgb(255 255 255 / 92%); box-shadow: var(--sv-shadow-lg); animation: sv-rise .5s var(--sv-ease) both; }
 .sv-boot { display: grid; justify-items: center; gap: 18px; }
 .sv-boot__mark { position: relative; display: grid; place-content: center; width: 72px; height: 72px; border-radius: 6px; background: var(--sv-red); color: #fff;
-  font: 600 1.05rem/1.02 Georgia, "Times New Roman", serif; letter-spacing: .04em; animation: sv-boot-in .8s var(--sv-spring) both, sv-breathe 2.4s ease-in-out .8s infinite; }
+  font: 600 1.0625rem/1.02 Georgia, "Times New Roman", serif; letter-spacing: .04em; animation: sv-boot-in .8s var(--sv-spring) both, sv-breathe 2.4s ease-in-out .8s infinite; }
 .sv-boot__mark::after { content: ""; position: absolute; inset: -8px; border: 2px solid var(--sv-red); border-radius: 12px; opacity: 0; animation: sv-ripple 2.4s var(--sv-ease) .8s infinite; }
-.sv-boot__name { font: 600 1.6rem/1 "Montserrat", sans-serif; letter-spacing: .08em; color: var(--sv-ink); }
+.sv-boot__name { font: 600 1.625rem/1 "Montserrat", sans-serif; letter-spacing: .08em; color: var(--sv-ink); }
 .sv-boot__name span { display: inline-block; animation: sv-letter .5s var(--sv-ease) both; }
 .sv-boot__name em { font-style: normal; color: var(--sv-red); }
 @keyframes sv-boot-in { from { opacity: 0; transform: scale(.4) rotate(-12deg); } }
