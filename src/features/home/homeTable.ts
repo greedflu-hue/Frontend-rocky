@@ -1,0 +1,73 @@
+export type SortDirection = 'asc' | 'desc';
+export type SortState<K extends string> = { key: K; direction: SortDirection } | null;
+
+/** Sort a copy of rows; empty values (null/undefined/'') always go last, ties keep their original order. */
+export function sortRows<T>(rows: T[], value: (row: T) => number | string | null | undefined, direction: SortDirection): T[] {
+  const factor = direction === 'asc' ? 1 : -1;
+  return rows.map((row, index) => ({ row, index, value: value(row) })).sort((a, b) => {
+    const aEmpty = a.value == null || a.value === '';
+    const bEmpty = b.value == null || b.value === '';
+    if (aEmpty || bEmpty) return aEmpty === bEmpty ? a.index - b.index : aEmpty ? 1 : -1;
+    const order = typeof a.value === 'number' && typeof b.value === 'number'
+      ? a.value - b.value : String(a.value).localeCompare(String(b.value), 'th');
+    return order * factor || a.index - b.index;
+  }).map(({ row }) => row);
+}
+
+/** Cycle a column: first click uses `first` (numbers: biggest first), second flips it, third clears. */
+export function nextSort<K extends string>(current: SortState<K>, key: K, first: SortDirection = 'desc'): SortState<K> {
+  if (!current || current.key !== key) return { key, direction: first };
+  return current.direction === first ? { key, direction: first === 'desc' ? 'asc' : 'desc' } : null;
+}
+
+/** Bar width in percent relative to the largest value; a tiny positive value still shows a sliver. */
+export function barShare(value: number | null | undefined, max: number): number {
+  if (value == null || !Number.isFinite(value) || value <= 0 || max <= 0) return 0;
+  return Math.min(100, Math.max(3, Math.round((value / max) * 100)));
+}
+
+export function percent(part: number, total: number): number {
+  return total > 0 ? Math.round((part / total) * 100) : 0;
+}
+
+export type StatusTone = 'done' | 'working' | 'problem' | 'idle';
+
+export function statusTone(status: string): StatusTone {
+  if (status === 'complete' || status === 'analyzed') return 'done';
+  if (status === 'queued' || status === 'running') return 'working';
+  if (status === 'stalled' || status === 'failed' || status === 'error') return 'problem';
+  return 'idle';
+}
+
+const compact = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 1 });
+
+/** Thai-friendly short numbers: 12,400 → "1.2 หมื่น", 3,450,000 → "3.5 ล้าน". */
+export function shortNumber(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return '—';
+  const abs = Math.abs(value);
+  if (abs >= 1_000_000) return `${compact.format(value / 1_000_000)} ล้าน`;
+  if (abs >= 100_000) return `${compact.format(value / 100_000)} แสน`;
+  if (abs >= 10_000) return `${compact.format(value / 10_000)} หมื่น`;
+  return compact.format(value);
+}
+
+/** Drops the report's scaffolding ("(3 วินาทีแรก):", "- เห็น/ได้ยินอะไร:") so a hook line starts with what happens. */
+export function cleanHookLine(line: string): string {
+  return line
+    .replace(/^\s*\(?\s*\d+\s*วินาทีแรก\s*\)?\s*[:：]?\s*/, '')
+    .replace(/^\s*[-•*]\s*/, '')
+    .replace(/^\s*(?:สิ่งที่)?เห็น\s*\/\s*ได้ยิน(?:อะไร)?\s*[:：]\s*/, '')
+    .trim();
+}
+
+/** A queued job that no worker has picked up for this long is reported as stuck. */
+export const STALLED_AFTER_MS = 30 * 60_000;
+
+/** Status shown on a brand row: a saved brand analysis wins, then a job stuck in the queue. */
+export function rowStatus(row: { status: string; message?: string; job_created_at?: string | null; analysis?: unknown }, now = Date.now()): string {
+  if (row.analysis) return 'analyzed';
+  // A job an admin cancelled did not fail: nothing went wrong with the data, it was never run.
+  if (row.status === 'failed' && /ยกเลิก/.test(row.message ?? '')) return 'cancelled';
+  if (row.status === 'queued' && row.job_created_at && now - Date.parse(row.job_created_at) > STALLED_AFTER_MS) return 'stalled';
+  return row.status;
+}

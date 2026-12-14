@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ChartNoAxesCombined, ExternalLink, Trash2 } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { formatDate } from '../../lib/presentation';

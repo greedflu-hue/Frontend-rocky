@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { controlStyles } from '../../components/uiStyles';
+import { Select } from '../../components/Select';
 
 interface ClipFiltersProps {
   query: string;
@@ -36,11 +37,11 @@ export function ClipFilters(props: ClipFiltersProps) {
     </form>
     <div className="inline-flex items-center gap-2 text-[.88rem]">
       <label className="block font-[650]" htmlFor="brand">แบรนด์</label>
-      <select className={`${controlStyles} max-w-[min(260px,58vw)]`} id="brand" value={brand} onChange={(event) => onBrandChange(event.target.value)}>
+      <Select className={`${controlStyles} max-w-[min(260px,58vw)]`} id="brand" value={brand} onChange={(event) => onBrandChange(event.target.value)}>
         <option value="">ทุกแบรนด์</option>
         {brand && !brands.includes(brand) && <option>{brand}</option>}
         {brands.map((name) => <option key={name}>{name}</option>)}
-      </select>
+      </Select>
     </div>
     {hasRunFilter && <Button onClick={onClearRun}>ดูคลิปจากทุกรอบ</Button>}
   </div>;

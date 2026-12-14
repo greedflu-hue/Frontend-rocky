@@ -9,6 +9,7 @@ import { ClipGallery } from '../features/clips/ClipGallery';
 import { errorMessage } from '../lib/presentation';
 import { emptyStyles, panelStyles } from '../components/uiStyles';
 import '../styles/retro-library.css';
+import { Loading, SkeletonCards } from '../components/Loading';
 
 export function ClipsPage() {
   const [params, setParams] = useSearchParams();
@@ -37,7 +38,7 @@ export function ClipsPage() {
   return <div className="home-wrap clips-page">
     <header className="library-head">
       <div className="library-head__copy">
-        <span className="eyebrow">KALOSIGHT · CLIP ARCHIVE</span>
+        <span className="eyebrow">SHUGARVIBE SIGHT · CLIP ARCHIVE</span>
         <h1>คลังคลิป</h1>
         <p>สำรวจคลิปที่เก็บไว้ ค้นหาเรื่องราวของแต่ละแบรนด์ และเปิดดูรายละเอียดได้ในที่เดียว</p>
         <a className="btn library-head__export" href={'/api/clips/export/?' + query}><Download size={16} aria-hidden="true" />ส่งออก CSV</a>
@@ -55,7 +56,8 @@ export function ClipsPage() {
       {error && <Alert>{error}</Alert>}
       {!error && <div aria-busy={loading}>
         {data?.results.length ? <ClipGallery items={data.results} backTo={'/clips?' + query} /> :
-          <p className={emptyStyles} role="status">{loading ? 'กำลังโหลดคลิป' : 'ไม่พบคลิปสำหรับตัวกรองนี้'}</p>}
+          loading ? <><Loading label="กำลังโหลดคลิป" size="inline" /><SkeletonCards /></>
+            : <p className={emptyStyles} role="status">ไม่พบคลิปสำหรับตัวกรองนี้</p>}
         {data && <ClipPagination data={data} loading={loading} onPageChange={(value) => filter('page', String(value))} />}
       </div>}
     </section>

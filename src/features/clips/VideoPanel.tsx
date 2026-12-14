@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Clapperboard, Play } from 'lucide-react';
 import { api } from '../../api';
 import { Alert } from '../../components/Alert';
@@ -12,6 +12,13 @@ export function VideoPanel({ clipId, hasVideo }: { clipId: number; hasVideo: boo
   const [video, setVideo] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (video) player.current?.focus();
+    else if (error && !loading) panel.current?.querySelector<HTMLButtonElement>('button')?.focus();
+  }, [video, error, loading]);
 
   async function openVideo() {
     setError('');
@@ -23,9 +30,9 @@ export function VideoPanel({ clipId, hasVideo }: { clipId: number; hasVideo: boo
     finally { setLoading(false); }
   }
 
-  return <section className={`${panelStyles} p-[18px]`}>
+  return <section ref={panel} className={`${panelStyles} p-[18px]`}>
     <h2 className="text-[1.15rem] font-[750]">วิดีโอ</h2>
-    {video ? <video className={videoStyles} controls src={video} onError={() => {
+    {video ? <video ref={player} className={videoStyles} controls src={video} tabIndex={0} onError={() => {
       setVideo('');
       setError('เปิดวิดีโอไม่ได้ กดเปิดวิดีโอเพื่อขอลิงก์ใหม่');
     }} /> : <div className={`${videoStyles} grid content-center justify-items-center gap-[17px] p-[15px]`}>

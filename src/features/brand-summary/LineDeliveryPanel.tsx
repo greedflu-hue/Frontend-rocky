@@ -5,6 +5,7 @@ import { Notice } from '../../components/RetroNotice';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { LineCard } from './LinePreview';
 import { lineCopyText, type LineDraft } from './reportText';
+import { Select } from '../../components/Select';
 
 type MessageContent = { type: 'text'; text: string } | { type: 'flex'; altText: string };
 
@@ -102,10 +103,10 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
         ? <p className="cmp-note">ผู้รับที่อนุมัติ: <strong>{options.recipients[0].label}</strong></p>
         : <div className="field">
           <label htmlFor={`line-recipient-${jobId}`}>ผู้รับที่อนุมัติ</label>
-          <select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
+          <Select id={`line-recipient-${jobId}`} className="select" value={recipient} disabled={sending || disabled}
             onChange={(event) => { setRecipient(event.target.value); setActionError(''); }}>
             {options.recipients.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
-          </select>
+          </Select>
         </div>}
       <details className="cmp-line-preview">
         <summary>ตรวจข้อความที่จะส่งจริง</summary>

@@ -1,192 +1,160 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { api, type ComparisonJob, type ComparisonQuota, type ComparisonSource } from '../api';
-import { LinePreview } from '../features/brand-summary/LinePreview';
-import { reportRecommendations } from '../features/brand-summary/reportText';
-import { errorMessage, formatDate, formatDay } from '../lib/presentation';
+import { RefreshCw, Search, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import { BrandTable, type HomeBrand } from '../features/home/BrandTable';
+import { SectionHead, Segmented, Ticker } from '../features/home/HomeParts';
+import { ThemeTable, type HomeTheme } from '../features/home/ThemeTable';
+import { percent } from '../features/home/homeTable';
+import { featuredBrands as featured } from '../lib/featuredBrands';
+import { errorMessage, formatDate } from '../lib/presentation';
 
-interface Library {
-  jobs: ComparisonJob[]; has_next: boolean; quota: ComparisonQuota;
-  latest_report: ComparisonJob | null; report_unchanged: boolean; worker_online: boolean;
-}
+type Overview = { brands: HomeBrand[]; model: string; max_output_tokens: number };
+type Themes = { themes: HomeTheme[]; clip_count: number; analyzed_count: number; classified_count: number; updated_at: string | null; all?: boolean };
 
 const activeStatuses = ['queued', 'running'];
-const statusTags: Record<string, [string, string]> = {
-  complete: ['สำเร็จ', 'tag--sage'], queued: ['รอ worker', 'tag--mustard'],
-  running: ['กำลังวิเคราะห์', 'tag--mustard'], failed: ['ไม่สำเร็จ', 'tag--pink'],
-};
-const letter = (index: number) => (index < 26 ? String.fromCharCode(65 + index) : String(index + 1));
-const reportLink = (id: string) => `/brand-comparisons?report=${id}`;
-
-function brandNames(sources: ComparisonSource[], limit = 3) {
-  const names = sources.slice(0, limit).map((source) => source.brand_name).join(' · ');
-  return sources.length > limit ? `${names} +${sources.length - limit}` : names;
+const whole = (value: number) => Math.round(value).toLocaleString('th-TH');
+// The last answer is kept for this browser tab, so a return visit paints at once and refreshes behind it.
+const cacheKey = (name: string) => `shugarvibe-home:${name}`;
+function readCache<T>(name: string): T | undefined {
+  try { return JSON.parse(sessionStorage.getItem(cacheKey(name)) ?? 'null') ?? undefined; } catch { return undefined; }
+}
+function writeCache(name: string, value: unknown) {
+  try { sessionStorage.setItem(cacheKey(name), JSON.stringify(value)); } catch { /* storage full or blocked */ }
 }
 
+const featuredRank = (name: string) => featured.indexOf(name.toLocaleLowerCase());
+
 export function HomePage() {
-  const [library, setLibrary] = useState<Library>();
-  const [libraryError, setLibraryError] = useState('');
-  const [libraryVersion, setLibraryVersion] = useState(0);
-  const reportCache = useRef<ComparisonJob | null>(null);
+  const [overview, setOverview] = useState<Overview | undefined>(() => readCache<Overview>('brands'));
+  const [themes, setThemes] = useState<Themes | undefined>(() => readCache<Themes>('themes-featured'));
+  const [error, setError] = useState('');
+  const [themesError, setThemesError] = useState('');
+  const [overviewVersion, setOverviewVersion] = useState(0);
+  const [themesVersion, setThemesVersion] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string>();
+  const [search, setSearch] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    let timer: number;
-    async function load() {
-      try {
-        const cached = reportCache.current;
-        const query = cached ? `?known_report_id=${encodeURIComponent(cached.id)}` : '';
-        const result = await api<Library>(`home/${query}`, { signal: controller.signal });
-        if (controller.signal.aborted) return;
-        const latest = result.jobs.find((job) => job.status === 'complete');
-        const report = result.report_unchanged && cached?.id === latest?.id ? cached : result.latest_report;
-        if (latest && (!report || report.id !== latest.id)) throw new Error('โหลดรายงานล่าสุดไม่ครบ กรุณาลองอีกครั้ง');
-        reportCache.current = report;
-        setLibrary({ ...result, latest_report: report }); setLibraryError('');
-        if (result.jobs.some((job) => activeStatuses.includes(job.status))) timer = window.setTimeout(load, 5000);
-      } catch (failure) { if (!controller.signal.aborted) setLibraryError(errorMessage(failure)); }
-    }
-    void load();
-    return () => { controller.abort(); window.clearTimeout(timer); };
-  }, [libraryVersion]);
+    setRefreshing(true);
+    api<Overview>('home/brand-insights/', { signal: controller.signal }).then((result) => {
+      if (controller.signal.aborted) return;
+      setOverview(result); writeCache('brands', result); setError(''); setUpdatedAt(new Date().toISOString());
+    }).catch((failure) => { if (!controller.signal.aborted) setError(errorMessage(failure)); })
+      .finally(() => { if (!controller.signal.aborted) setRefreshing(false); });
+    return () => controller.abort();
+  }, [overviewVersion]);
 
-  const latestJob = library?.jobs.find((job) => job.status === 'complete');
-  const activeJob = library?.jobs.find((job) => activeStatuses.includes(job.status));
-  const report = library?.latest_report;
-  const sources = latestJob?.sources ?? [];
-  const totalClips = sources.reduce((sum, source) => sum + source.clip_count, 0);
-  const maxClips = Math.max(1, ...sources.map((source) => source.clip_count));
-  const recommendations = useMemo(() => (report?.report ? reportRecommendations(report.report) : []), [report]);
-  const range = report?.selection_date_range?.length === 2
-    ? `${formatDay(report.selection_date_range[0])} – ${formatDay(report.selection_date_range[1])}` : undefined;
-  const loading = !library && !libraryError;
+  useEffect(() => {
+    const controller = new AbortController();
+    const scope = showAll ? '' : `?brands=${encodeURIComponent(featured.join(','))}`;
+    const name = showAll ? 'themes-all' : 'themes-featured';
+    const cached = readCache<Themes>(name);
+    if (cached) setThemes((current) => current?.all === showAll ? current : cached);
+    api<Themes>(`home/themes/${scope}`, { signal: controller.signal }).then((result) => {
+      if (!controller.signal.aborted) { const next = { ...result, all: showAll }; setThemes(next); writeCache(name, next); setThemesError(''); }
+    }).catch((failure) => { if (!controller.signal.aborted) setThemesError(errorMessage(failure)); });
+    return () => controller.abort();
+  }, [themesVersion, showAll]);
 
-  return <>
-      <section className="home-wrap home-hero" aria-labelledby="home-title">
-        <div className="home-hero__copy">
-          <div className="eyebrow">LATEST REPORT · {range ?? (latestJob ? formatDate(latestJob.created_at) : 'ยังไม่มีรายงาน')}</div>
-          <h1 id="home-title">ใครแรง ใครเด่น<br />{sources.length ? `${sources.length} แบรนด์` : 'ทุกแบรนด์'}ในหน้าเดียว</h1>
-          <p className="home-hero__lead">สรุปเนื้อหาและคลิปวิดีโอของแต่ละแบรนด์ให้อ่านจบในไม่กี่นาที แล้วค่อยกดเข้าไปดูรายละเอียดต่อ</p>
-          <div className="home-hero__actions">
-            {latestJob ? <>
-              <a className="btn btn--primary" href="#insight">อ่านข้อเสนอแนะหลัก</a>
-              <a className="btn" href="#line">ดูการ์ดใน LINE</a>
-              <Link className="btn" to={reportLink(latestJob.id)}>เปิดรายงานฉบับเต็ม</Link>
-            </> : <Link className="btn btn--primary" to="/brand-summary">เลือกแบรนด์เพื่อสรุป</Link>}
-          </div>
-        </div>
-        <div className="home-hero__art" aria-hidden="true">
-          <div className="art-sun" /><div className="art-dots" /><div className="art-pink" /><div className="art-hill" />
-          <div className="stamp">ร่างโดย AI<br />ตรวจก่อนใช้</div>
-        </div>
-      </section>
+  // Themes are regrouped on the server from the newest reports, so a slow poll keeps them current.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) setThemesVersion((value) => value + 1);
+    }, 60_000);
+    return () => window.clearTimeout(timer);
+  }, [themes]);
 
-      <div className="home-ticker">
-        <ul aria-label="ภาพรวมระบบ">
-          {latestJob && <><li>{sources.length} แบรนด์</li><li>{totalClips} คลิปที่วิเคราะห์</li></>}
-          {library && <li>โควตาสรุปรวมวันนี้ {library.quota.remaining}/{library.quota.limit}</li>}
-          {library && <li>บอท {library.worker_online ? 'ออนไลน์' : 'ออฟไลน์'}</li>}
-          {!library && <li>{libraryError ? 'โหลดข้อมูลไม่สำเร็จ' : 'กำลังโหลดข้อมูล'}</li>}
-        </ul>
-      </div>
+  // Keep brand statuses current: often while a job runs, slowly otherwise, never in a hidden tab.
+  const live = !!overview?.brands.some((brand) => activeStatuses.includes(brand.status));
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) setOverviewVersion((value) => value + 1);
+    }, live ? 10_000 : 60_000);
+    return () => window.clearTimeout(timer);
+  }, [overview, live]);
 
-      <div className="home-wrap">
-        {libraryError && <div className="home-alert">
-          <div className="alert alert--error" role="alert">{libraryError}</div>
-          <p><button type="button" className="btn" onClick={() => setLibraryVersion((value) => value + 1)}>โหลดใหม่</button></p>
-        </div>}
-        {activeJob && <div className="home-alert alert alert--warn" role="status">
-          กำลังสร้างบทวิเคราะห์รวม {brandNames(activeJob.sources)} · <Link to={reportLink(activeJob.id)}>ติดตามงาน</Link>
-        </div>}
-      </div>
+  // Coming back to the tab fetches at once, so a finished job shows without a reload.
+  useEffect(() => {
+    const onShow = () => {
+      if (document.hidden) return;
+      setOverviewVersion((value) => value + 1);
+      setThemesVersion((value) => value + 1);
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
 
-      {loading && <div className="home-wrap home-section"><div className="empty" role="status">กำลังโหลดรายงานล่าสุด</div></div>}
-      {library && !latestJob && <div className="home-wrap home-section">
-        <div className="empty">
-          <h2>ยังไม่มีบทวิเคราะห์รวมที่สำเร็จ</h2>
-          <p style={{ marginTop: 12 }}>เลือก 2 แบรนด์ขึ้นไปในรอบเดียวกัน แล้วสร้างบทวิเคราะห์ใหม่ ระบบจะแสดงสรุปที่นี่เมื่อเสร็จ</p>
-          <p style={{ marginTop: 20 }}><Link className="btn btn--primary" to="/brand-summary">เลือกแบรนด์เพื่อสรุป</Link></p>
-        </div>
+  function refreshAll() {
+    setOverviewVersion((value) => value + 1);
+    setThemesVersion((value) => value + 1);
+  }
+
+  const query = search.trim().toLocaleLowerCase();
+  const allBrands = overview?.brands ?? [];
+  const brands = [...allBrands].sort((a, b) => {
+    const ai = featuredRank(a.brand_name), bi = featuredRank(b.brand_name);
+    return (ai < 0 ? featured.length : ai) - (bi < 0 ? featured.length : bi) || a.brand_name.localeCompare(b.brand_name);
+  }).filter((brand) => {
+    const name = brand.brand_name.toLocaleLowerCase();
+    return name.includes(query) && (showAll || !!query || featured.includes(name));
+  });
+  const clipTotal = brands.reduce((sum, brand) => sum + brand.clip_count, 0);
+  const analyzedTotal = brands.reduce((sum, brand) => sum + brand.analyzed_count, 0);
+  const themeList = themes?.themes ?? [];
+
+  return <div className="lux-home">
+    <h1 className="sr-only">ภาพรวมแบรนด์และธีมคอนเทนต์</h1>
+    <div className="home-wrap lux-top">
+      <Ticker live={live} items={[
+        { label: showAll || query ? 'แบรนด์ที่แสดง' : 'แบรนด์หลัก', value: brands.length, format: whole },
+        { label: 'คลิปที่เก็บ', value: clipTotal, format: whole },
+        { label: 'วิเคราะห์แล้ว', value: percent(analyzedTotal, clipTotal), format: (value) => `${Math.round(value)}%` },
+        { label: 'ธีมเด่น', value: themeList.length, format: whole },
+      ]} />
+    </div>
+
+    <section className="lux-section home-wrap" aria-labelledby="brand-summary-title">
+      <SectionHead number="01" kicker="Brand summary" title="สรุปแบรนด์" id="brand-summary-title"
+        aside={<div className="lux-toolbar">
+          <label className="lux-search">
+            <Search size={16} aria-hidden="true" />
+            <span className="sr-only">ค้นหาแบรนด์</span>
+            <input type="search" value={search} placeholder="ค้นหาแบรนด์" onChange={(event) => setSearch(event.target.value)} />
+            {search && <button type="button" aria-label="ล้างคำค้นหา" onClick={() => setSearch('')}><X size={14} aria-hidden="true" /></button>}
+          </label>
+          <Segmented label="ขอบเขตแบรนด์" value={showAll ? 'all' : 'featured'} onChange={(value) => setShowAll(value === 'all')}
+            options={[{ value: 'featured', label: `แบรนด์หลัก ${featured.length}` },
+              { value: 'all', label: `ทั้งหมด${overview ? ` ${allBrands.length}` : ''}` }]} />
+          <button type="button" className="lux-icon-btn" onClick={refreshAll} disabled={refreshing}
+            aria-label="อัปเดตข้อมูล" title={updatedAt ? `อัปเดตล่าสุด ${formatDate(updatedAt)}` : 'อัปเดตข้อมูล'}>
+            <RefreshCw size={16} aria-hidden="true" data-spin={refreshing} />
+          </button>
+        </div>} />
+      {error && <div className="lux-alert" role="alert">
+        <span>โหลดสรุปแบรนด์ไม่สำเร็จ: {error}{overview && ' · กำลังแสดงข้อมูลเดิม'}</span>
+        <button type="button" onClick={() => setOverviewVersion((value) => value + 1)}>ลองอีกครั้ง</button>
       </div>}
+      {(overview || !error) && <BrandTable brands={brands} loading={!overview} featuredRank={featuredRank} />}
+      {overview && !brands.length && <div className="lux-empty">{query ? `ไม่พบแบรนด์ที่ตรงกับ “${search.trim()}”`
+        : allBrands.length && !showAll ? 'ยังไม่พบแบรนด์หลักในคลัง ลองเลือก “ทั้งหมด”' : 'ยังไม่มีแบรนด์ในคลัง'}</div>}
+    </section>
 
-      {latestJob && <>
-        <section className="home-wrap home-section" aria-labelledby="brands-title">
-          <div className="home-section__head">
-            <h2 id="brands-title">แบรนด์ในรายงานล่าสุด</h2>
-            <span className="mono">ความครอบคลุมของข้อมูลแต่ละแบรนด์ ไม่ใช่คะแนนจัดอันดับ</span>
-          </div>
-          <div className="home-cards">
-            {sources.map((source, index) => {
-              const analyzedShare = source.clip_count ? Math.round((source.analyzed_clip_count / source.clip_count) * 100) : 0;
-              return <article key={source.brand_id} className="card brand-card" data-tone={index % 3}>
-                <div className="card__art" aria-hidden="true"><span className="a" /><span className="b" /><span className="c" /><div className="halftone" /></div>
-                <div className="card__body">
-                  <div className="brand-card__meta">
-                    <span className="tag tag--top">BRAND {letter(index)}</span>
-                    <span>
-                      <span className="tag">{source.kind === 'saved_report' ? 'ใช้รายงานเดิม' : 'ใช้ข้อมูลคลิป'}</span>
-                      {source.freshness === 'unverified' && <span className="tag tag--pink">ยังยืนยันความสดไม่ได้</span>}
-                    </span>
-                  </div>
-                  <h3>{source.brand_name}</h3>
-                  <div className="stat__num">{analyzedShare}%</div>
-                  <p className="brand-card__note">คลิปที่มีบทวิเคราะห์ Gemini {source.analyzed_clip_count} จาก {source.clip_count} คลิป</p>
-                  <div className="brand-card__bars">
-                    <div className="brand-card__bar"><span>บทวิเคราะห์คลิป {analyzedShare}%</span>
-                      <div className="bar" aria-hidden="true"><span style={{ width: `${analyzedShare}%` }} /></div></div>
-                    <div className="brand-card__bar"><span>จำนวนคลิป {source.clip_count}</span>
-                      <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((source.clip_count / maxClips) * 100)}%` }} /></div></div>
-                  </div>
-                </div>
-              </article>;
-            })}
-          </div>
-        </section>
-
-        <div className="home-wrap home-split">
-          <section id="insight" className="home-insight" aria-labelledby="insight-title">
-            <h2 id="insight-title">สิ่งที่ทีมนำไปใช้ได้</h2>
-            {report && (recommendations.length ? <ol className="home-tips">
-              {recommendations.map((item, index) => <li key={index} className="home-tip">
-                <span className="home-tip__num" aria-hidden="true">{index + 1}</span>
-                <div>
-                  <div className="home-tip__title">{item.title}</div>
-                  {item.change && <div className="home-tip__text">สิ่งที่จะเปลี่ยน: {item.change}</div>}
-                </div>
-              </li>)}
-            </ol> : <div className="empty">ไม่พบรายการข้อเสนอแนะที่ย่อได้ในรายงานฉบับนี้ <Link to={reportLink(report.id)}>เปิดรายงานฉบับเต็ม</Link></div>)}
-          </section>
-
-          <section id="line" className="home-line" aria-labelledby="line-title">
-            <h2 id="line-title">การ์ดใน LINE</h2>
-            {report?.report ? <LinePreview report={report.report} brandNames={sources.map((source) => source.brand_name)}
-              reportId={latestJob.id} dateRange={range} /> : <div className="empty" role="status">กำลังโหลดตัวอย่างการ์ด</div>}
-            <p style={{ marginTop: 16 }}>
-              <span className={`tag ${latestJob.ready_to_share ? 'tag--sage' : 'tag--mustard'}`}>{latestJob.ready_to_share ? 'ตรวจแล้ว · พร้อมแชร์' : 'รอผู้ดูแลตรวจก่อนแชร์'}</span>
-            </p>
-          </section>
-        </div>
-      </>}
-
-      {library && library.jobs.length > 0 && <section className="home-wrap home-history" aria-labelledby="history-title">
-        <div className="home-section__head"><h2 id="history-title">ประวัติบทวิเคราะห์รวม</h2></div>
-        <div className="table-wrap">
-          <table className="table">
-            <thead><tr><th scope="col">สร้างเมื่อ</th><th scope="col">แบรนด์</th><th scope="col">สถานะ</th><th scope="col">รายงาน</th></tr></thead>
-            <tbody>
-              {library.jobs.slice(0, 5).map((job) => {
-                const [label, tone] = statusTags[job.status] ?? [job.status, ''];
-                return <tr key={job.id}>
-                  <td className="mono">{formatDate(job.created_at)}</td>
-                  <td>{brandNames(job.sources, 4)}</td>
-                  <td><span className={`tag ${tone}`}>{label}</span>{job.ready_to_share && <span className="tag tag--sage">พร้อมแชร์</span>}</td>
-                  <td><Link to={reportLink(job.id)}>เปิดรายงาน</Link></td>
-                </tr>;
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p style={{ marginTop: 16 }}><Link className="btn" to="/brand-comparisons">เปิดคลังบทวิเคราะห์ทั้งหมด</Link></p>
-      </section>}
-  </>;
+    <section className="lux-section home-wrap" aria-labelledby="theme-summary-title">
+      <SectionHead number="02" kicker="Content patterns" title="สรุปธีมจากคลิป" id="theme-summary-title">
+        {themes && <>จัดกลุ่มอัตโนมัติตามวิธีเปิดคลิป จากรายงานรอบล่าสุดของ{themes.all ? 'ทุกแบรนด์' : 'แบรนด์หลัก'}
+          {' · '}เข้าธีม {themes.classified_count}/{themes.clip_count} คลิป
+          {themes.updated_at && <> · รอบล่าสุด {formatDate(themes.updated_at)}</>}</>}
+      </SectionHead>
+      {themesError && <div className="lux-alert" role="alert">
+        <span>โหลดธีมไม่สำเร็จ: {themesError}{themes && ' · กำลังแสดงข้อมูลเดิม'}</span>
+        <button type="button" onClick={() => setThemesVersion((value) => value + 1)}>ลองอีกครั้ง</button>
+      </div>}
+      {(themes || !themesError) && (themes && !themeList.length
+        ? <div className="lux-empty">ยังไม่มีวิธีเปิดคลิปที่พบอย่างน้อย 3 คลิปในรายงานที่มี</div>
+        : <ThemeTable themes={themeList} loading={!themes} />)}
+    </section>
+  </div>;
 }

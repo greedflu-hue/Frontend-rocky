@@ -10,6 +10,8 @@ import { LineDeliveryPanel } from '../features/brand-summary/LineDeliveryPanel';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
 import { comparisonShareUrl, lineCopyText, lineDraft, lineFlexMessage, selectedReportIds } from '../features/brand-summary/reportText';
 import { errorMessage, formatDate, formatDay } from '../lib/presentation';
+import { Select } from '../components/Select';
+import { Loading } from '../components/Loading';
 
 const BrandSummaryReport = lazy(() => import('../features/brand-summary/BrandSummaryReport')
   .then((module) => ({ default: module.BrandSummaryReport })));
@@ -430,12 +432,12 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
         <div className="field"><label htmlFor="comparison-search">ค้นหาแบรนด์ในหน้านี้</label>
           <input id="comparison-search" type="search" className="input" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
         <div className="field"><label htmlFor="comparison-filter">ตัวกรองในหน้านี้</label>
-          <select id="comparison-filter" className="select" value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <Select id="comparison-filter" className="select" value={filter} onChange={(event) => setFilter(event.target.value)}>
             <option value="all">ทั้งหมด</option><option value="favorite">รายการโปรด</option><option value="ready">พร้อมแชร์</option>
-          </select></div>
+          </Select></div>
       </div>
       {listError && <Notice>{listError}</Notice>}
-      {!listing && !listError && <div className="empty" role="status">กำลังโหลดคลังรายงาน</div>}
+      {!listing && !listError && <Loading label="กำลังโหลดคลังรายงาน" />}
       {listing && <>
         <p className="cmp-quota mono">โควตางานรวมของทีมวันนี้ {listing.quota.used}/{listing.quota.limit} งาน · เปิดอ่านรายงานเดิมไม่หักโควตา AI</p>
         <div className="cmp-grid">{visibleJobs?.map((job) => <article key={job.id} className="card cmp-job" data-status={job.status} data-selected={job.id === reportId}>

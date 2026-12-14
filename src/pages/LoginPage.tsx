@@ -58,9 +58,9 @@ export function LoginPage({ onLogin, registrationEnabled }: {
     finally { setBusy(false); }
   }
 
-  return <main className="retro auth-page">
+  return <main className="retro workspace-theme auth-page">
     <header className="auth-top">
-      <div className="auth-brand"><span className="auth-brand__mark" aria-hidden="true" />KaloSight</div>
+      <div className="auth-brand"><span className="auth-brand__mark" aria-hidden="true" />ShugarVibe Sight</div>
       <span className="auth-top__note">THE CONTENT INTELLIGENCE CLUB <Sparkles aria-hidden="true" size={16} /></span>
     </header>
     <div className="auth-layout">
@@ -72,7 +72,7 @@ export function LoginPage({ onLogin, registrationEnabled }: {
           <div className="auth-art__sun" />
           <div className="auth-art__dots" />
           <div className="auth-art__card">
-            <div className="auth-art__card-head"><span>THE KALOSIGHT EDIT</span><span>✦</span></div>
+            <div className="auth-art__card-head"><span>THE SHUGARVIBE SIGHT EDIT</span><span>✦</span></div>
             <div className="auth-art__play"><span>▶</span></div>
             <div className="auth-art__card-bottom"><span>CLIP / INSIGHT / ACTION</span><span>01 — 03</span></div>
           </div>

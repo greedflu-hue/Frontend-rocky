@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadConfigFromFile } from 'vite';
 
 const validator = fileURLToPath(new URL('../scripts/vercel-build.mjs', import.meta.url));
 
@@ -49,5 +50,26 @@ test('Vercel builds reject absent, local or unsafe backend origins', () => {
     const validation = validateOrigin(value);
     assert.equal(validation.status, 1);
     assert.match(validation.stderr, /KALOSIGHT_BACKEND_ORIGIN/);
+  }
+});
+
+test('local proxy accepts both backend origin settings and rewrites the host', async () => {
+  const previousDev = process.env.KALOSIGHT_DEV_API_ORIGIN;
+  const previousTarget = process.env.KALOSIGHT_API_PROXY_TARGET;
+  try {
+    process.env.KALOSIGHT_API_PROXY_TARGET = 'https://release.example.test';
+    process.env.KALOSIGHT_DEV_API_ORIGIN = 'https://override.example.test';
+    const configPath = fileURLToPath(new URL('../vite.config.ts', import.meta.url));
+    const loadProxy = async () => (await loadConfigFromFile({ command: 'serve', mode: 'development' }, configPath)).config.server.proxy['/api'];
+    assert.equal((await loadProxy()).target, 'https://override.example.test');
+    delete process.env.KALOSIGHT_DEV_API_ORIGIN;
+    const proxy = await loadProxy();
+    assert.equal(proxy.target, 'https://release.example.test');
+    assert.equal(proxy.changeOrigin, true);
+  } finally {
+    if (previousDev === undefined) delete process.env.KALOSIGHT_DEV_API_ORIGIN;
+    else process.env.KALOSIGHT_DEV_API_ORIGIN = previousDev;
+    if (previousTarget === undefined) delete process.env.KALOSIGHT_API_PROXY_TARGET;
+    else process.env.KALOSIGHT_API_PROXY_TARGET = previousTarget;
   }
 });

@@ -10,7 +10,7 @@
 .retro .track-status[data-state="online"] { background: var(--sage); }
 .retro .track-status[data-state="loading"] { background: var(--paper-light); }
 .retro .track-status__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.retro .track-status__dot { flex: none; width: 14px; height: 14px; margin-top: 6px; border: 2px solid var(--ink); border-radius: 50%; background: var(--brick); }
+.retro .track-status__dot { flex: none; width: 14px; height: 14px; margin-top: 6px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); border-radius: 50%; background: var(--brick); }
 .retro .track-status[data-state="online"] .track-status__dot { background: var(--moss); }
 .retro .track-status__title { font-weight: 700; }
 .retro .track-status__description { margin-top: 4px; font-size: .85rem; }
@@ -43,8 +43,8 @@
 .retro .track-card__link { text-decoration: none; }
 .retro .track-card__link h3 { font-family: var(--font-body); font-weight: 700; overflow-wrap: anywhere; }
 .retro .track-card__link p[class*="mt-"] { margin-top: 6px; }
-.retro .track-card__link > div:first-child span { border: 1px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); }
-.retro .track-card__external { min-height: 36px; border: 2px solid var(--ink); background: var(--yellow); text-decoration: none; }
+.retro .track-card__link > div:first-child span { border: var(--rule-w, 1px) solid var(--rule, var(--ink)); border-radius: 0; background: var(--paper); color: var(--ink); }
+.retro .track-card__external { min-height: 36px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--yellow); text-decoration: none; }
 .retro .track-card__external:hover { background: var(--mustard); }
 .retro .track-footnote { margin-top: 28px; font-size: .875rem; }
 .retro .track-footnote a { font-weight: 700; text-decoration: underline; }
@@ -54,7 +54,7 @@
 .retro .track-page button[class~="rounded-[7px]"] { min-height: 44px; border: var(--border); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
 .retro .track-page button[class~="bg-primary"] { background: var(--brick); color: white; }
 .retro .track-page button[class~="bg-danger"] { background: var(--ink); color: var(--paper); }
-.retro .track-page button[class~="rounded-[7px]"]:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+.retro .track-page button[class~="rounded-[7px]"]:hover:not(:disabled) { transform: translate(2px, 2px); box-shadow: var(--hard-shadow, 2px 2px 0 var(--ink)); }
 .retro .track-page button:disabled { opacity: .5; cursor: not-allowed; }
 .retro .track-page :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { min-height: 44px; border: var(--border); border-radius: 0; background: var(--paper-light); color: var(--ink); }
 .retro .track-page :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ink); }
@@ -67,7 +67,7 @@
 .retro .track-page table { border-collapse: collapse; }
 .retro .track-page thead { background: var(--ink); color: var(--paper); }
 .retro .track-page thead.text-muted { color: var(--paper); }
-.retro .track-page th, .retro .track-page td { border-bottom: 2px dotted var(--ink); }
+.retro .track-page th, .retro .track-page td { border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); }
 .retro .track-page label:has(input[type="radio"]:checked) { background: var(--ink); color: var(--paper); }
 
 .retro .track-drawer { border-left: var(--border); background: var(--paper-light); color: var(--ink); box-shadow: -8px 0 0 var(--ink); }
@@ -76,7 +76,7 @@
 .retro .track-drawer__head { border-bottom: var(--border); background: var(--paper); }
 .retro .track-chart { border: var(--border); background: var(--paper-light); color: var(--ink); box-shadow: var(--shadow-sm); }
 .retro .track-chart__grid { opacity: .2; }
-.retro .track-chart__tooltip { border: 2px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
+.retro .track-chart__tooltip { border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
 
 @media (max-width: 900px) { .retro .track-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) {

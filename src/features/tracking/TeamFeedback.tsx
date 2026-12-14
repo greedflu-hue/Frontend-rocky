@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { controlStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import type { TrackedPost, TrackingFeedback } from './tracking';
+import { Select } from '../../components/Select';
 
 const outcomes: { value: TrackingFeedback['outcome']; label: string }[] = [
   { value: 'positive', label: 'ได้ผลดี' },
@@ -54,14 +55,14 @@ export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: ()
     <form onSubmit={submit} className="mt-4 grid gap-3">
       <label className="grid gap-1 text-sm font-bold">
         ผลการทดลอง
-        <select value={outcome} onChange={(event) => {
+        <Select value={outcome} onChange={(event) => {
           const selected = outcomes.find((option) => option.value === event.target.value);
           setOutcome(selected?.value ?? '');
         }}
           className={controlStyles}>
           <option value="">เลือกผลการทดลอง</option>
           {outcomes.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
+        </Select>
       </label>
       <label className="grid gap-1 text-sm font-bold">
         สิ่งที่สังเกตหรือเรียนรู้

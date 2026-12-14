@@ -46,7 +46,7 @@ export function ConfirmDialog({
       if (!pending) onClose();
     }}>
     <div className="confirm-dialog__titlebar">
-      <span>KaloSight · ยืนยันรายการ</span>
+      <span>ShugarVibe Sight · ยืนยันรายการ</span>
       <button type="button" className="confirm-dialog__close" aria-label="ปิดหน้าต่าง" disabled={pending} onClick={onClose}>
         <X size={15} strokeWidth={3} aria-hidden="true" />
       </button>

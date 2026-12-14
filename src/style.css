@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #17334a;
+  --color-ink: #20232f;
   --color-muted: #526d7d;
   --color-paper: #ffffff;
-  --color-canvas: #f3f8fa;
+  --color-canvas: #f9f9fa;
   --color-rail: #235f7b;
   --color-rail-ink: #f4fbfd;
   --color-rail-muted: #d7eaf1;
@@ -16,7 +16,7 @@
   --color-sky-metrics: #dceef4;
   --color-blue-line: #c4dce6;
   --color-line: #d7e5ea;
-  --color-input-line: #91aebb;
+  --color-input-line: #c8c9d0;
   --color-row-hover: #f4fafb;
   --color-primary: #176b8e;
   --color-primary-hover: #125a78;

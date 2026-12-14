@@ -1,23 +1,29 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Outlet, Route, Routes } from 'react-router-dom';
 import { api, post, type User } from './api';
 import { RetroLayout } from './components/RetroLayout';
 import { errorMessage } from './lib/presentation';
 import { LoginPage } from './pages/LoginPage';
-import { RunsPage } from './pages/RunsPage';
-import { ClipsPage } from './pages/ClipsPage';
-import { ClipDetailPage } from './pages/ClipDetailPage';
-import { BrandSummaryPage } from './pages/BrandSummaryPage';
-import { ComparisonPage } from './pages/ComparisonPage';
 import { HomePage } from './pages/HomePage';
-import { TrackingPage } from './pages/TrackingPage';
-import { LineSharePage } from './pages/LineSharePage';
 import './styles/retro-theme.css';
 import './styles/retro-system.css';
+import './styles/workspace-theme.css';
+import './styles/sv-shell.css';
+import { Loading } from './components/Loading';
+
+// Pages other than home and login load on first visit, so the first screen downloads less.
+const RunsPage = lazy(() => import('./pages/RunsPage').then((module) => ({ default: module.RunsPage })));
+const ClipsPage = lazy(() => import('./pages/ClipsPage').then((module) => ({ default: module.ClipsPage })));
+const ClipReportPage = lazy(() => import('./pages/ClipReportPage').then((module) => ({ default: module.ClipReportPage })));
+const ClipDetailPage = lazy(() => import('./pages/ClipDetailPage').then((module) => ({ default: module.ClipDetailPage })));
+const BrandSummaryPage = lazy(() => import('./pages/BrandSummaryPage').then((module) => ({ default: module.BrandSummaryPage })));
+const ComparisonPage = lazy(() => import('./pages/ComparisonPage').then((module) => ({ default: module.ComparisonPage })));
+const TrackingPage = lazy(() => import('./pages/TrackingPage').then((module) => ({ default: module.TrackingPage })));
+const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) => ({ default: module.LineSharePage })));
 
 export function App() {
   return <Routes>
-    <Route path="/line-share" element={<LineSharePage />} />
+    <Route path="/line-share" element={<Suspense fallback={null}><LineSharePage /></Suspense>} />
     <Route path="*" element={<AuthenticatedApp />} />
   </Routes>;
 }
@@ -49,19 +55,21 @@ function AuthenticatedApp() {
   }
 
   if (user === undefined) {
-    return <main className="retro system-session">
+    return <main className="retro workspace-theme system-session">
       <div className="system-session__card">
-        <div className="system-brand"><span aria-hidden="true" />KaloSight</div>
-        <div className="system-session__art" aria-hidden="true"><span /><span /><span /></div>
+        <div className="sv-boot" aria-hidden="true">
+          <span className="sv-boot__mark"><span>SHU</span><span>GAR</span></span>
+          <span className="sv-boot__name">{'ShugarVibe'.split('').map((letter, index) =>
+            <span key={index} style={{ animationDelay: `${300 + index * 45}ms` }}>{letter}</span>)} <em>Sight</em></span>
+        </div>
         {error ? <>
           <span className="tag tag--pink">CONNECTION ISSUE</span>
           <h1>เชื่อมต่อไม่สำเร็จ</h1>
           <div className="alert alert--error" role="alert">{error}</div>
           <button className="btn btn--dark" type="button" onClick={() => setSessionAttempt((attempt) => attempt + 1)}>ลองตรวจการเชื่อมต่ออีกครั้ง</button>
         </> : <>
-          <span className="tag tag--mustard">ONE MOMENT</span>
-          <h1>กำลังเปิด KaloSight</h1>
-          <p role="status">กำลังตรวจสอบการเข้าสู่ระบบ</p>
+          <h1 className="sr-only">กำลังเปิด ShugarVibe Sight</h1>
+          <Loading label="กำลังเปิดระบบและตรวจสอบการเข้าสู่ระบบ" mark={false} />
         </>}
       </div>
     </main>;
@@ -69,8 +77,9 @@ function AuthenticatedApp() {
   if (!user) return <LoginPage onLogin={setUser} registrationEnabled={registrationEnabled} />;
 
   return <Routes>
-    <Route element={<RetroLayout user={user} onLogout={() => void logout()} error={error}><Outlet /></RetroLayout>}>
+    <Route element={<RetroLayout user={user} onLogout={() => void logout()} error={error}><Suspense fallback={<PageLoading />}><Outlet /></Suspense></RetroLayout>}>
       <Route path="/" element={<HomePage />} />
+      <Route path="/clip-report" element={<ClipReportPage />} />
       <Route path="/brand-comparisons" element={<ComparisonPage operator={user.operator} />} />
       <Route path="/brand-summary" element={<BrandSummaryPage operator={user.operator} />} />
       <Route path="/tracking" element={<TrackingPage operator={user.operator} />} />
@@ -90,4 +99,8 @@ function AuthenticatedApp() {
       </section>} />
     </Route>
   </Routes>;
+}
+
+function PageLoading() {
+  return <div className="home-wrap"><Loading label="กำลังเปิดหน้า" /></div>;
 }

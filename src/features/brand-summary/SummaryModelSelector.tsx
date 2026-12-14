@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { api } from '../../api';
 import { errorMessage, formatDate } from '../../lib/presentation';
+import { Select } from '../../components/Select';
 
 type ModelAvailability = {
   status: 'ok' | 'unknown' | 'stale' | 'missing_key' | 'check_failed';
@@ -61,13 +62,13 @@ export function SummaryModelSelector({ models, model, error, disabled, onChange,
     {error ? <div>
       <div className="alert alert--error cmp-notice" role="alert">โหลดรายการโมเดลไม่สำเร็จ: {error}</div>
       <button type="button" className="btn" disabled={disabled} onClick={onRetry}>ลองโหลดโมเดลอีกครั้ง</button>
-    </div> : <select id={id} className="select" value={model} disabled={disabled || !models}
+    </div> : <Select id={id} className="select" value={model} disabled={disabled || !models}
       onChange={(event) => onChange(event.target.value)}>
       {!models && <option value="">กำลังโหลดรายการโมเดล</option>}
       {models?.map((item) => <option key={item} value={item}>
         {item} · {modelStatusLabels[availability?.models[item] ?? 'unknown']}
       </option>)}
-    </select>}
+    </Select>}
     {models && <div className="cmp-hint" role="status">
       {availabilityError ? `ตรวจสถานะโมเดลไม่ได้: ${availabilityError}`
         : availability ? `${checkStatusLabels[availability.status]}${availability.checked_at ? ` · ตรวจล่าสุด ${formatDate(availability.checked_at)}` : ''}`

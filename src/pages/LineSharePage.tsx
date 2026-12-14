@@ -47,12 +47,12 @@ export function LineSharePage() {
     }
   }
 
-  return <main className="retro">
+  return <main className="retro workspace-theme">
     <section className="home-wrap">
       <div className="cmp-panel">
-        <h1>ส่งต่อการ์ด KaloSight</h1>
+        <h1>ส่งต่อการ์ด ShugarVibe Sight</h1>
         <p>เลือกเพื่อน กลุ่ม หรือแชตใน LINE ด้วยตัวเอง การ์ดจะส่งในนามบัญชี LINE ของคุณ ไม่ใช่ OA</p>
-        <p className="cmp-note">หน้านี้เปิดเฉพาะการ์ดสรุปที่ทีมตรวจแล้ว ไม่เปิดรายงานฉบับเต็ม วิดีโอ หรือข้อมูลบัญชี รายงานฉบับเต็มยังต้องเข้าสู่ระบบ KaloSight</p>
+        <p className="cmp-note">หน้านี้เปิดเฉพาะการ์ดสรุปที่ทีมตรวจแล้ว ไม่เปิดรายงานฉบับเต็ม วิดีโอ หรือข้อมูลบัญชี รายงานฉบับเต็มยังต้องเข้าสู่ระบบ ShugarVibe Sight</p>
         {error && <Notice>{error}</Notice>}
         {!error && status === 'loading' && <p role="status">กำลังตรวจการ์ดและเปิด LINE</p>}
         {data && <LineCard draft={data.draft} reportUrl={data.report_url} />}

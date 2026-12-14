@@ -1,28 +1,15 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Clapperboard } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Observation } from '../../api';
 import { StatusBadge } from '../../components/StatusBadge';
-
-function Cover({ item }: { item: Observation }) {
-  const url = item.fields.find((field) => /video|วิดีโอ/i.test(field.label))?.image_urls[0];
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [url]);
-  return (
-    <span className="clip-card__cover">
-      {url && !broken
-        ? <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
-        : <Clapperboard size={30} aria-hidden="true" />}
-    </span>
-  );
-}
+import { ClipCover } from './ClipCover';
 
 export function ClipGallery({ items, backTo }: { items: Observation[]; backTo: string }) {
   return (
     <ul className="clip-grid" aria-label="รายการคลิป">
       {items.map((item, index) => <li key={item.id} className="clip-card" data-tone={index % 3}>
         <div className="clip-card__top">
-          <Cover item={item} />
+          <ClipCover item={item} />
           <div className="clip-card__identity">
             <span className="clip-card__brand">{item.brand}</span>
             <Link className="clip-card__title" to={'/clips/' + item.clip_id} state={{ backTo }}>

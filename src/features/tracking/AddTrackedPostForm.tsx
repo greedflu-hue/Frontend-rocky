@@ -7,6 +7,7 @@ import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { CompetitorClipPicker } from './CompetitorClipPicker';
 import type { CompetitorClip, SourceReport } from './tracking';
+import { Select } from '../../components/Select';
 
 type NewPost = {
   url: string; kolName: string; sourceClipId: string; baselineObservationId: string;
@@ -117,14 +118,14 @@ export function AddTrackedPostForm({ busy, canSubmit, onCancel, onSubmit }: {
         </div>
         <label htmlFor="tracking-source-report" className="grid gap-2 text-sm font-bold">
           รายงานอ้างอิง
-          <select id="tracking-source-report" value={sourceReportId}
+          <Select id="tracking-source-report" value={sourceReportId}
             onChange={(event) => { setSourceReportId(event.target.value); setReportsError(''); setRecommendation(''); setAdaptation(''); }}
             className={controlStyles} disabled={reportsLoading}>
             <option value="">{reportsLoading ? 'กำลังโหลดรายงาน…' : 'ไม่เชื่อมรายงาน'}</option>
             {reports.map((report) => <option key={report.id} value={report.id}>
               {report.brand_name} · {formatDate(report.created_at)}
             </option>)}
-          </select>
+          </Select>
         </label>
         {!reportsLoading && !reportsError && reports.length === 0 && <p className="text-xs text-muted">ยังไม่มีรายงานแบรนด์ที่เสร็จสมบูรณ์ให้เลือก</p>}
         {reportsError && <Alert>โหลดรายงานอ้างอิงไม่สำเร็จ: {reportsError}</Alert>}

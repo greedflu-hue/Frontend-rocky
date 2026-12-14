@@ -23,12 +23,12 @@
 .retro .run-picker__trigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 .retro .run-picker__trigger:disabled { opacity: .5; cursor: not-allowed; }
 .retro .run-picker__selected { font-size: .75rem; color: #5a4a3a; text-align: right; }
-.retro .run-picker__options { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; max-height: min(360px, 55vh); overflow-y: auto; border: var(--border); background: var(--paper-light); box-shadow: 6px 6px 0 var(--ink); }
-.retro .run-picker__option { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 2px dotted var(--ink); cursor: pointer; }
+.retro .run-picker__options { position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; max-height: min(360px, 55vh); overflow-y: auto; border: var(--border); background: var(--paper-light); box-shadow: var(--hard-shadow, 6px 6px 0 var(--ink)); }
+.retro .run-picker__option { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); cursor: pointer; }
 .retro .run-picker__option:last-child { border-bottom: 0; }
 .retro .run-picker__option[data-active="true"] { background: var(--yellow); }
 .retro .run-picker__option[aria-selected="true"] .run-picker__number { background: var(--ink); color: var(--yellow); }
-.retro .run-picker__number { flex: none; width: 34px; padding: 4px; border: 2px solid var(--ink); font: 700 .75rem var(--font-mono); text-align: center; }
+.retro .run-picker__number { flex: none; width: 34px; padding: 4px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); font: 700 .75rem var(--font-mono); text-align: center; }
 .retro .run-picker__details { min-width: 0; flex: 1; display: grid; line-height: 1.4; }
 .retro .run-picker__details > span { font-size: .8rem; }
 .retro .run-picker__details small { color: #5a4a3a; font: .7rem var(--font-mono); overflow-wrap: anywhere; }
@@ -43,7 +43,7 @@
 .retro .sum-toolbar__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .retro .sum-list { margin: 0; padding: 0; list-style: none; border: var(--border); background: var(--paper); }
-.retro .sum-brand { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 220px) 170px; gap: 8px 20px; align-items: center; padding: 10px 18px; border-bottom: 2px dotted var(--ink); cursor: pointer; }
+.retro .sum-brand { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(120px, 220px) 170px; gap: 8px 20px; align-items: center; padding: 10px 18px; border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); cursor: pointer; }
 .retro .sum-brand:last-child { border-bottom: 0; }
 .retro .sum-brand:hover { background: var(--yellow); }
 .retro .sum-brand[data-busy="true"] { cursor: default; }
@@ -67,12 +67,12 @@
 @media (prefers-reduced-motion: reduce) { .retro .run-picker__trigger svg { transition: none; } }
 
 /* brand dialog */
-.retro .sum-dialog { width: min(94%, 760px); max-width: none; max-height: 90dvh; margin: auto; padding: 0; overflow-y: auto; border: var(--border); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+.retro .sum-dialog { width: min(94%, 760px); max-width: none; max-height: 90dvh; margin: auto; padding: 0; overflow-y: auto; border: var(--border); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: var(--hard-shadow, 10px 10px 0 var(--ink)); }
 .retro .sum-dialog::backdrop { background: rgba(43, 33, 24, .72); }
 .retro .sum-dialog__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: var(--border); background: var(--paper); }
 .retro .sum-dialog__head h2 { margin-top: 4px; font-size: clamp(1.5rem, 5vw, 2rem); overflow-wrap: anywhere; }
 .retro .sum-dialog__body { padding: 22px; display: grid; gap: 18px; min-width: 0; }
-.retro .sum-box { border: 2px solid var(--ink); background: var(--paper-light); padding: 16px 18px; display: grid; gap: 10px; }
+.retro .sum-box { border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper-light); padding: 16px 18px; display: grid; gap: 10px; }
 .retro .sum-box h3 { font-size: 1.25rem; }
 .retro .sum-box ul { margin: 0; padding-left: 1.25rem; list-style: disc; display: grid; gap: 4px; }
 .retro .sum-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -89,7 +89,7 @@
 
 .retro .sum-roadmap { position: relative; margin-top: 12px; }
 .retro .sum-roadmap ol { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
-.retro .sum-roadmap li { display: flex; gap: 12px; border: 2px solid var(--ink); background: var(--paper); padding: 12px 14px; }
+.retro .sum-roadmap li { display: flex; gap: 12px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper); padding: 12px 14px; }
 .retro .sum-roadmap li strong { font-weight: 600; display: block; }
 .retro .sum-roadmap .btn { width: 100%; box-sizing: border-box; margin-top: 18px; }
 
@@ -99,8 +99,8 @@
 .retro .sum-embed__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px; }
 .retro .sum-embed .field { margin-bottom: 0; }
 .retro .sum-embed .textarea { width: 100%; box-sizing: border-box; line-height: 1.7; }
-.retro .sum-checks { margin: 0; padding: 0; list-style: none; border: 2px solid var(--ink); background: var(--paper); }
-.retro .sum-checks > li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-bottom: 2px dotted var(--ink); }
+.retro .sum-checks { margin: 0; padding: 0; list-style: none; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper); }
+.retro .sum-checks > li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); }
 .retro .sum-checks > li:last-child { border-bottom: 0; }
 .retro .sum-checks .grow { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .retro .sum-checks strong { font-weight: 600; overflow-wrap: anywhere; }

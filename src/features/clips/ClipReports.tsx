@@ -1,6 +1,7 @@
 import type { Observation, Report } from '../../api';
 import { formatDate } from '../../lib/presentation';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
+import { Select } from '../../components/Select';
 
 type Choice = { value: string; label: string; report?: Report };
 
@@ -43,7 +44,7 @@ export function ClipReports({ reports, observations, value, onChange }: {
     {selected ? <>
       <div className="mt-3 grid gap-1.5">
         <label htmlFor="clip-report-round" className="text-sm font-bold">เลือกรอบหรือรายงาน</label>
-        <select id="clip-report-round" className={controlStyles + ' min-w-0 w-full text-sm'}
+        <Select id="clip-report-round" className={controlStyles + ' min-w-0 w-full text-sm'}
           value={selected.value} onChange={(event) => onChange(event.currentTarget.value)}>
           {byRun.length > 0 && <optgroup label="รอบการวิเคราะห์ด้วย Gemini">
             {byRun.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
@@ -51,7 +52,7 @@ export function ClipReports({ reports, observations, value, onChange }: {
           {additional.length > 0 && <optgroup label="รายงานเพิ่มเติม">
             {additional.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
           </optgroup>}
-        </select>
+        </Select>
       </div>
       {report ? <article className="mt-4 border-t border-line pt-[13px]" key={report.id}>
         <h3 className="font-[750]">{report.source === 'gemini' ? 'Gemini' : report.author || 'สมาชิกทีม'}</h3>

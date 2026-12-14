@@ -5,11 +5,13 @@ import { api, post, type Clip, type Report, type Observation } from '../api';
 import { Alert } from '../components/Alert';
 import { ClipObservations } from '../features/clips/ClipObservations';
 import { ClipReports } from '../features/clips/ClipReports';
+import { ProductPanel } from '../features/clips/ProductPanel';
 import { VideoPanel } from '../features/clips/VideoPanel';
 import { TeamReportForm } from '../features/clips/TeamReportForm';
 import { errorMessage } from '../lib/presentation';
 import { textLinkStyles } from '../components/uiStyles';
 import '../styles/retro-library.css';
+import { Loading } from '../components/Loading';
 
 export function ClipDetailPage({ operator }: { operator: boolean }) {
   const { id } = useParams();
@@ -72,7 +74,7 @@ function ClipDetail({ id, backTo, operator }: { id: string | undefined; backTo: 
   }
 
   if (error && !clip) return <div className="home-wrap clip-detail"><Alert>{error}</Alert></div>;
-  if (!clip) return <div className="home-wrap clip-detail"><p role="status">กำลังโหลดคลิป</p></div>;
+  if (!clip) return <div className="home-wrap clip-detail"><Loading label="กำลังโหลดคลิป" /></div>;
   return <div className="home-wrap clip-detail">
     <Link className={`${textLinkStyles} clip-detail__back mb-3.5`} to={backTo}><ArrowLeft size={16} />คลังคลิป</Link>
     {error && <Alert>{error}</Alert>}
@@ -81,6 +83,7 @@ function ClipDetail({ id, backTo, operator }: { id: string | undefined; backTo: 
     <div className="grid grid-cols-2 gap-5 max-[980px]:grid-cols-1">
       <div className="grid min-w-0 content-start gap-[18px]">
         <VideoPanel clipId={clip.id} hasVideo={clip.has_video} />
+        <ProductPanel observations={clip.observations} />
         <ClipObservations observations={clip.observations} onRetryLink={operator ? retryTikTokLink : undefined} />
       </div>
       <div className="grid min-w-0 content-start gap-[18px]">

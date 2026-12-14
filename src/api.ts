@@ -5,7 +5,7 @@ export interface User {
 
 
 export interface SavedBrand { id: string; name: string; url: string }
-export type Stage = 'kalodata' | 'video' | 'tiktok_url' | 'gemini';
+export type Stage = 'kalodata' | 'products' | 'video' | 'tiktok_url' | 'gemini';
 export type RecordedStage = Stage | 'tiktok_metadata' | 'tiktok_comments';
 export interface RunRequest { brand_ids: string[]; stages: Stage[] }
 export interface RunSelection { brands: SavedBrand[]; stages: RecordedStage[]; date_range: [string, string] }
@@ -22,6 +22,8 @@ export interface Run {
   clips: number;
   videos: number;
   reports: number;
+  /** Planned brands with no clips yet; the resume-missing action scrapes them into this run. */
+  missing_brands: number;
   selection: RunSelection | null;
 }
 
@@ -105,6 +107,25 @@ export interface ComparisonJob {
   analytics?: ComparisonAnalytics | null;
 }
 
+export interface ProductMetric { label: string; value: string; per_day: string }
+
+/** The product a clip sells, with its price and sales over the run's date range. */
+export interface Product {
+  id: string;
+  name: string;
+  category: string;
+  image_url: string;
+  url: string;
+  price: string;
+  commission: string;
+  rating: string;
+  shipping: string;
+  metrics: Record<string, ProductMetric>;
+  date_label: string;
+  selling_points: string[];
+  attributes: Record<string, string>;
+}
+
 export interface Observation {
   id: number;
   clip_id: number;
@@ -123,6 +144,7 @@ export interface Observation {
   fields: { label: string; value: string; image_urls: string[] }[];
   video_state: string;
   report_state: string;
+  product: Product | null;
   requested_stages?: RecordedStage[] | null;
   can_retry_tiktok_link?: boolean;
   tiktok_link_retry_active?: boolean;

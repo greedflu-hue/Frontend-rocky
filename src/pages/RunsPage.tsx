@@ -37,7 +37,7 @@ export function RunsPage({ operator }: { operator: boolean }) {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, []);
 
-  async function act(action: 'start' | 'stop' | 'retry-sync' | 'delete', run?: Run, selection?: RunRequest) {
+  async function act(action: 'start' | 'stop' | 'retry-sync' | 'resume-missing' | 'delete', run?: Run, selection?: RunRequest) {
     const version = ++requestVersion.current;
     setBusy(action);
     setActionError('');
@@ -65,7 +65,7 @@ export function RunsPage({ operator }: { operator: boolean }) {
   return <div className="home-wrap run-page">
     <header className="library-head">
       <div className="library-head__copy">
-        <span className="eyebrow">KALOSIGHT · WORKSPACE</span>
+        <span className="eyebrow">SHUGARVIBE SIGHT · WORKSPACE</span>
         <h1>รอบการทำงาน</h1>
         <p>จัดแบรนด์ เลือกข้อมูล และติดตามทุกขั้นตอนของการทำงานในที่เดียว</p>
       </div>
@@ -93,7 +93,8 @@ export function RunsPage({ operator }: { operator: boolean }) {
       }} />
     <RunOverview featured={featured} workerOnline={data?.worker_online} savedBrands={data?.saved_brands} />
     <RunHistory runs={data?.runs} operator={operator} busy={!!busy} hasActive={!!active}
-      onStop={setStopRun} onRetry={(run) => void act('retry-sync', run)} onDelete={setDeleteRun} />
+      onStop={setStopRun} onRetry={(run) => void act('retry-sync', run)}
+      onResume={(run) => void act('resume-missing', run)} onDelete={setDeleteRun} />
     <StopRunDialog open={!!stopRun || !!deleteRun} action={deleteRun ? 'delete' : 'stop'}
       runLabel={deleteRun ? formatDate(deleteRun.created_at) : undefined}
       onClose={() => { setStopRun(null); setDeleteRun(null); }}

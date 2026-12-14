@@ -8,7 +8,7 @@
 .retro .system-brand { display: flex; align-items: center; gap: 12px; font: 1.5rem var(--font-display); }
 .retro .system-brand span { width: 34px; height: 34px; border: var(--border); border-radius: 50%; background: var(--brick); }
 .retro .system-session__art { display: flex; align-items: center; gap: 8px; height: 58px; }
-.retro .system-session__art span { width: 34px; height: 34px; border: 2px solid var(--ink); background: var(--mustard); }
+.retro .system-session__art span { width: 34px; height: 34px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--mustard); }
 .retro .system-session__art span:nth-child(2) { border-radius: 50%; background: var(--pink); }
 .retro .system-session__art span:nth-child(3) { background: var(--sage); transform: rotate(12deg); }
 .retro .system-session h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); overflow-wrap: anywhere; }
@@ -26,7 +26,7 @@
 .retro .system-missing .btn { margin-top: 24px; }
 .retro .system-missing__art {
   flex: 0 0 180px; width: 180px; height: 180px; display: grid; place-content: center; text-align: center;
-  border: 3px dashed var(--ink); border-radius: 50%; background: var(--yellow); transform: rotate(-8deg);
+  border: var(--rule-w, 3px) dashed var(--rule, var(--ink)); border-radius: 50%; background: var(--yellow); transform: rotate(-8deg);
 }
 .retro .system-missing__art span { font: 2.5rem/1.2 var(--font-display); }
 .retro .system-missing__art strong { font: 700 .7rem/1.4 var(--font-mono); }
@@ -63,7 +63,7 @@
 @media (hover: hover) {
   .retro .confirm-dialog__close:not(:disabled):hover { background: #f5b5aa; }
   .retro .confirm-dialog__button:not(:disabled):not([aria-disabled="true"]):hover {
-    background: #efede4; transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink);
+    background: #efede4; transform: translate(3px, 3px); box-shadow: var(--hard-shadow, 1px 1px 0 var(--ink));
   }
 }
 .retro .confirm-dialog__button:not(:disabled):not([aria-disabled="true"]):active { border-color: #555 #fff #fff #555; transform: translate(4px, 4px); box-shadow: none; }

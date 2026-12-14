@@ -5,6 +5,8 @@ import { Button } from '../../components/Button';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import type { CompetitorClip, CompetitorClipPage } from './tracking';
+import { Select } from '../../components/Select';
+import { Loading } from '../../components/Loading';
 
 const MAX_COMPARE = 4;
 
@@ -67,16 +69,16 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
       </label>
       <label className="grid gap-1 text-xs font-bold">
         แบรนด์
-        <select value={brand} onChange={(event) => { setBrand(event.target.value); setPage(1); }} className={controlStyles}>
+        <Select value={brand} onChange={(event) => { setBrand(event.target.value); setPage(1); }} className={controlStyles}>
           <option value="">ทุกแบรนด์</option>
           {data?.brands.map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
+        </Select>
       </label>
       <Button className="self-end" onClick={applySearch}>ค้นหา</Button>
     </div>
 
     {error && <Alert>โหลดคลิปจากข้อมูลแบรนด์ไม่สำเร็จ: {error}</Alert>}
-    {!error && loading && <p role="status" className="text-sm text-muted">กำลังโหลดคลิป…</p>}
+    {!error && loading && <Loading label="กำลังโหลดคลิป" size="inline" />}
     {!error && !loading && data?.results.length === 0 && <p role="status" className="text-sm text-muted">ไม่พบคลิปที่เลือกได้</p>}
     {!error && data?.results.length ? <ul className="grid max-h-[34rem] gap-3 overflow-y-auto sm:grid-cols-2" aria-busy={loading}>
       {data.results.map((clip) => {

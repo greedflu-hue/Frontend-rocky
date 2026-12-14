@@ -17,6 +17,7 @@ import { TrackingStatus } from '../features/tracking/TrackingStatus';
 import { colors, metrics, postTitle } from '../features/tracking/tracking';
 import type { Alignment, Metric, TrackedPost, TrackingData } from '../features/tracking/tracking';
 import '../styles/retro-tracking.css';
+import { Select } from '../components/Select';
 
 function PreviewDrawer({ children, onClose, opener }: { children: ReactNode; onClose: () => void; opener: HTMLElement | null }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -180,11 +181,11 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
           <label className="block w-full sm:w-44">
             <span className="mb-1 block text-xs font-bold text-muted">เรียงตาม</span>
-            <select value={sortMode} onChange={(event) => setSortMode(event.target.value === 'growth' ? 'growth' : 'default')}
+            <Select value={sortMode} onChange={(event) => setSortMode(event.target.value === 'growth' ? 'growth' : 'default')}
               className={`${controlStyles} w-full text-sm`}>
               <option value="default">ลำดับเดิม</option>
               <option value="growth">วิวเพิ่มรอบล่าสุด</option>
-            </select>
+            </Select>
           </label>
           <label className="relative block w-full sm:w-72">
             <span className="sr-only">ค้นหาคลิปหรือลิงก์</span>

@@ -5,11 +5,13 @@ import { api, post, type BrandSummaryBrand, type BrandSummaryPreview, type Brand
 import { Notice } from '../components/RetroNotice';
 import { BatchBrandSummary } from '../features/brand-summary/BatchBrandSummary';
 import { FeedbackRoadmap } from '../features/brand-summary/FeedbackRoadmap';
+import { HomeInsightManagement } from '../features/brand-summary/HomeInsightManagement';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
 import { RunPicker } from '../features/brand-summary/RunPicker';
 import { SelectedBrandReports } from '../features/brand-summary/SelectedBrandReports';
 import { selectedReportIds } from '../features/brand-summary/reportText';
 import { errorMessage } from '../lib/presentation';
+import { Loading } from '../components/Loading';
 
 const selectionKey = 'kalosight-brand-summary-selection';
 const BrandSummaryReport = lazy(() => import('../features/brand-summary/BrandSummaryReport')
@@ -323,12 +325,13 @@ export function BrandSummaryPage({ operator }: { operator: boolean }) {
       <p role="status" className="sum-muted">กำลังเปิดรายงานที่บันทึกไว้ · ไม่ได้เรียก AI ใหม่</p>
       <button type="button" className="btn" onClick={returnToBrands}>กลับไปเลือกแบรนด์</button>
     </div>}
+    {operator && !viewingReport && <HomeInsightManagement />}
     <div hidden={viewingReport}>
       <section className="sum-panel" aria-labelledby="summary-run-heading">
         <div className="sum-run">
           <div>
             {runsError && <Notice>{runsError}</Notice>}
-            {!runsError && !runs && <div className="empty" role="status">กำลังโหลดรอบการทำงาน</div>}
+            {!runsError && !runs && <Loading label="กำลังโหลดรอบการทำงาน" />}
             {runs && runs.length > 0 && <div className="field">
               <label id="summary-run-heading" htmlFor="summary-run">1. เลือกรอบการทำงาน</label>
               <p className="sum-muted">เลือกรอบที่ต้องการนำข้อมูลมาวิเคราะห์</p>
@@ -404,7 +407,7 @@ export function BrandSummaryPage({ operator }: { operator: boolean }) {
           onOpenBrand={selectBrand}
           onViewReport={viewReport}
         />}
-        {runId && !brandsError && (!brands ? <div className="empty" role="status">กำลังโหลดแบรนด์</div>
+        {runId && !brandsError && (!brands ? <Loading label="กำลังโหลดแบรนด์" />
           : brands.length === 0 ? <div className="empty" role="status">ยังไม่มีแบรนด์ในรอบนี้</div>
           : visibleBrands?.length === 0 ? <div className="empty">ไม่พบแบรนด์ที่ค้นหา</div>
           : <ul className="sum-list" style={{ marginTop: 20 }}>
@@ -500,7 +503,7 @@ export function BrandSummaryPage({ operator }: { operator: boolean }) {
         <div style={{ minWidth: 0 }}>
           <div className="eyebrow">รายงานที่บันทึกไว้</div>
           <h2 id="saved-summary-title">{selectedBrand.name}</h2>
-          <p>โมเดล: {status.saved_report.model} · {status.saved_report.source === 'automationflow' ? 'AutomationFlow' : 'KaloSight'}</p>
+          <p>โมเดล: {status.saved_report.model} · {status.saved_report.source === 'automationflow' ? 'AutomationFlow' : 'ShugarVibe Sight'}</p>
         </div>
         {viewingReport
           ? <button type="button" className="btn" onClick={returnToBrands}><ArrowLeft aria-hidden="true" size={16} />&nbsp;กลับไปเลือกแบรนด์</button>
@@ -511,7 +514,7 @@ export function BrandSummaryPage({ operator }: { operator: boolean }) {
           {statusError && <Notice>ตรวจรายงานล่าสุดไม่สำเร็จ: {statusError} · กำลังแสดงรายงานเดิมที่โหลดไว้</Notice>}
           <div><button type="button" className="btn" onClick={() => setStatusVersion((value) => value + 1)}>ตรวจรายงานล่าสุด</button></div>
           <Notice tone="warn">รายงานสร้างโดย AI โปรดตรวจตัวเลข ข้ออ้างอิง และรายละเอียดคลิปกับข้อมูลต้นทางก่อนนำไปใช้ ข้อเสนอแนะเป็นสมมติฐาน ไม่ใช่ผลทดลอง</Notice>
-          <Suspense fallback={<div className="empty" role="status">กำลังโหลดเนื้อหารายงาน</div>}>
+          <Suspense fallback={<Loading label="กำลังโหลดเนื้อหารายงาน" />}>
             <BrandSummaryReport report={status.saved_report.report} />
           </Suspense>
         </article>

@@ -6,9 +6,11 @@ import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { controlStyles, panelStyles, textLinkStyles } from '../../components/uiStyles';
 import { errorMessage } from '../../lib/presentation';
+import { Loading } from '../../components/Loading';
 
 export const stageLabels: Record<RecordedStage, string> = {
   kalodata: 'ข้อมูลคลิปจาก Kalodata',
+  products: 'ข้อมูลสินค้าในคลิป',
   video: 'ไฟล์ MP4',
   tiktok_url: 'ลิงก์คลิป TikTok',
   tiktok_metadata: 'ข้อมูล TikTok',
@@ -16,7 +18,8 @@ export const stageLabels: Record<RecordedStage, string> = {
   gemini: 'รายงาน Gemini จากวิดีโอ',
 };
 
-const options: Stage[] = ['kalodata', 'video', 'tiktok_url', 'gemini'];
+// 'tiktok_url' is paused: the server drops it unless KALOSIGHT_TIKTOK_LINKS is set.
+const options: Stage[] = ['kalodata', 'products', 'video', 'gemini'];
 const optionalStages = options.filter((stage) => stage !== "kalodata");
 const choiceStyle = 'flex min-h-10 cursor-pointer items-start gap-2.5 py-2 text-sm has-disabled:cursor-default';
 const checkStyle = 'size-4 shrink-0 translate-y-0.5 accent-primary';
@@ -165,7 +168,7 @@ export function RunSelectionForm({ brands, operator, startBusy, disabled, onStar
             </Button>
           </div>}
           {operator && <p role="status" className="text-sm text-link">{deleteNotice}</p>}
-          {!brands && <p className="py-2 text-sm text-muted">กำลังโหลดรายการแบรนด์</p>}
+          {!brands && <Loading label="กำลังโหลดรายการแบรนด์" size="inline" />}
           {brands?.length === 0 && <p className="py-2 text-sm text-muted">ยังไม่มีแบรนด์ในรายการ</p>}
           <ul className="max-h-64 divide-y divide-line overflow-y-auto">
             {brands?.map((brand) => <li key={brand.id}>
