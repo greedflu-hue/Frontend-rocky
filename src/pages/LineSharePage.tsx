@@ -42,6 +42,8 @@ export function LineSharePage() {
         await sdk.init({ liffId: card.liff_id });
         if (controller.signal.aborted) return;
         setClient(sdk); setStatus(sdk.isLoggedIn() ? 'ready' : 'login');
+        // Inside the LINE app the person is already signed in: go straight to choosing recipients.
+        if (sdk.isInClient() && sdk.isLoggedIn()) await share(sdk, card);
       } catch (failure) {
         if (!controller.signal.aborted) setError(errorMessage(failure));
       }
@@ -50,11 +52,12 @@ export function LineSharePage() {
     return () => controller.abort();
   }, [attempt]);
 
-  async function share() {
-    if (!client || !data || status === 'sending' || status === 'sent') return;
+  async function share(sdk: LiffClient, card: SharedCard) {
     setError(''); setStatus('sending');
     try {
-      setStatus(await forwardLineCard(client, data.content));
+      const result = await forwardLineCard(sdk, card.content);
+      setStatus(result);
+      if (result === 'sent' && sdk.isInClient()) sdk.closeWindow();
     } catch (failure) {
       setError(errorMessage(failure)); setStatus('ready');
     }
@@ -76,7 +79,7 @@ export function LineSharePage() {
           {status === 'login' && <button className="btn btn--primary" type="button"
             onClick={() => client?.login({ redirectUri: window.location.href })}>เข้าสู่ระบบ LINE เพื่อเลือกผู้รับ</button>}
           {client && status !== 'login' && <button className="btn btn--primary" type="button"
-            disabled={status === 'loading' || status === 'sending' || status === 'sent'} onClick={() => void share()}>
+            disabled={status === 'loading' || status === 'sending' || status === 'sent'} onClick={() => { if (data) void share(client, data); }}>
             {status === 'sending' ? 'กำลังเปิดตัวเลือกผู้รับ' : status === 'sent' ? 'LINE ยืนยันการส่งต่อแล้ว' : 'เลือกเพื่อน/กลุ่มเพื่อส่งการ์ด'}
           </button>}
           {error && !client && <button className="btn" type="button" onClick={() => setAttempt((value) => value + 1)}>ตรวจการ์ดอีกครั้ง</button>}
