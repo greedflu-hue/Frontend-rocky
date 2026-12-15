@@ -303,7 +303,7 @@
   .retro.workspace-theme.luxury-home .lux-row > th { grid-column: 2 / 4; grid-row: 1; }
   .retro.workspace-theme.luxury-home .lux-row > .lux-toggle-cell { grid-column: 4; grid-row: 1; }
   .retro.workspace-theme.luxury-home .lux-row > td[data-label] { grid-column: auto / span 2; }
-  .retro.workspace-theme.luxury-home .lux-row > .lux-text, .retro.workspace-theme.luxury-home .lux-row > .lux-cover { grid-column: 1 / -1; }
+  .retro.workspace-theme.luxury-home .lux-row > td.lux-text, .retro.workspace-theme.luxury-home .lux-row > td.lux-cover { grid-column: 1 / -1; }
   .retro.workspace-theme.luxury-home .lux-row > td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--lux-muted); font: 600 .75rem var(--sans); letter-spacing: .04em; }
   .retro.workspace-theme.luxury-home .lux-row > td[data-align="end"] { text-align: left; }
   .retro.workspace-theme.luxury-home .lux-cover { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 10px; }

@@ -130,7 +130,7 @@ export function HomePage() {
             {search && <button type="button" aria-label="ล้างคำค้นหา" onClick={() => setSearch('')}><X size={14} aria-hidden="true" /></button>}
           </label>
           <Segmented label="ขอบเขตแบรนด์" value={showAll ? 'all' : 'featured'} onChange={(value) => setShowAll(value === 'all')}
-            options={[{ value: 'featured', label: `แบรนด์หลัก ${featured.length}` },
+            options={[{ value: 'featured', label: `แบรนด์หลัก${overview ? ` ${allBrands.filter((brand) => featuredRank(brand.brand_name) >= 0).length}` : ''}` },
               { value: 'all', label: `ทั้งหมด${overview ? ` ${allBrands.length}` : ''}` }]} />
           <button type="button" className="lux-icon-btn" disabled={!sendable.length}
             onClick={() => setLineTarget({ brandIds: sendable })} aria-label="ส่งตารางนี้ทาง LINE" title="ส่งตารางนี้ทาง LINE">

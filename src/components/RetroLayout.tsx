@@ -57,6 +57,13 @@ export function RetroLayout({ user, onLogout, error, children }: {
   }, [settle]);
   useEffect(() => { settle(); nav.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname, settle]);
 
+  useEffect(() => {
+    const base = document.title;
+    const page = [...navigation, ...tools].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
+    if (page) document.title = `${page[1]} · ShugarVibe Sight`;
+    return () => { document.title = base; };
+  }, [pathname]);
+
   const home = pathname === '/';
   const initial = user.username.trim().charAt(0).toUpperCase() || '?';
   return <div className={`retro retro-home workspace-theme${home ? ' luxury-home' : ''}`}>

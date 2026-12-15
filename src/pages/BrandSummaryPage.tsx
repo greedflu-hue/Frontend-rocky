@@ -526,7 +526,7 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
             <BrandSummaryReport report={status.saved_report.report} />
           </Suspense>
         </article>
-        <FeedbackRoadmap />
+        <FeedbackRoadmap reportId={status.saved_report.id} />
       </div>
     </section>}
   </div>;

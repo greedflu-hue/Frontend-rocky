@@ -120,6 +120,9 @@ export function LoginPage({ onLogin, registrationEnabled }: {
             </label>
             <p className="sv-auth__hint">อย่างน้อย 8 ตัวอักษร · บัญชีใหม่ต้องได้รับการอนุมัติจากผู้ดูแลก่อนใช้งาน</p>
           </>}
+          {!registering && ['localhost', '127.0.0.1'].includes(window.location.hostname) && <p className="sv-auth__hint">
+            กำลังเปิดเว็บในเครื่อง · บัญชีของเว็บจริงใช้ที่นี่ไม่ได้ ถ้าต่อกับฐานข้อมูลในเครื่อง
+          </p>}
           <button className="sv-auth__submit" type="submit" disabled={busy}>
             {busy ? <><span className="sv-auth__spinner" aria-hidden="true" />กำลังดำเนินการ</> : registering ? 'ส่งคำขอสมัคร' : 'เข้าสู่ระบบ'}
           </button>

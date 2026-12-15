@@ -73,6 +73,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         </dl>
       </section>}
       <div className="mt-4 flex flex-wrap gap-2">
+        <Button onClick={() => document.getElementById(`feedback-title-${item.id}`)?.scrollIntoView({ block: 'start' })}>บันทึก feedback</Button>
         {onCompare && <Button onClick={onCompare}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
         <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[39px] items-center gap-2 rounded-[7px] border border-line bg-paper px-3 text-sm font-bold text-link hover:underline">เปิดบน TikTok <ExternalLink aria-hidden="true" className="h-4 w-4" /></a>
         {operator && <><Button disabled={busy || Boolean(loadError)} onClick={() => onActive(item)}>{item.active ? 'หยุดติดตาม' : 'ติดตามต่อ'}</Button>

@@ -4,15 +4,8 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { controlStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
-import type { TrackedPost, TrackingFeedback } from './tracking';
+import { outcomes, type TrackedPost, type TrackingFeedback } from './tracking';
 import { Select } from '../../components/Select';
-
-const outcomes: { value: TrackingFeedback['outcome']; label: string }[] = [
-  { value: 'positive', label: 'ได้ผลดี' },
-  { value: 'mixed', label: 'ได้ผลบางส่วน' },
-  { value: 'negative', label: 'ยังไม่เป็นไปตามคาด' },
-  { value: 'unclear', label: 'ข้อมูลยังไม่พอ' },
-];
 
 export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: () => void }) {
   const [outcome, setOutcome] = useState<TrackingFeedback['outcome'] | ''>('');
@@ -36,6 +29,7 @@ export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: ()
       await post<TrackingFeedback>(`tracking/posts/${item.id}/feedback/`, {
         outcome, observations, next_action: nextAction,
       });
+      setOutcome('');
       setObservations('');
       setNextAction('');
       setNotice('บันทึก feedback แล้ว');
@@ -48,7 +42,7 @@ export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: ()
   }
 
   return <section className="mt-7 border-t border-line pt-5" aria-labelledby={`feedback-title-${item.id}`}>
-    <h3 id={`feedback-title-${item.id}`} className="font-extrabold">Feedback จากทีม</h3>
+    <h3 id={`feedback-title-${item.id}`} className="scroll-mt-28 font-extrabold">Feedback จากทีม</h3>
     <p className="mt-1 text-sm leading-6 text-muted">บันทึกเป็นประวัติใหม่ ไม่แก้ทับข้อสังเกตก่อนหน้า</p>
     {error && <div className="mt-3"><Alert>{error}</Alert></div>}
     {notice && <p role="status" className="mt-3 rounded-lg border border-blue-line bg-sky-panel p-3 text-sm">{notice}</p>}

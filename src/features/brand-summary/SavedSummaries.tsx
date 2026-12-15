@@ -79,7 +79,7 @@ export function SavedSummaryReport({ id }: { id: string }) {
             <BrandSummaryReport report={summary.report ?? ''} />
           </Suspense>
         </article>
-        <FeedbackRoadmap />
+        <FeedbackRoadmap reportId={summary.id} />
       </div>
     </section>}
   </div>;

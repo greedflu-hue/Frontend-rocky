@@ -231,3 +231,9 @@
   .retro.workspace-theme :is(.clip-card, .track-card):hover, .retro.workspace-theme .clip-card:hover img { transform: none; }
 }
 .retro .sv-select[data-open="true"] { z-index: 45; }
+
+/* Finger-sized links and disclosures on phones. */
+@media (max-width: 720px) {
+  .retro summary, .retro .clip-report__link, .retro main a.inline-flex { min-height: 32px; }
+  .retro .clip-report__link, .retro main a.inline-flex { align-items: center; }
+}

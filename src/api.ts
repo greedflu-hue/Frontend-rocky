@@ -66,7 +66,7 @@ export interface BrandSummaryPreview {
 
 export interface BrandSummaryStatus {
   job: { id: string; status: string; model: string; fingerprint: string; report: string; message: string } | null;
-  saved_report: { report: string; model: string; fingerprint: string; source: string } | null;
+  saved_report: { id?: string; report: string; model: string; fingerprint: string; source: string } | null;
 }
 
 export interface ComparisonSource {
@@ -192,6 +192,8 @@ export interface Clip {
   reports: Report[];
 }
 
+const unreachable = 'ติดต่อเซิร์ฟเวอร์ไม่ได้หรือเซิร์ฟเวอร์ขัดข้อง รอสักครู่แล้วลองใหม่';
+
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (options.body) headers.set('Content-Type', 'application/json');
@@ -199,13 +201,16 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     const csrf = document.cookie.split('; ').find((value) => value.startsWith('csrftoken='))?.split('=')[1];
     if (csrf) headers.set('X-CSRFToken', csrf);
   }
-  const response = await fetch('/api/' + path, { ...options, headers, credentials: 'same-origin' });
+  const response = await fetch('/api/' + path, { ...options, headers, credentials: 'same-origin' }).catch((failure) => {
+    throw failure instanceof TypeError ? new Error(unreachable) : failure;
+  });
   if (response.status === 204) return undefined as T;
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
     if (response.status === 404 && typeof result.detail !== 'string') {
       throw new Error('ไม่พบข้อมูลหรือ API ที่ร้องขอ ตรวจสอบว่า API อัปเดตแล้ว');
     }
+    if (response.status >= 500 && typeof result.detail !== 'string') throw new Error(unreachable);
     throw new Error(typeof result.detail === 'string' && !/credentials|csrf/i.test(result.detail)
       ? result.detail : 'ดำเนินการไม่สำเร็จ ลองเข้าสู่ระบบใหม่หรือตรวจการเชื่อมต่อ');
   }

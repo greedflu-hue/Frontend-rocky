@@ -14,8 +14,8 @@ type NewPost = {
   sourceReportId: string; recommendation: string; adaptation: string;
 };
 
-export function AddTrackedPostForm({ busy, canSubmit, onCancel, onSubmit }: {
-  busy: boolean; canSubmit: boolean; onCancel: () => void; onSubmit: (post: NewPost) => Promise<void>;
+export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel, onSubmit }: {
+  initialReportId: string; busy: boolean; canSubmit: boolean; onCancel: () => void; onSubmit: (post: NewPost) => Promise<void>;
 }) {
   const [url, setUrl] = useState('');
   const [kolName, setKolName] = useState('');
@@ -26,7 +26,7 @@ export function AddTrackedPostForm({ busy, canSubmit, onCancel, onSubmit }: {
   const [reports, setReports] = useState<SourceReport[]>([]);
   const [reportsLoading, setReportsLoading] = useState(true);
   const [reportsError, setReportsError] = useState('');
-  const [sourceReportId, setSourceReportId] = useState('');
+  const [sourceReportId, setSourceReportId] = useState(initialReportId);
   const [sourceReportDetail, setSourceReportDetail] = useState('');
   const [detailLoading, setDetailLoading] = useState(false);
   const [recommendation, setRecommendation] = useState('');
@@ -144,7 +144,7 @@ export function AddTrackedPostForm({ busy, canSubmit, onCancel, onSubmit }: {
               onChange={(event) => setAdaptation(event.target.value)} rows={2}
               className={`${controlStyles} w-full`} placeholder="เช่น ปรับช่วงเปิดคลิปให้สั้นลง" />
           </label>
-          <details className="text-sm">
+          <details className="text-sm" open={!!initialReportId}>
             <summary className="cursor-pointer font-bold text-link">ดูรายงานต้นฉบับ</summary>
             <pre className="mt-2 max-h-72 overflow-auto rounded-lg bg-paper p-3 font-sans text-xs leading-5 whitespace-pre-wrap wrap-anywhere">
               {detailLoading ? 'กำลังโหลดรายงาน…' : sourceReportDetail}

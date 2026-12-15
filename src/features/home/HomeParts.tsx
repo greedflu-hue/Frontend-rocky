@@ -149,9 +149,10 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
       if (button) setThumb({ x: button.offsetLeft, width: button.offsetWidth });
     };
     measure();
-    void document.fonts?.ready.then(measure);
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    // A group inside a closed dialog has no size until it opens; this also covers resizes and late fonts.
+    const observer = new ResizeObserver(measure);
+    if (group.current) observer.observe(group.current);
+    return () => observer.disconnect();
   }, [value, labels]);
   return <div ref={group} className="lux-segment" role="group" aria-label={label}>
     {thumb && <span className="lux-segment__thumb" aria-hidden="true"

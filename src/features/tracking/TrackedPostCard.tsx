@@ -3,7 +3,7 @@ import { Clock3, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { panelStyles } from '../../components/uiStyles';
 import { formatDate } from '../../lib/presentation';
-import { number, postStatus, postTitle, valueText, type TrackedPost } from './tracking';
+import { feedbackDue, number, postStatus, postTitle, valueText, type TrackedPost } from './tracking';
 import { TikTokThumbnail } from './TikTokThumbnail';
 
 export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (element: HTMLAnchorElement) => void }) {
@@ -44,6 +44,7 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
           className="track-card__link group min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
           <div className="flex flex-wrap items-center gap-1.5">
             <span style={badgeStyle} className="max-w-full rounded-full bg-canvas px-2.5 py-1 font-bold leading-4 text-muted">{postStatus(item)}</span>
+            {feedbackDue(item) && <span style={badgeStyle} className="rounded-full bg-sky-panel px-2.5 py-1 font-bold leading-4 text-link">รอ feedback</span>}
             {item.source_report && <span style={badgeStyle} className="rounded-full bg-sky-panel px-2.5 py-1 font-bold leading-4 text-link">มีรายงานอ้างอิง</span>}
             {item.competitor_baseline && <span style={badgeStyle} className="max-w-full truncate rounded-full bg-sky-panel px-2.5 py-1 font-bold leading-4 text-link">baseline · {item.competitor_baseline.brand}</span>}
             {item.kol_name && <span style={badgeStyle} className="max-w-full truncate rounded-full bg-sky-metrics px-2.5 py-1 font-bold leading-4 text-link">KOL/ช่อง · {item.kol_name}</span>}

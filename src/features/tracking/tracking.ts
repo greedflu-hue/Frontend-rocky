@@ -28,6 +28,20 @@ export type TrackedPost = {
 export type TrackingData = { worker_online: boolean; posts: TrackedPost[] };
 export type Alignment = 'age' | 'date';
 
+export const outcomes: { value: TrackingFeedback['outcome']; label: string }[] = [
+  { value: 'positive', label: 'ได้ผลดี' },
+  { value: 'mixed', label: 'ได้ผลบางส่วน' },
+  { value: 'negative', label: 'ยังไม่เป็นไปตามคาด' },
+  { value: 'unclear', label: 'ข้อมูลยังไม่พอ' },
+];
+
+/** The team's own clip is past 48 hours and nobody wrote what happened. Competitor clips need no feedback. */
+export function feedbackDue(item: TrackedPost, now = Date.now()) {
+  if (item.feedback.length || (item.competitor_baseline && !item.source_report)) return false;
+  return item.checkpoint.target_at ? item.checkpoint.status !== 'pending'
+    : now - Date.parse(item.created_at) >= 48 * 3600000;
+}
+
 export const metrics: { key: Metric; label: string }[] = [
   { key: 'views', label: 'ยอดวิว' }, { key: 'likes', label: 'ไลก์' },
   { key: 'comments', label: 'คอมเมนต์' }, { key: 'shares', label: 'แชร์' },

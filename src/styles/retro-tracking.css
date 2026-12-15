@@ -61,9 +61,8 @@
 .retro .track-page [role="alert"] { border: var(--border); border-radius: 0; background: var(--pink); color: var(--ink); box-shadow: var(--shadow-sm); }
 .retro .track-page .text-muted { color: #5a4a3a; }
 .retro .track-page .text-link { color: var(--moss); }
-.retro .track-page .border-line, .retro .track-page .border-blue-line { border-color: var(--ink); }
+.retro .track-page .border-line, .retro .track-page .border-blue-line { border-color: #e6e8ec; }
 .retro .track-page .bg-paper, .retro .track-page .bg-canvas, .retro .track-page .bg-sky-panel, .retro .track-page .bg-sky-metrics { background-color: var(--paper); }
-.retro .track-page :is(.rounded-xl, .rounded-lg, .rounded-md, .rounded-full):not(.track-status__dot) { border-radius: 0; }
 .retro .track-page table { border-collapse: collapse; }
 .retro .track-page thead { background: var(--ink); color: var(--paper); }
 .retro .track-page thead.text-muted { color: var(--paper); }

@@ -2,13 +2,13 @@ import { CheckCircle2, ClipboardList, Link2, MessageSquareText, Sparkles } from 
 import { Link } from 'react-router-dom';
 
 const fields = [
-  { icon: Link2, title: 'เชื่อมคลิปกับรายงาน', detail: 'เพิ่มลิงก์ TikTok และเลือกรายงานนี้จากหน้าติดตามคลิป' },
+  { icon: Link2, title: 'เชื่อมคลิปกับรายงาน', detail: 'กดปุ่มด้านล่าง วางลิงก์ TikTok และคัดลอกข้อแนะนำที่นำไปลอง' },
   { icon: ClipboardList, title: 'ติดตามผลจริง', detail: 'ระบบบันทึกยอดและ checkpoint 48 ชั่วโมงเมื่อ worker ทำงาน' },
   { icon: MessageSquareText, title: 'บันทึก feedback ทีม', detail: 'เพิ่มผลทดลอง ข้อสังเกต และขั้นตอนถัดไปในรายละเอียดคลิป' },
   { icon: Sparkles, title: 'เลือกข้อแนะนำเป็นรายการ', detail: 'ยังต้องคัดลอกข้อความเอง; การเลือกด้วย recommendation ID ยังไม่รองรับ' },
 ];
 
-export function FeedbackRoadmap() {
+export function FeedbackRoadmap({ reportId }: { reportId?: string }) {
   return <aside aria-labelledby="feedback-roadmap-title" className="card card--riso sum-roadmap">
     <span className="tape" aria-hidden="true" />
     <div className="card__body">
@@ -24,7 +24,7 @@ export function FeedbackRoadmap() {
       <p className="sum-muted mono" style={{ marginTop: 16, fontSize: '.8rem' }}>
         การเก็บข้อมูลอัตโนมัติต้องเปิด tracking worker แยกไว้ต่อเนื่อง; หากเครื่องหยุดจะไม่มี snapshot ย้อนหลัง
       </p>
-      <Link to="/tracking" className="btn btn--primary">ไปหน้าติดตามคลิป</Link>
+      <Link to={reportId ? `/tracking?report=${reportId}` : '/tracking'} className="btn btn--primary">{reportId ? 'ลองทำตามรายงานนี้' : 'ไปหน้าติดตามคลิป'}</Link>
     </div>
   </aside>;
 }

@@ -11,10 +11,11 @@ import { AddTrackedPostForm } from '../features/tracking/AddTrackedPostForm';
 import { GrowthChart, MetricPicker } from '../features/tracking/GrowthChart';
 import { KolPerformanceSummary } from '../features/tracking/KolPerformanceSummary';
 import { PostDetails } from '../features/tracking/PostDetails';
+import { TeamLessons } from '../features/tracking/TeamLessons';
 import { TrackedPostCard } from '../features/tracking/TrackedPostCard';
 import { TrackingOverview } from '../features/tracking/TrackingOverview';
 import { TrackingStatus } from '../features/tracking/TrackingStatus';
-import { colors, metrics, postTitle } from '../features/tracking/tracking';
+import { colors, feedbackDue, metrics, postTitle } from '../features/tracking/tracking';
 import type { Alignment, Metric, TrackedPost, TrackingData } from '../features/tracking/tracking';
 import '../styles/retro-tracking.css';
 import { Select } from '../components/Select';
@@ -54,7 +55,8 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const [actionError, setActionError] = useState('');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
-  const [showAdd, setShowAdd] = useState(false);
+  const [showAdd, setShowAdd] = useState(() => params.has('report'));
+  const [onlyDue, setOnlyDue] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sortMode, setSortMode] = useState<'default' | 'growth'>('default');
   const [metric, setMetric] = useState<Metric>('views');
@@ -80,6 +82,11 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     return () => window.clearInterval(timer);
   }, [load]);
 
+  function closeAdd() {
+    setShowAdd(false);
+    if (params.has('report')) setParams({}, { replace: true });
+  }
+
   async function addLink(input: {
     url: string; kolName: string; sourceClipId: string; baselineObservationId: string;
     sourceReportId: string; recommendation: string; adaptation: string;
@@ -95,7 +102,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         source_summary_job_id: input.sourceReportId || null,
         recommendation: input.recommendation, adaptation: input.adaptation,
       });
-      setShowAdd(false);
+      closeAdd();
       setNotice('เพิ่มโพสต์แล้ว ระบบจะเริ่มเก็บข้อมูลเมื่อเครื่องติดตามพร้อม');
       await load();
     } catch (failure) { setActionError(errorMessage(failure)); }
@@ -139,7 +146,8 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const postColors = new Map(posts.map((item, index) => [item.id, colors[index % colors.length]]));
   const label = metrics.find((item) => item.key === metric)?.label;
   const query = search.trim().toLocaleLowerCase();
-  const filtered = posts.filter((item) => `${item.title} ${item.url} ${item.video_id} ${item.kol_name}`.toLocaleLowerCase().includes(query));
+  const due = posts.filter((item) => feedbackDue(item));
+  const filtered = (onlyDue && due.length ? due : posts).filter((item) => `${item.title} ${item.url} ${item.video_id} ${item.kol_name}`.toLocaleLowerCase().includes(query));
   const orderedPosts = sortMode === 'growth'
     ? filtered.map((item, index) => {
       const current = item.snapshots.at(-1)?.views;
@@ -169,14 +177,19 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     {notice && <p role="status" className="track-notice">{notice}</p>}
     <TrackingStatus online={Boolean(data?.worker_online && !loadError)} unavailable={Boolean(loadError)} loading={!data && !loadError} />
     {gallery && data && <TrackingOverview posts={posts} />}
+    {gallery && due.length > 0 && <div role="status" className="track-notice flex flex-wrap items-center justify-between gap-3">
+      <p><strong>{due.length} คลิปครบ 48 ชั่วโมงแล้ว ยังไม่มี feedback</strong><br />เปิดคลิปเพื่อบันทึกว่าได้ผลไหมและจะลองอะไรต่อ</p>
+      <Button aria-pressed={onlyDue} onClick={() => setOnlyDue((value) => !value)}>{onlyDue ? 'แสดงทุกคลิป' : 'ดูเฉพาะที่รอ feedback'}</Button>
+    </div>}
     {gallery && data && <KolPerformanceSummary posts={posts} />}
+    {gallery && <TeamLessons posts={posts} />}
 
     {gallery && showAdd && operator && <AddTrackedPostForm busy={busy} canSubmit={Boolean(data) && !loadError}
-      onCancel={() => setShowAdd(false)} onSubmit={addLink} />}
+      onCancel={closeAdd} initialReportId={params.get('report') ?? ''} onSubmit={addLink} />}
 
     {gallery && <section className="track-list" aria-labelledby="tracking-list">
       <div className="track-list__head">
-        <div><h2 id="tracking-list" className="text-lg font-extrabold">โพสต์ที่ติดตาม <span className="text-muted">{data ? `(${filtered.length}${query ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
+        <div><h2 id="tracking-list" className="text-lg font-extrabold">โพสต์ที่ติดตาม <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
           <p className="mt-1 text-sm text-muted">แสดงสูงสุด 100 โพสต์ล่าสุด · เลือกคลิปเพื่อดูกราฟและ feedback</p></div>
         <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
           <label className="block w-full sm:w-44">
