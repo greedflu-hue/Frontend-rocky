@@ -18,7 +18,13 @@ const selectionKey = 'kalosight-brand-summary-selection';
 const BrandSummaryReport = lazy(() => import('../features/brand-summary/BrandSummaryReport')
   .then((module) => ({ default: module.BrandSummaryReport })));
 const jobStatusNames: Record<string, string> = { queued: 'รอ worker', running: 'กำลังประมวลผล', complete: 'สำเร็จ', failed: 'ไม่สำเร็จ' };
-const coverage = (brand: BrandSummaryBrand) => brand.clip_count ? Math.round((brand.report_count / brand.clip_count) * 100) : 0;
+/** One 9:16 frame per clip, filled when the clip has its analysis; a bar once the frames would not fit. */
+function ClipFrames({ brand }: { brand: BrandSummaryBrand }) {
+  if (brand.clip_count > 12) return <span className="bs-frames__bar" aria-hidden="true">
+    <i style={{ transform: `scaleX(${brand.report_count / brand.clip_count})` }} /></span>;
+  return <span className="bs-frames" aria-hidden="true">
+    {Array.from({ length: brand.clip_count }, (_, index) => <i key={index} data-done={index < brand.report_count} />)}</span>;
+}
 
 export function BrandSummaryPage({ operator }: { operator: boolean }) {
   const [params] = useSearchParams();
@@ -230,12 +236,10 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
   const activeJob = status?.job && ['queued', 'running'].includes(status.job.status);
   const savedCount = brands?.filter((brand) => brand.summary_available).length;
   const clipCount = brands?.reduce((total, brand) => total + brand.clip_count, 0);
-  const currentStep = !runId ? 0 : !brandId ? 1 : 2;
-  const summarySteps = [
-    { label: 'เลือกรอบ', complete: Boolean(runId) },
-    { label: 'เลือกแบรนด์', complete: Boolean(runId && brandId) },
-    { label: 'ดูรายงาน', complete: Boolean(status?.saved_report) },
-  ];
+  const brandGroups = [
+    { title: 'มีรายงานแล้ว', brands: visibleBrands?.filter((brand) => brand.summary_available) ?? [] },
+    { title: 'ยังไม่มีรายงาน', brands: visibleBrands?.filter((brand) => !brand.summary_available) ?? [] },
+  ].filter((group) => group.brands.length > 0);
 
   useEffect(() => {
     const element = dialog.current;
@@ -310,20 +314,10 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
   return <div className="home-wrap">
     <header className="sum-head">
       <div className="sum-head__copy">
-        <div className="eyebrow">BRAND INSIGHTS</div>
         <h1>สรุปแบรนด์</h1>
-        <p className="cmp-lead">เปรียบเทียบข้อมูล สร้างข้อแนะนำ และนำข้อมูลไปวางแผนคลิปถัดไป</p>
+        <p className="cmp-lead">เลือกแบรนด์เพื่ออ่านรายงาน แล้วนำข้อแนะนำไปลองกับคลิปถัดไป</p>
       </div>
-      {!viewingReport && <div className="sum-head__side">
-        <Link className="btn" to="/brand-comparisons">คลังบทวิเคราะห์รวม</Link>
-        <ol className="sum-steps" aria-label="ขั้นตอนการทำงาน">
-          {summarySteps.map((step, index) => <li key={step.label}>
-            <span className="tag" data-done={step.complete} aria-current={currentStep === index ? 'step' : undefined}>
-              {step.complete ? '✓' : `0${index + 1}`} {step.label}
-            </span>
-          </li>)}
-        </ol>
-      </div>}
+      {!viewingReport && <Link className="btn" to="/brand-comparisons">คลังบทวิเคราะห์รวม</Link>}
     </header>
     {storageError && <Notice>เบราว์เซอร์ไม่สามารถจำแบรนด์ที่เลือกได้ เมื่อกลับมาหน้านี้อาจต้องเลือกใหม่</Notice>}
     {linkedSelection.error && <Notice>{linkedSelection.error}</Notice>}
@@ -332,16 +326,14 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
       <p role="status" className="sum-muted">กำลังเปิดรายงานที่บันทึกไว้ · ไม่ได้เรียก AI ใหม่</p>
       <button type="button" className="btn" onClick={returnToBrands}>กลับไปเลือกแบรนด์</button>
     </div>}
-    {operator && !viewingReport && <HomeInsightManagement />}
     <div hidden={viewingReport}>
-      <section className="sum-panel" aria-labelledby="summary-run-heading">
+      <section className="bs-run" aria-labelledby="summary-run-heading">
         <div className="sum-run">
           <div>
             {runsError && <Notice>{runsError}</Notice>}
             {!runsError && !runs && <Loading label="กำลังโหลดรอบการทำงาน" />}
             {runs && runs.length > 0 && <div className="field">
-              <label id="summary-run-heading" htmlFor="summary-run">1. เลือกรอบการทำงาน</label>
-              <p className="sum-muted">เลือกรอบที่ต้องการนำข้อมูลมาวิเคราะห์</p>
+              <label id="summary-run-heading" htmlFor="summary-run">รอบการทำงาน</label>
               <RunPicker runs={runs} value={runId} disabled={busy}
                 onChange={(value) => {
                   if (value === runId) return;
@@ -357,22 +349,20 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
             </div>}
             {runs && runs.length === 0 && <div className="empty" role="status">ยังไม่มีรอบการทำงาน</div>}
           </div>
-          <div className="sum-stats" aria-label="ภาพรวมรอบที่เลือก">
-            <div className="cmp-stat"><span className="stat__label">แบรนด์ในรอบ</span><span className="stat__num">{brands?.length ?? '—'}</span></div>
-            <div className="cmp-stat"><span className="stat__label">คลิปในรายการ</span><span className="stat__num">{clipCount ?? '—'}</span></div>
-            <div className="cmp-stat"><span className="stat__label">แบรนด์ที่มีรายงาน</span><span className="stat__num">{savedCount ?? '—'}</span></div>
-          </div>
+          {brands && <p className="bs-run__facts" aria-label="ภาพรวมรอบที่เลือก">
+            <strong>{savedCount} จาก {brands.length} แบรนด์</strong> มีรายงานแล้ว จากคลิปทั้งหมด {clipCount} คลิปในรอบนี้
+          </p>}
         </div>
         {!runId && runs && <p className="sum-muted" style={{ marginTop: 18 }}>
           {runs.length ? 'เลือก “รอบการทำงาน” เพื่อโหลดจำนวนแบรนด์ คลิป และรายงานจากข้อมูลจริง' : 'ยังไม่มีรอบการทำงานให้เลือก'}
         </p>}
       </section>
 
-      <section className="sum-panel" aria-labelledby="summary-brands-heading">
+      <section className="sum-panel bs-index" aria-labelledby="summary-brands-heading">
         <div className="sum-panel__head">
           <div>
-            <h2 id="summary-brands-heading">2. เลือกแบรนด์</h2>
-            <p className="sum-muted">คลิกชื่อแบรนด์เพื่อดูรายละเอียด หรือติ๊กช่องเพื่อรวมรายงานที่บันทึกไว้{operator ? ' และเตรียมคิวสรุปรายแบรนด์' : ''}</p>
+            <h2 id="summary-brands-heading">แบรนด์ในรอบนี้</h2>
+            <p className="sum-muted">กดชื่อแบรนด์เพื่อดูรายละเอียด หรือติ๊กหลายแบรนด์เพื่อดูรายงานพร้อมกัน{operator ? 'และสั่งสรุปเป็นชุด' : ''}</p>
           </div>
           {brands && brands.length > 0 && <div className="field sum-search">
             <label htmlFor="summary-brand-search">ค้นหาแบรนด์</label>
@@ -380,9 +370,6 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
               onChange={(event) => setBrandSearch(event.target.value)} placeholder="ค้นหาชื่อแบรนด์" />
           </div>}
         </div>
-        {brands && brands.length > 0 && <p className="mono" style={{ marginBottom: 16, fontSize: '.85rem' }}>
-          แสดง {visibleBrands?.length ?? 0} จาก {brands.length} แบรนด์ · {batchIds.length ? `เลือกแล้ว ${batchIds.length} แบรนด์` : 'เลือกช่องหน้าแบรนด์เพื่อรวมรายงาน'}
-        </p>}
         {brands && brands.length > 0 && batchIds.length > 0 && <div className="sum-toolbar" role="group" aria-label="การทำงานกับแบรนด์ที่เลือก">
           <strong>เลือกแล้ว {batchIds.length} แบรนด์</strong>
           <div className="sum-toolbar__actions">
@@ -417,33 +404,34 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
         {runId && !brandsError && (!brands ? <Loading label="กำลังโหลดแบรนด์" />
           : brands.length === 0 ? <div className="empty" role="status">ยังไม่มีแบรนด์ในรอบนี้</div>
           : visibleBrands?.length === 0 ? <div className="empty">ไม่พบแบรนด์ที่ค้นหา</div>
-          : <ul className="sum-list" style={{ marginTop: 20 }}>
-            {visibleBrands?.map((brand) => <li key={brand.id} className="sum-brand" data-busy={busy}
-              data-current={String(brand.id) === brandId} onClick={() => selectBrand(brand.id)}>
-              <label className="sum-check" onClick={(event) => event.stopPropagation()}>
-                <input type="checkbox" disabled={busy} aria-label={`เลือก ${brand.name} สำหรับรวมรายงาน`}
-                  checked={batchIds.includes(brand.id)} onClick={(event) => event.stopPropagation()}
-                  onChange={(event) => toggleBrand(brand.id, event.target.checked)} />
-              </label>
-              <div>
-                <button type="button" className="sum-brand__name" disabled={busy} aria-pressed={String(brand.id) === brandId}
-                  aria-label={`${String(brand.id) === brandId ? 'กำลังดู' : 'เลือก'} ${brand.name}`}
-                  onClick={(event) => { event.stopPropagation(); selectBrand(brand.id); }}>{brand.name}</button>
-                {String(brand.id) === brandId && <> <span className="tag tag--top">กำลังดู</span></>}
-                <span className="sum-brand__meta">{brand.clip_count} คลิป · วิเคราะห์แล้ว {brand.report_count} / {brand.clip_count}</span>
-              </div>
-              <div className="sum-brand__coverage">
-                <small>บทวิเคราะห์คลิป {coverage(brand)}%</small>
-                <div className="bar" aria-hidden="true"><span style={{ width: `${coverage(brand)}%` }} /></div>
-              </div>
-              <div className="sum-brand__action">
-                {brand.summary_available ? <button type="button" className="btn" disabled={busy}
-                  aria-label={`ดูรายงาน ${brand.name}`} onClick={(event) => { event.stopPropagation(); viewReport(brand.id); }}>
-                  <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงาน
-                </button> : <span className="tag">ยังไม่มีรายงาน</span>}
-              </div>
-            </li>)}
-          </ul>)}
+          : <>
+            <p className="bs-legend"><span className="bs-frames" aria-hidden="true"><i data-done="true" /></span> คลิปที่วิเคราะห์แล้ว
+              <span className="bs-frames" aria-hidden="true"><i /></span> คลิปที่ยังไม่ได้วิเคราะห์</p>
+            {brandGroups.map((group) => <div key={group.title} className="bs-group">
+              <h3>{group.title} <span>{group.brands.length}</span></h3>
+              <ul>
+                {group.brands.map((brand) => <li key={brand.id} className="bs-brand" data-busy={busy}
+                  data-current={String(brand.id) === brandId} onClick={() => selectBrand(brand.id)}>
+                  <label className="sum-check" onClick={(event) => event.stopPropagation()}>
+                    <input type="checkbox" disabled={busy} aria-label={`เลือก ${brand.name} สำหรับรวมรายงาน`}
+                      checked={batchIds.includes(brand.id)} onClick={(event) => event.stopPropagation()}
+                      onChange={(event) => toggleBrand(brand.id, event.target.checked)} />
+                  </label>
+                  <button type="button" className="bs-brand__name" disabled={busy} aria-pressed={String(brand.id) === brandId}
+                    aria-label={`${String(brand.id) === brandId ? 'กำลังดู' : 'เลือก'} ${brand.name}`}
+                    onClick={(event) => { event.stopPropagation(); selectBrand(brand.id); }}>{brand.name}</button>
+                  <div className="bs-brand__clips">
+                    <ClipFrames brand={brand} />
+                    <small>วิเคราะห์แล้ว {brand.report_count} จาก {brand.clip_count} คลิป</small>
+                  </div>
+                  {brand.summary_available && <button type="button" className="btn" disabled={busy}
+                    aria-label={`ดูรายงาน ${brand.name}`} onClick={(event) => { event.stopPropagation(); viewReport(brand.id); }}>
+                    <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงาน
+                  </button>}
+                </li>)}
+              </ul>
+            </div>)}
+          </>)}
       </section>
 
       <dialog ref={dialog} aria-labelledby="summary-preview-title" className="sum-dialog"
@@ -451,7 +439,6 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
         {selectedBrand && <>
           <div className="sum-dialog__head">
             <div>
-              <div className="eyebrow">BRAND OVERVIEW</div>
               <h2 id="summary-preview-title">{selectedBrand.name}</h2>
               <p className="sum-muted">ตรวจข้อมูลก่อนสร้างหรือเปิดรายงาน</p>
             </div>
@@ -490,7 +477,7 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
             {status?.job && <p role="status" className="sum-box">สถานะงาน: <strong>{jobStatusNames[status.job.status] || status.job.status}</strong>
               {status.job.message && ` · ${status.job.message}`}</p>}
             {status?.job?.status === 'running' && <p className="sum-muted">หาก worker หยุดระหว่างประมวลผล งานจะไม่ถูกส่งซ้ำอัตโนมัติเพื่อป้องกันค่าใช้จ่ายซ้ำ</p>}
-            <div className="cmp-actions" style={{ borderTop: '3px dashed var(--ink)', paddingTop: 18, marginTop: 0 }}>
+            <div className="cmp-actions" style={{ borderTop: 'var(--border)', paddingTop: 18, marginTop: 0 }}>
               {status?.saved_report && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => viewReport(Number(brandId))}>
                 <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงานที่บันทึกไว้
               </button>}
@@ -506,12 +493,12 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
         </>}
       </dialog>
       <SavedSummaryList />
+      {operator && <HomeInsightManagement />}
     </div>
 
     {selectedBrand && status?.saved_report && <section ref={reportSection} id="saved-brand-summary" tabIndex={-1} style={{ outline: 'none', paddingBottom: 56 }} aria-labelledby="saved-summary-title">
       <div className="sum-report-head">
         <div style={{ minWidth: 0 }}>
-          <div className="eyebrow">รายงานที่บันทึกไว้</div>
           <h2 id="saved-summary-title">{selectedBrand.name}</h2>
           <p>โมเดล: {status.saved_report.model} · {status.saved_report.source === 'automationflow' ? 'AutomationFlow' : 'ShugarVibe Sight'}</p>
         </div>

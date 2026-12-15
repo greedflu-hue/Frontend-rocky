@@ -1,10 +1,8 @@
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { glide, reducedMotion } from '../../lib/motion';
 import { homeInsightStatus } from '../brand-summary/homeInsightStatus';
 import { statusTone, type SortState } from './homeTable';
-
-export const reducedMotion = () => typeof window !== 'undefined'
-  && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Animates a number from its previous value; jumps straight there when motion is reduced. */
 export function useCountUp(target: number, duration = 900): number {
@@ -78,32 +76,24 @@ export function SortHeader<K extends string>({ label, column, sort, onSort, alig
   </th>;
 }
 
-/** Sliding detail panel under a table row. Content stays mounted while it slides closed,
- *  then unmounts; after opening it nudges itself into view if it landed below the fold. */
+/** Detail panel under a table row. The rows below glide out of its way (useFlipRows);
+ *  after opening it nudges itself into view if it landed below the fold. */
 export function DetailRow({ id, open, colSpan, flipKey, children }: {
   id: string; open: boolean; colSpan: number; flipKey: string; children: ReactNode;
 }) {
-  const [mounted, setMounted] = useState(open);
   const inner = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (open) setMounted(true);
-    else if (reducedMotion()) setMounted(false);
+    if (open) inner.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [open]);
   return <tr className="lux-detail" data-open={open} data-flip={flipKey} aria-hidden={!open}>
     <td colSpan={colSpan}>
-      <div className="lux-detail__slide" onTransitionEnd={(event) => {
-        if (event.target !== event.currentTarget || event.propertyName !== 'grid-template-rows') return;
-        if (!open) setMounted(false);
-        else inner.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-      }}>
-        <div ref={inner} id={id} className="lux-detail__inner" inert={!open}>{(open || mounted) && children}</div>
-      </div>
+      <div ref={inner} id={id}>{open && children}</div>
     </td>
   </tr>;
 }
 
 /** FLIP animation for table rows marked with data-flip: rows glide to their new place when the
- *  order changes (sort, filter) and new rows fade in, staggered on first load. */
+ *  order changes (sort, filter) or a detail opens, and new rows fade in, staggered on first load. */
 export function useFlipRows(signature: string) {
   const body = useRef<HTMLTableSectionElement>(null);
   const before = useRef<Map<string, number> | null>(null);
@@ -141,12 +131,12 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
   options: { value: V; label: string }[]; value: V; onChange: (value: V) => void; label: string;
 }) {
   const group = useRef<HTMLDivElement>(null);
-  const [thumb, setThumb] = useState<{ x: number; width: number }>();
+  const thumb = useRef<HTMLSpanElement>(null);
   const labels = options.map((option) => option.label).join('|');
   useLayoutEffect(() => {
     const measure = () => {
       const button = group.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (button) setThumb({ x: button.offsetLeft, width: button.offsetWidth });
+      if (button && thumb.current) glide(thumb.current, button);
     };
     measure();
     // A group inside a closed dialog has no size until it opens; this also covers resizes and late fonts.
@@ -155,8 +145,7 @@ export function Segmented<V extends string>({ options, value, onChange, label }:
     return () => observer.disconnect();
   }, [value, labels]);
   return <div ref={group} className="lux-segment" role="group" aria-label={label}>
-    {thumb && <span className="lux-segment__thumb" aria-hidden="true"
-      style={{ width: thumb.width, transform: `translateX(${thumb.x}px)` }} />}
+    <span ref={thumb} className="lux-segment__thumb" aria-hidden="true" />
     {options.map((option) => <button key={option.value} type="button" aria-pressed={option.value === value}
       onClick={() => onChange(option.value)}>{option.label}</button>)}
   </div>;

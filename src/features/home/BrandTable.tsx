@@ -70,7 +70,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
   const maxRevenue = Math.max(0, ...brands.map((brand) => brand.revenue_total ?? 0));
   const leaderViews = maxViews > 0 ? brands.find((brand) => brand.average_views === maxViews)?.brand_id : undefined;
   const leaderSales = maxSales > 0 ? brands.find((brand) => brand.sales_total === maxSales)?.brand_id : undefined;
-  const body = useFlipRows(rows.map((brand) => brand.brand_id).join('|'));
+  const body = useFlipRows([...rows.map((brand) => brand.brand_id), open].join('|'));
   const onSort = (key: SortKey) => setSort((current) => nextSort(current, key, key === 'name' ? 'asc' : 'desc'));
 
   return <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>

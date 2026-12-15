@@ -32,7 +32,7 @@ export function ThemeTable({ themes, loading }: { themes: HomeTheme[]; loading: 
   }[sort.key], sort.direction), [themes, sort]);
   const maxClips = Math.max(0, ...themes.map((theme) => theme.clip_count));
   const maxViews = Math.max(0, ...themes.map((theme) => theme.median_views ?? 0));
-  const body = useFlipRows(rows.map((theme) => theme.key).join('|'));
+  const body = useFlipRows([...rows.map((theme) => theme.key), open].join('|'));
   const onSort = (key: SortKey) => setSort((current) => nextSort(current, key, key === 'name' ? 'asc' : 'desc'));
 
   return <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปธีมจากคลิป เลื่อนแนวนอนได้" tabIndex={0}>

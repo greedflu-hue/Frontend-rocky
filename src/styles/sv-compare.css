@@ -1,14 +1,14 @@
 /* Brand compare: a compact spec table, labels on the left and one column per brand. */
 .retro .sv-compare { --c-red: #c22127; --c-ink: #1d2130; --c-ink-2: #474d5e; --c-ink-3: #6b7182; --c-line: #eceef1; --label: 168px;
-  max-width: 1180px; margin: 0 auto; padding: 24px 24px 64px; color: var(--c-ink); animation: sv-rise .4s ease both; }
+  max-width: 1180px; margin: 0 auto; padding: 24px 24px 64px; color: var(--c-ink); }
 .retro .sv-compare__intro { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .retro .sv-compare__eyebrow { margin: 0 0 2px; color: var(--c-red); font: 600 .75rem/1 "Montserrat", sans-serif; letter-spacing: .2em; }
 .retro .sv-compare__intro h1 { margin: 0; font: 700 1.625rem/1.2 "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; }
 .retro .sv-compare__intro > p { margin: 0; color: var(--c-ink-3); font-size: .8125rem; }
 
 .retro .sv-compare__heads, .retro .sv-compare__row { display: grid; grid-template-columns: var(--label) repeat(var(--cols), minmax(0, 1fr)); column-gap: 24px; }
-.retro .sv-compare__heads { position: sticky; top: 64px; z-index: 5; align-items: center; padding: 12px 16px; border: 1px solid var(--c-line);
-  border-radius: 14px; background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); box-shadow: 0 6px 20px rgba(29, 33, 48, .05); }
+.retro .sv-compare__heads { position: sticky; top: 98px; z-index: 5; align-items: center; padding: 12px 16px; border: 1px solid var(--c-line);
+  border-radius: 14px; background: #fff; box-shadow: 0 6px 20px rgba(29, 33, 48, .05); }
 .retro .sv-compare__head { min-width: 0; display: grid; gap: 4px; }
 .retro .sv-compare__pick { display: flex; align-items: center; gap: 6px; }
 .retro .sv-compare__pick .sv-select { flex: 1; min-width: 0; }
@@ -45,7 +45,7 @@
 .retro .sv-compare__number[data-best] strong { color: var(--c-red); }
 .retro .sv-compare__badge { padding: 0 8px; border-radius: 999px; background: #fdeced; color: var(--c-red); font-size: .6875rem; font-weight: 600; line-height: 1.6; }
 .retro .sv-compare__bar { flex-basis: 100%; display: block; height: 3px; border-radius: 3px; background: #eef0f3; overflow: hidden; }
-.retro .sv-compare__bar i { display: block; height: 100%; border-radius: inherit; background: #9aa0ad; transition: width .6s ease; }
+.retro .sv-compare__bar i { display: block; height: 100%; border-radius: inherit; background: #9aa0ad; transform-origin: left; animation: sv-grow .6s ease both; }
 .retro .sv-compare__number[data-best] .sv-compare__bar i { background: var(--c-red); }
 
 .retro .sv-compare__trust { display: inline-flex; align-items: center; gap: 6px; font-size: .8125rem; }
@@ -72,8 +72,7 @@
   .retro .sv-compare__heads, .retro .sv-compare__row { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: 12px; }
   .retro .sv-compare__row > h3, .retro .sv-compare__corner { grid-column: 1 / -1; margin-bottom: 4px; }
   .retro .sv-compare__corner:empty { display: none; }
-  .retro .sv-compare__heads { top: 56px; padding: 10px; row-gap: 8px; }
+  .retro .sv-compare__heads { top: 98px; padding: 10px; row-gap: 8px; }
   .retro .sv-compare__group { padding: 0 12px; }
   .retro .sv-compare__cell { font-size: .8125rem; }
 }
-@media (prefers-reduced-motion: reduce) { .retro .sv-compare { animation: none; } }

@@ -163,9 +163,8 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const previewIndex = previewPosts.findIndex((item) => item.id === preview?.id);
   return <div className="track-page home-wrap">
     <header className="track-head">
-      <div className="track-head__copy"><p className="eyebrow"><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> CONTENT PERFORMANCE</p>
-        <h1>{gallery ? 'คลิปที่ติดตาม' : comparing ? 'เปรียบเทียบคลิป' : 'รายละเอียดคลิป'}</h1>
-        <p>{gallery ? 'รวมโพสต์ที่ติดตามและยอดล่าสุดจากเวลาที่เก็บจริง' : comparing ? 'เปรียบเทียบยอดที่เก็บได้จริงของหลายคลิป' : 'ดูคลิปและผลในแต่ละช่วงที่เก็บได้จริง'}</p></div>
+      <div className="track-head__copy"><h1>{gallery ? 'คลิปที่ติดตาม' : comparing ? 'เปรียบเทียบคลิป' : 'รายละเอียดคลิป'}</h1>
+        <p>{gallery ? 'ดูว่าคลิปไหนไปได้ดี คลิปไหนถึงเวลาบันทึกผล' : comparing ? 'เปรียบเทียบยอดที่เก็บได้จริงของหลายคลิป' : 'ดูคลิปและผลในแต่ละช่วงที่เก็บได้จริง'}</p></div>
       <div className="track-head__actions">
         {!gallery && <Button onClick={() => setParams({})}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> กลับไปคลังคลิป</Button>}
         {gallery && posts.length > 0 && <Button onClick={() => setParams({ compare: '1' })}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
@@ -181,16 +180,13 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       <p><strong>{due.length} คลิปครบ 48 ชั่วโมงแล้ว ยังไม่มี feedback</strong><br />เปิดคลิปเพื่อบันทึกว่าได้ผลไหมและจะลองอะไรต่อ</p>
       <Button aria-pressed={onlyDue} onClick={() => setOnlyDue((value) => !value)}>{onlyDue ? 'แสดงทุกคลิป' : 'ดูเฉพาะที่รอ feedback'}</Button>
     </div>}
-    {gallery && data && <KolPerformanceSummary posts={posts} />}
-    {gallery && <TeamLessons posts={posts} />}
-
     {gallery && showAdd && operator && <AddTrackedPostForm busy={busy} canSubmit={Boolean(data) && !loadError}
       onCancel={closeAdd} initialReportId={params.get('report') ?? ''} onSubmit={addLink} />}
 
     {gallery && <section className="track-list" aria-labelledby="tracking-list">
       <div className="track-list__head">
-        <div><h2 id="tracking-list" className="text-lg font-extrabold">โพสต์ที่ติดตาม <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
-          <p className="mt-1 text-sm text-muted">แสดงสูงสุด 100 โพสต์ล่าสุด · เลือกคลิปเพื่อดูกราฟและ feedback</p></div>
+        <div><h2 id="tracking-list">คลิปทั้งหมด <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
+          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดงสูงสุด 100 โพสต์ล่าสุด</p></div>
         <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
           <label className="block w-full sm:w-44">
             <span className="mb-1 block text-xs font-bold text-muted">เรียงตาม</span>
@@ -214,12 +210,15 @@ export function TrackingPage({ operator }: { operator: boolean }) {
           <p className="font-bold text-ink">ยังไม่มีโพสต์ที่ติดตาม</p>
           <p className="mt-1">{operator ? 'เพิ่มลิงก์ TikTok เพื่อเริ่มติดตาม' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
         </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับคำค้นหา</p>
-          : <ul className="track-gallery columns-1 sm:columns-2 xl:columns-3" aria-label="คลิปที่ติดตาม">
+          : <ul className="tk-wall" aria-label="คลิปที่ติดตาม">
             {orderedPosts.map((item) => <TrackedPostCard key={item.id} item={item}
               onOpen={(element) => { previewOpener.current = element; }} />)}
           </ul>}
-      {posts.length > 0 && <p className="mt-3 text-xs leading-5 text-muted">หากตัวอย่างไม่แสดง ให้ใช้ปุ่ม “เปิดบน TikTok” ในการ์ด · ยอดด้านล่างคือยอดที่ระบบเก็บจริง</p>}
+      {posts.length > 0 && <p className="mt-3 text-xs leading-5 text-muted">ยอดวิวคือยอดล่าสุดที่ระบบเก็บได้จริง หากภาพไม่แสดงให้กด “เปิดบน TikTok”</p>}
     </section>}
+
+    {gallery && <TeamLessons posts={posts} />}
+    {gallery && data && <KolPerformanceSummary posts={posts} />}
 
     {postParam && !detail && <div className={`${panelStyles} p-6 text-sm text-muted`} role="status">
       {!data ? loadError ? 'ไม่สามารถโหลดรายละเอียดคลิปได้' : 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 โพสต์ล่าสุด'}
@@ -285,6 +284,6 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       </div>
     </section>}
 
-    <p className="track-footnote">บันทึก feedback ได้แล้ว · การวิเคราะห์ผลด้วย AI ยังไม่เปิดใช้งาน <Link to="/brand-summary" className="font-bold text-link hover:underline">ไปดูรายงานแบรนด์</Link></p>
+    <p className="track-footnote">feedback ของคลิปที่เชื่อมกับรายงาน จะถูกส่งให้ AI อ่านเมื่อสร้างรายงานแบรนด์ครั้งถัดไป <Link to="/brand-summary" className="font-bold text-link hover:underline">ไปดูรายงานแบรนด์</Link></p>
   </div>;
 }

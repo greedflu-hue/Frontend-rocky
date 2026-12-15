@@ -77,7 +77,7 @@
   padding: 12px 22px; min-height: 44px; text-decoration: none;
   background: var(--paper); color: var(--ink);
   border: var(--border); border-radius: 0; box-shadow: var(--shadow-sm);
-  transition: transform .08s ease, box-shadow .08s ease;
+  transition: transform .08s ease;
 }
 .retro .btn:hover { transform: translate(3px, 3px); box-shadow: var(--hard-shadow, 1px 1px 0 var(--ink)); color: var(--ink); }
 .retro .btn:active { transform: translate(4px, 4px); box-shadow: none; }

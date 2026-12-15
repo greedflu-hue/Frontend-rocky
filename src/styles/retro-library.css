@@ -93,7 +93,7 @@
 .retro .clip-detail td { border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .retro .clip-card { transition: transform .18s ease, box-shadow .18s ease; }
+  .retro .clip-card { transition: transform .18s ease; }
   .retro .clip-card:hover { transform: translate(-2px, -2px); box-shadow: var(--hard-shadow, 6px 6px 0 var(--ink)); }
   .retro .library-head__stamp { animation: library-arrive .45s ease both; }
   @keyframes library-arrive { from { opacity: 0; scale: .9; } }

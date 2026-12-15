@@ -10,10 +10,8 @@ const fields = [
 
 export function FeedbackRoadmap({ reportId }: { reportId?: string }) {
   return <aside aria-labelledby="feedback-roadmap-title" className="card card--riso sum-roadmap">
-    <span className="tape" aria-hidden="true" />
     <div className="card__body">
-      <div className="eyebrow">NEXT STEPS</div>
-      <h3 id="feedback-roadmap-title" style={{ marginTop: 6 }}>นำข้อแนะนำไปติดตามผล</h3>
+      <h3 id="feedback-roadmap-title">นำข้อแนะนำไปติดตามผล</h3>
       <p className="sum-muted" style={{ marginTop: 10 }}>เชื่อมรายงานกับคลิปจริง แล้วกลับมาดูผลและบันทึกสิ่งที่ทีมเรียนรู้</p>
       <ol>
         {fields.map(({ icon: Icon, title, detail }, index) => <li key={title}>

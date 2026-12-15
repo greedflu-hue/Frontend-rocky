@@ -42,6 +42,16 @@ export function feedbackDue(item: TrackedPost, now = Date.now()) {
     : now - Date.parse(item.created_at) >= 48 * 3600000;
 }
 
+/** How far a clip is on its way to the 48-hour measurement, and what to do now. `share` goes from 0 to 1. */
+export function checkpointProgress(item: TrackedPost, now = Date.now()): { share: number; text: string } {
+  if (item.feedback.length) return { share: 1, text: 'บันทึก feedback แล้ว' };
+  if (feedbackDue(item, now)) return { share: 1, text: 'ครบ 48 ชั่วโมง รอ feedback' };
+  if (!item.checkpoint.target_at) return { share: 0, text: 'ไม่ทราบเวลาโพสต์' };
+  const hours = (Date.parse(item.checkpoint.target_at) - now) / 3600000;
+  return hours > 0 ? { share: Math.max(0, 1 - hours / 48), text: `อีก ${Math.ceil(hours)} ชั่วโมงครบ 48 ชั่วโมง` }
+    : { share: 1, text: 'ครบ 48 ชั่วโมงแล้ว' };
+}
+
 export const metrics: { key: Metric; label: string }[] = [
   { key: 'views', label: 'ยอดวิว' }, { key: 'likes', label: 'ไลก์' },
   { key: 'comments', label: 'คอมเมนต์' }, { key: 'shares', label: 'แชร์' },

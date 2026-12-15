@@ -53,7 +53,7 @@
 .retro .sv-auth__hint { margin: -8px 0 0; color: var(--sv-ink-3); font-size: .75rem; line-height: 1.5; }
 .retro.workspace-theme .sv-auth__submit { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 78%; height: 42px; margin-top: 8px;
   border: 0; border-radius: 999px; background: var(--sv-soft); color: var(--sv-red-700); font: 600 .8125rem "Montserrat", "SV Thai", "IBM Plex Sans Thai", sans-serif; letter-spacing: .08em;
-  box-shadow: none; cursor: pointer; transition: background .25s, color .25s, transform .15s, box-shadow .25s; }
+  box-shadow: none; cursor: pointer; transition: background .25s, color .25s, transform .15s; }
 .retro.workspace-theme .sv-auth__submit:hover:not(:disabled) { background: var(--sv-red); color: #fff; box-shadow: 0 10px 24px rgb(194 33 39 / 28%); }
 .retro.workspace-theme .sv-auth__submit:active:not(:disabled) { transform: scale(.97); }
 .retro.workspace-theme .sv-auth__submit:disabled { cursor: progress; opacity: .8; }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { ChevronDown, LogOut } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { User } from '../api';
+import { glide } from '../lib/motion';
 import '../styles/retro-theme.css';
 import '../styles/retro-home.css';
 import '../styles/retro-comparison.css';
@@ -29,7 +30,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
   const nav = useRef<HTMLElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
 
-  // The header tightens and gains a soft shadow once the page moves under it.
+  // The brand shrinks and the header gains a soft shadow once the page moves under it.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -42,9 +43,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
     const bar = nav.current, mark = pill.current;
     if (!bar || !mark) return;
     if (!(target instanceof HTMLElement)) { mark.style.opacity = '0'; return; }
-    mark.style.transition = instant ? 'none' : '';
-    mark.style.width = `${target.offsetWidth}px`;
-    mark.style.transform = `translateX(${target.offsetLeft}px)`;
+    glide(mark, target, instant);
     mark.style.opacity = '1';
   }, []);
   const settle = useCallback((instant = false) => moveTo(nav.current?.querySelector('.active'), instant), [moveTo]);
