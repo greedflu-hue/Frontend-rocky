@@ -8,6 +8,7 @@ import { FeedbackRoadmap } from '../features/brand-summary/FeedbackRoadmap';
 import { HomeInsightManagement } from '../features/brand-summary/HomeInsightManagement';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
 import { RunPicker } from '../features/brand-summary/RunPicker';
+import { SavedSummaryList, SavedSummaryReport } from '../features/brand-summary/SavedSummaries';
 import { SelectedBrandReports } from '../features/brand-summary/SelectedBrandReports';
 import { selectedReportIds } from '../features/brand-summary/reportText';
 import { errorMessage } from '../lib/presentation';
@@ -20,6 +21,12 @@ const jobStatusNames: Record<string, string> = { queued: 'รอ worker', runnin
 const coverage = (brand: BrandSummaryBrand) => brand.clip_count ? Math.round((brand.report_count / brand.clip_count) * 100) : 0;
 
 export function BrandSummaryPage({ operator }: { operator: boolean }) {
+  const [params] = useSearchParams();
+  const saved = params.get('saved');
+  return saved ? <SavedSummaryReport id={saved} /> : <BrandSummaryWorkspace operator={operator} />;
+}
+
+function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
   const [params, setParams] = useSearchParams();
   const linkedSelection = useMemo(() => {
     try {
@@ -496,6 +503,7 @@ export function BrandSummaryPage({ operator }: { operator: boolean }) {
           </div>
         </>}
       </dialog>
+      <SavedSummaryList />
     </div>
 
     {selectedBrand && status?.saved_report && <section ref={reportSection} id="saved-brand-summary" tabIndex={-1} style={{ outline: 'none', paddingBottom: 56 }} aria-labelledby="saved-summary-title">

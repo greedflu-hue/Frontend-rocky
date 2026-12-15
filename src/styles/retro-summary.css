@@ -119,3 +119,6 @@
   .retro .sum-progress__rock svg { animation: rock-roll 7s ease-in-out infinite; }
 }
 @keyframes sum-spin { to { transform: rotate(360deg); } }
+.retro .sum-saved { list-style: none; margin: 16px 0 0; padding: 0; }
+.retro .sum-saved__item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 10px 0; border-bottom: var(--rule-w, 2px) dotted var(--rule, var(--ink)); }
+.retro .sum-saved__item > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

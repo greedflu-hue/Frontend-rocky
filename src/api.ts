@@ -97,8 +97,13 @@ export interface ComparisonPreview {
   period_coverage?: { clip_count: number; brands: { brand_id: number; clip_count: number; outside_count: number; unknown_count: number }[] };
 }
 
+export interface SavedSummary {
+  id: string; brand_id: number; brand_name: string; model: string;
+  source_run_at: string | null; created_at: string; source: 'kalosight' | 'automationflow'; report?: string;
+}
+
 export interface ComparisonJob {
-  id: string; run_id: string; brand_ids: number[]; sources: ComparisonSource[];
+  id: string; run_id: string | null; source_run_at?: string | null; brand_ids: number[]; sources: ComparisonSource[];
   status: string; model: string; fingerprint: string; report?: string; message: string;
   model_used?: string;
   usage?: { prompt_token_count?: number; candidates_token_count?: number; thoughts_token_count?: number; total_token_count?: number };
