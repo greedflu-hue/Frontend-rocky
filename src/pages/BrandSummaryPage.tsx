@@ -1,9 +1,10 @@
 import { ArrowLeft, FileText } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, post, type BrandSummaryBrand, type BrandSummaryPreview, type BrandSummaryRun, type BrandSummaryStatus } from '../api';
 import { Notice } from '../components/RetroNotice';
 import { BatchBrandSummary } from '../features/brand-summary/BatchBrandSummary';
+import { PageErrorBoundary } from '../components/PageErrorBoundary';
 import { FeedbackRoadmap } from '../features/brand-summary/FeedbackRoadmap';
 import { HomeInsightManagement } from '../features/brand-summary/HomeInsightManagement';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
@@ -34,6 +35,8 @@ export function BrandSummaryPage({ operator }: { operator: boolean }) {
 
 function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
   const [params, setParams] = useSearchParams();
+  const openedFromList = !!useLocation().state?.fromList;
+  const navigate = useNavigate();
   const linkedSelection = useMemo(() => {
     try {
       return { ids: selectedReportIds(params.get('brands')), error: '' };
@@ -304,11 +307,14 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
     setSelection({ runId, brandId: String(id), storageError: false });
     if (String(id) === brandId && !cached?.saved_report) setStatusVersion((value) => value + 1);
     // The address remembers the open report and the ticked brands, so a reload or a shared link comes back here.
-    setParams({ run: runId, brand: String(id), view: 'report', ...(batchIds.length > 0 && batchIds.length <= 50 && { brands: batchIds.join(',') }) });
+    setParams({ run: runId, brand: String(id), view: 'report', ...(batchIds.length > 0 && batchIds.length <= 50 && { brands: batchIds.join(',') }) },
+      { state: { fromList: !params.has('run') } });
   }
 
   function returnToBrands() {
-    setParams({}, { replace: true });
+    // Step back rather than add a second list entry, which would make the browser's Back seem dead.
+    if (openedFromList) navigate(-1);
+    else setParams({}, { replace: true });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -516,9 +522,11 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
           {statusError && <Notice>ตรวจรายงานล่าสุดไม่สำเร็จ: {statusError} · กำลังแสดงรายงานเดิมที่โหลดไว้</Notice>}
           <div><button type="button" className="btn" onClick={() => setStatusVersion((value) => value + 1)}>ตรวจรายงานล่าสุด</button></div>
           <Notice tone="warn">รายงานสร้างโดย AI โปรดตรวจตัวเลข ข้ออ้างอิง และรายละเอียดคลิปกับข้อมูลต้นทางก่อนนำไปใช้ ข้อเสนอแนะเป็นสมมติฐาน ไม่ใช่ผลทดลอง</Notice>
-          <Suspense fallback={<Loading label="กำลังโหลดเนื้อหารายงาน" />}>
-            <BrandSummaryReport report={status.saved_report.report} />
-          </Suspense>
+          <PageErrorBoundary key={status.saved_report.id}>
+            <Suspense fallback={<Loading label="กำลังโหลดเนื้อหารายงาน" />}>
+              <BrandSummaryReport report={status.saved_report.report} />
+            </Suspense>
+          </PageErrorBoundary>
         </article>
         <FeedbackRoadmap reportId={status.saved_report.id} />
       </div>

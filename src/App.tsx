@@ -25,7 +25,7 @@ const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) =
 
 export function App() {
   return <Routes>
-    <Route path="/line-share" element={<PageErrorBoundary><Suspense fallback={null}><LineSharePage /></Suspense></PageErrorBoundary>} />
+    <Route path="/line-share" element={<div className="retro retro-home workspace-theme"><PageErrorBoundary><Suspense fallback={null}><LineSharePage /></Suspense></PageErrorBoundary></div>} />
     <Route path="*" element={<AuthenticatedApp />} />
   </Routes>;
 }

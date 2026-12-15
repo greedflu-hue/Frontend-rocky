@@ -10,9 +10,9 @@ export class PageErrorBoundary extends Component<{ children: ReactNode }, { fail
     if (!this.state.failed) return this.props.children;
     // Fades in late: after a deploy main.tsx is already reloading, and the message would only flash.
     return <section className="home-wrap" role="alert" style={{ paddingBlock: 64, animation: 'sv-fade .3s ease 1s both' }}>
-      <h1>เปิดหน้านี้ไม่สำเร็จ</h1>
-      <p style={{ marginBlock: 12 }}>ตรวจอินเทอร์เน็ตแล้วโหลดใหม่ หากยังไม่ได้ ให้เปิดเมนูอื่นก่อนแล้วแจ้งผู้ดูแล</p>
-      <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>โหลดหน้านี้ใหม่</button>
+      <h2>เปิดส่วนนี้ไม่สำเร็จ</h2>
+      <p style={{ marginBlock: 12 }}>ตรวจอินเทอร์เน็ตแล้วโหลดใหม่ หากยังไม่ได้ ให้แจ้งผู้ดูแล</p>
+      <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>โหลดหน้าใหม่</button>
     </section>;
   }
 }

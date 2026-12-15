@@ -63,10 +63,10 @@ export function LineSharePage() {
     }
   }
 
-  return <main className="retro workspace-theme">
+  return <main>
     <section className="home-wrap">
       <div className="cmp-panel">
-        <h1>ส่งต่อการ์ด ShugarVibe Sight</h1>
+        <h1 style={{ fontSize: 'clamp(1.75rem, 7vw, 3rem)' }}>ส่งต่อการ์ด ShugarVibe Sight</h1>
         <p>เลือกเพื่อน กลุ่ม หรือแชตใน LINE ด้วยตัวเอง การ์ดจะส่งในนามบัญชี LINE ของคุณ ไม่ใช่ OA</p>
         <p className="cmp-note">หน้านี้แสดงเฉพาะข้อมูลบนการ์ด ไม่เปิดรายงานฉบับเต็ม วิดีโอ หรือข้อมูลบัญชี รายงานฉบับเต็มยังต้องเข้าสู่ระบบ ShugarVibe Sight</p>
         {error && <Notice>{error}</Notice>}
