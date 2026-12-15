@@ -221,7 +221,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
             {item.job?.message && <span className="sum-muted" style={{ overflowWrap: 'anywhere' }}>{item.job.message}</span>}
             {item.pollError && <Notice tone="warn">{item.pollError}</Notice>}
             {item.phase === 'ready' && item.preview && <span className="mono" style={{ fontSize: '.8rem' }}>
-              {item.preview.clip_count} คลิป · วิเคราะห์แล้ว {item.preview.analyzed_clip_count} · {item.preview.model} · output รวม thinking สูงสุด {item.preview.max_output_tokens.toLocaleString()} tokens
+              {item.preview.clip_count} คลิป · วิเคราะห์แล้ว {item.preview.analyzed_clip_count} · {!!item.preview.team_result_count && `ผลทดลองของทีม ${item.preview.team_result_count} คลิป · `}{item.preview.model} · output รวม thinking สูงสุด {item.preview.max_output_tokens.toLocaleString()} tokens
             </span>}
             {item.preview?.warnings.map((warning) => <span className="mono" style={{ fontSize: '.8rem' }} key={warning}>{warning}</span>)}
           </div>

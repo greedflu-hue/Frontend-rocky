@@ -4,6 +4,7 @@ import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { TikTokThumbnail } from './TikTokThumbnail';
 import { changeText, metrics, postStatus, postTitle, valueText } from './tracking';
+import { LinkReport } from './LinkReport';
 import { TeamFeedback } from './TeamFeedback';
 import type { Metric, TrackedPost } from './tracking';
 
@@ -61,6 +62,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         <p className="mt-2 whitespace-pre-wrap text-sm"><strong>ข้อแนะนำที่เลือก:</strong> {item.recommendation}</p>
         {item.adaptation && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>สิ่งที่ทีมปรับ:</strong> {item.adaptation}</p>}
       </section>}
+      {operator && !item.source_report && <LinkReport key={item.id} item={item} onSaved={onFeedbackSaved} />}
       {item.competitor_baseline && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="baseline คลิปคู่แข่ง">
         <p className="text-xs font-bold text-link">BASELINE คู่แข่ง · {item.competitor_baseline.brand} · เก็บ {formatDate(item.competitor_baseline.taken_at)}</p>
         <h3 className="mt-1 font-extrabold">{item.competitor_baseline.title || `คลิป ${item.competitor_baseline.video_id}`}</h3>

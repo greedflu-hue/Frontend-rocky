@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 const fields = [
   { icon: Link2, title: 'เชื่อมคลิปกับรายงาน', detail: 'กดปุ่มด้านล่าง วางลิงก์ TikTok และคัดลอกข้อแนะนำที่นำไปลอง' },
   { icon: ClipboardList, title: 'ติดตามผลจริง', detail: 'ระบบบันทึกยอดและ checkpoint 48 ชั่วโมงเมื่อ worker ทำงาน' },
-  { icon: MessageSquareText, title: 'บันทึก feedback ทีม', detail: 'เพิ่มผลทดลอง ข้อสังเกต และขั้นตอนถัดไปในรายละเอียดคลิป' },
+  { icon: MessageSquareText, title: 'บันทึก feedback ทีม', detail: 'เพิ่มผลทดลอง ข้อสังเกต และขั้นตอนถัดไป รายงานใหม่ของแบรนด์จะอ่านผลนี้ด้วย' },
   { icon: Sparkles, title: 'เลือกข้อแนะนำเป็นรายการ', detail: 'ยังต้องคัดลอกข้อความเอง; การเลือกด้วย recommendation ID ยังไม่รองรับ' },
 ];
 

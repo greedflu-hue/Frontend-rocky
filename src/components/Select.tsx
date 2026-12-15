@@ -124,7 +124,8 @@ export function Select({ id, value, onChange, disabled, className = '', children
         data-active={index === active} data-group-start={option.group && option.group !== options[index - 1]?.group ? option.group : undefined}
         style={{ animationDelay: `${Math.min(index, 8) * 18}ms` }}
         onPointerEnter={() => !option.disabled && setActive(index)} onPointerDown={(event) => event.preventDefault()}
-        onClick={() => choose(index)}>
+        // preventDefault: a <label> around the menu would pass the click to the trigger and reopen it.
+        onClick={(event) => { event.preventDefault(); choose(index); }}>
         <span className="sv-select__label">{option.label}</span>
         {option.value === value && <Check size={15} aria-hidden="true" />}
       </li>)}

@@ -43,7 +43,8 @@ export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: ()
 
   return <section className="mt-7 border-t border-line pt-5" aria-labelledby={`feedback-title-${item.id}`}>
     <h3 id={`feedback-title-${item.id}`} className="scroll-mt-28 font-extrabold">Feedback จากทีม</h3>
-    <p className="mt-1 text-sm leading-6 text-muted">บันทึกเป็นประวัติใหม่ ไม่แก้ทับข้อสังเกตก่อนหน้า</p>
+    <p className="mt-1 text-sm leading-6 text-muted">บันทึกเป็นประวัติใหม่ ไม่แก้ทับข้อสังเกตก่อนหน้า
+      {item.source_report && ` · รายงานใหม่ของ ${item.source_report.brand_name} จะส่ง feedback ล่าสุดของคลิปนี้ให้ AI อ่าน`}</p>
     {error && <div className="mt-3"><Alert>{error}</Alert></div>}
     {notice && <p role="status" className="mt-3 rounded-lg border border-blue-line bg-sky-panel p-3 text-sm">{notice}</p>}
     <form onSubmit={submit} className="mt-4 grid gap-3">

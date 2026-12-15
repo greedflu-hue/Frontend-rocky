@@ -59,6 +59,7 @@ export interface BrandSummaryPreview {
   observation_count: number;
   clip_count: number;
   analyzed_clip_count: number;
+  team_result_count?: number;
   warnings: string[];
   run_active: boolean;
   fingerprint: string;

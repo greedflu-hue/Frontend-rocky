@@ -478,6 +478,8 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
                 <p>โมเดลที่เลือก: {preview.model} · สูงสุด {preview.max_requests} คำขอต่อแบรนด์</p>
                 <p>เพดาน output รวม thinking: {preview.max_output_tokens.toLocaleString()} tokens ต่อคำขอ · ค่าใช้จ่ายขึ้นอยู่กับการใช้งานจริง</p>
                 <p>ข้อมูลอันดับคลิป {preview.observation_count} รายการ · คลิปไม่ซ้ำ {preview.clip_count} รายการ · คลิปที่มีรายงาน Gemini {preview.analyzed_clip_count} รายการ</p>
+                {preview.team_result_count != null && <p>{preview.team_result_count
+                  ? `ผลทดลองของทีม ${preview.team_result_count} คลิป · feedback จะถูกส่งให้ AI อ่านด้วย` : 'ยังไม่มี feedback จากคลิปที่เชื่อมกับรายงานของแบรนด์นี้'}</p>}
                 <p className="sum-muted">การตรวจข้อมูลนี้ยังไม่มีการส่งคำขอ Gemini</p>
                 {preview.run_active && <p>รอบนี้ยังทำงานอยู่ ข้อมูลอาจเปลี่ยนก่อนสร้างสรุป</p>}
                 {preview.warnings.length > 0 && <ul>{preview.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>}
