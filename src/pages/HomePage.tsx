@@ -1,8 +1,9 @@
-import { RefreshCw, Search, X } from 'lucide-react';
+import { RefreshCw, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { BrandTable, type HomeBrand } from '../features/home/BrandTable';
 import { SectionHead, Segmented, Ticker } from '../features/home/HomeParts';
+import { LineCardDialog, type LineTarget } from '../features/home/LineCardDialog';
 import { ThemeTable, type HomeTheme } from '../features/home/ThemeTable';
 import { percent } from '../features/home/homeTable';
 import { featuredBrands as featured } from '../lib/featuredBrands';
@@ -35,6 +36,7 @@ export function HomePage() {
   const [updatedAt, setUpdatedAt] = useState<string>();
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [lineTarget, setLineTarget] = useState<LineTarget | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -104,6 +106,8 @@ export function HomePage() {
   const clipTotal = brands.reduce((sum, brand) => sum + brand.clip_count, 0);
   const analyzedTotal = brands.reduce((sum, brand) => sum + brand.analyzed_count, 0);
   const themeList = themes?.themes ?? [];
+  // The table card holds at most 20 brands: the ones on screen that have a finished run.
+  const sendable = brands.filter((brand) => brand.run_id).slice(0, 20).map((brand) => brand.brand_id);
 
   return <div className="lux-home">
     <h1 className="sr-only">ภาพรวมแบรนด์และธีมคอนเทนต์</h1>
@@ -128,6 +132,10 @@ export function HomePage() {
           <Segmented label="ขอบเขตแบรนด์" value={showAll ? 'all' : 'featured'} onChange={(value) => setShowAll(value === 'all')}
             options={[{ value: 'featured', label: `แบรนด์หลัก ${featured.length}` },
               { value: 'all', label: `ทั้งหมด${overview ? ` ${allBrands.length}` : ''}` }]} />
+          <button type="button" className="lux-icon-btn" disabled={!sendable.length}
+            onClick={() => setLineTarget({ brandIds: sendable })} aria-label="ส่งตารางนี้ทาง LINE" title="ส่งตารางนี้ทาง LINE">
+            <Send size={16} aria-hidden="true" />
+          </button>
           <button type="button" className="lux-icon-btn" onClick={refreshAll} disabled={refreshing}
             aria-label="อัปเดตข้อมูล" title={updatedAt ? `อัปเดตล่าสุด ${formatDate(updatedAt)}` : 'อัปเดตข้อมูล'}>
             <RefreshCw size={16} aria-hidden="true" data-spin={refreshing} />
@@ -137,7 +145,8 @@ export function HomePage() {
         <span>โหลดสรุปแบรนด์ไม่สำเร็จ: {error}{overview && ' · กำลังแสดงข้อมูลเดิม'}</span>
         <button type="button" onClick={() => setOverviewVersion((value) => value + 1)}>ลองอีกครั้ง</button>
       </div>}
-      {(overview || !error) && <BrandTable brands={brands} loading={!overview} featuredRank={featuredRank} />}
+      {(overview || !error) && <BrandTable brands={brands} loading={!overview} featuredRank={featuredRank}
+        onLine={(brandId) => setLineTarget({ brandId })} />}
       {overview && !brands.length && <div className="lux-empty">{query ? `ไม่พบแบรนด์ที่ตรงกับ “${search.trim()}”`
         : allBrands.length && !showAll ? 'ยังไม่พบแบรนด์หลักในคลัง ลองเลือก “ทั้งหมด”' : 'ยังไม่มีแบรนด์ในคลัง'}</div>}
     </section>
@@ -156,5 +165,6 @@ export function HomePage() {
         ? <div className="lux-empty">ยังไม่มีวิธีเปิดคลิปที่พบอย่างน้อย 3 คลิปในรายงานที่มี</div>
         : <ThemeTable themes={themeList} loading={!themes} />)}
     </section>
+    <LineCardDialog target={lineTarget} onClose={() => setLineTarget(null)} />
   </div>;
 }

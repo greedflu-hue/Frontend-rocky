@@ -1,4 +1,4 @@
-import { ChevronDown, Globe, Lightbulb, Package, PlayCircle, Sparkles } from 'lucide-react';
+import { ChevronDown, Globe, Lightbulb, Package, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { Fragment, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { homeInsightSource } from '../brand-summary/homeInsightStatus';
@@ -48,8 +48,8 @@ export type BrandAnalysis = {
 type SortKey = 'name' | 'views' | 'sales' | 'revenue' | 'coverage';
 const COLUMNS = 8;
 
-export function BrandTable({ brands, loading, featuredRank }: {
-  brands: HomeBrand[]; loading: boolean; featuredRank: (name: string) => number;
+export function BrandTable({ brands, loading, featuredRank, onLine }: {
+  brands: HomeBrand[]; loading: boolean; featuredRank: (name: string) => number; onLine: (brandId: number) => void;
 }) {
   const [sort, setSort] = useState<SortState<SortKey>>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -197,6 +197,8 @@ export function BrandTable({ brands, loading, featuredRank }: {
                     <Link to={`/clips/${clip.id}?report=run:${brand.run_id}`}>{clip.title || 'คลิปไม่มีชื่อ'}</Link>
                   </li>)}</ol> : <p className="lux-muted">ยังไม่มีคลิปอ้างอิง · วิเคราะห์แล้ว {brand.analyzed_count}/{brand.clip_count} คลิป</p>}
                   {brand.source_url && <Link className="lux-link" to={brand.source_url}>ดูรายงานต้นทาง →</Link>}
+                  {brand.run_id && <div><button type="button" className="lux-line-open" onClick={() => onLine(brand.brand_id)}>
+                    <Send size={14} aria-hidden="true" /> ส่งการ์ดแบรนด์นี้ทาง LINE</button></div>}
                 </section>
               </div>
             </DetailRow>

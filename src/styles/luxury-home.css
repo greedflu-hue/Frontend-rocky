@@ -480,3 +480,24 @@
 }
 @media (prefers-reduced-motion: reduce) { .lux-product-dialog[open] { animation: none; } }
 @media (max-width: 960px) { .retro.workspace-theme.luxury-home .lux-profile:has(+ .lux-products) { grid-column: 1 / -1; } }
+
+/* LINE card preview and send */
+.lux-line-body { display: grid; gap: 12px; padding: 18px 20px; overflow-y: auto; max-height: inherit; }
+.lux-line-body header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lux-line-body h2 { margin: 0; font-size: 1.0625rem; }
+.lux-line-body p { margin: 0; }
+.retro.workspace-theme.luxury-home .lux-line-close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--lux-line); border-radius: 50%; background: none; cursor: pointer; }
+.lux-line-error { color: var(--wine); }
+.lux-line-card { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--lux-line); border-radius: 14px; font-size: .8125rem; }
+.lux-line-card small { display: block; color: var(--lux-faint); font-size: .75rem; }
+.lux-line-card table { width: 100%; border-collapse: collapse; }
+.retro.workspace-theme.luxury-home .lux-line-card :is(th, td) { padding: 4px 0; border: 0; border-bottom: 1px solid var(--lux-line); background: none; text-align: right; font-weight: 400; font-size: .8125rem; }
+.retro.workspace-theme.luxury-home .lux-line-card :is(th, td):first-child { text-align: left; }
+.retro.workspace-theme.luxury-home .lux-line-card th { color: var(--lux-faint); }
+.lux-line-field { display: grid; gap: 4px; }
+.lux-line-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.retro.workspace-theme.luxury-home .lux-line-actions button,
+.retro.workspace-theme.luxury-home .lux-line-open { padding: 8px 16px; border: 1px solid var(--lux-line); border-radius: 999px; background: var(--surface); color: var(--wine); font: inherit; font-size: .8125rem; cursor: pointer; }
+.retro.workspace-theme.luxury-home .lux-line-actions .lux-line-send { border-color: var(--wine); background: var(--wine); color: #fff; }
+.retro.workspace-theme.luxury-home .lux-line-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.retro.workspace-theme.luxury-home .lux-line-open { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
