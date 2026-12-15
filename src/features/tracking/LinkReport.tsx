@@ -7,11 +7,11 @@ import { controlStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import type { SourceReport, TrackedPost } from './tracking';
 
-/** Links a clip that was added without a report, so its feedback reaches that brand's next report. */
+/** Links a clip to a report, or corrects the link, so its feedback reaches the right brand's next report. */
 export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () => void }) {
   const [reports, setReports] = useState<SourceReport[]>();
-  const [reportId, setReportId] = useState('');
-  const [recommendation, setRecommendation] = useState('');
+  const [reportId, setReportId] = useState(item.source_report?.id ?? '');
+  const [recommendation, setRecommendation] = useState(item.recommendation);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -26,17 +26,22 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
     setBusy(true);
     setError('');
     try {
-      await post(`tracking/posts/${item.id}/source-report/`, { source_summary_job_id: reportId, recommendation });
+      await post(`tracking/posts/${item.id}/source-report/`, {
+        source_summary_job_id: reportId, recommendation, adaptation: item.adaptation,
+      });
+      setReports(undefined);
       onSaved();
     } catch (failure) { setError(errorMessage(failure)); }
     finally { setBusy(false); }
   }
 
   return <section className="mt-4 rounded-xl border border-line bg-canvas p-4" aria-labelledby={`link-report-${item.id}`}>
-    <h3 id={`link-report-${item.id}`} className="text-sm font-extrabold">ยังไม่เชื่อมกับรายงานแบรนด์</h3>
-    <p className="mt-1 text-xs leading-5 text-muted">AI จะยังไม่อ่าน feedback ของคลิปนี้ ถ้าเป็นคลิปที่ทีมลองทำ ให้เชื่อมกับรายงานของแบรนด์นั้น เชื่อมแล้วเปลี่ยนไม่ได้</p>
+    <h3 id={`link-report-${item.id}`} className="text-sm font-extrabold">{item.source_report ? 'เชื่อมรายงานผิด?' : 'ยังไม่เชื่อมกับรายงานแบรนด์'}</h3>
+    <p className="mt-1 text-xs leading-5 text-muted">{item.source_report
+      ? 'เปลี่ยนรายงานหรือแก้ข้อแนะนำได้ มีผลกับรายงานที่สร้างใหม่เท่านั้น'
+      : 'AI จะยังไม่อ่าน feedback ของคลิปนี้ ถ้าเป็นคลิปที่ทีมลองทำ ให้เชื่อมกับรายงานของแบรนด์นั้น'}</p>
     {error && <div className="mt-3"><Alert>{error}</Alert></div>}
-    {!reports ? <div className="mt-3"><Button onClick={() => void load()}>เชื่อมรายงาน</Button></div>
+    {!reports ? <div className="mt-3"><Button onClick={() => void load()}>{item.source_report ? 'เปลี่ยนรายงาน' : 'เชื่อมรายงาน'}</Button></div>
       : reports.length === 0 ? <p className="mt-3 text-sm">ยังไม่มีรายงานแบรนด์ที่เสร็จสมบูรณ์</p>
         : <form onSubmit={submit} className="mt-3 grid gap-3">
           <label className="grid gap-1 text-sm font-bold">
