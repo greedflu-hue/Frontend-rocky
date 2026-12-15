@@ -93,11 +93,15 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
 
   useEffect(() => {
     const linkedRun = params.get('run');
-    if (!linkedRun) return;
+    if (!linkedRun) {
+      setViewingReport(false);
+      setReportTarget(undefined);
+      return;
+    }
     const linkedBrand = params.get('brand') || '';
     setSelection({ runId: linkedRun, brandId: linkedBrand, storageError: false });
-    setBatchIds(linkedSelection.ids);
-    setShowSelectedReports(params.get('view') === 'selected' && !linkedSelection.error);
+    if (params.get('view') !== 'report' || params.has('brands')) setBatchIds(linkedSelection.ids);
+    if (params.get('view') !== 'report') setShowSelectedReports(params.get('view') === 'selected' && !linkedSelection.error);
     setDialogOpen(false);
     setViewingReport(params.get('view') === 'report' && !!linkedBrand);
     setReportTarget(params.get('view') === 'report' && linkedBrand ? { runId: linkedRun, brandId: linkedBrand } : undefined);
@@ -299,11 +303,12 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
     setStatusError(''); setPreview(undefined); setPreviewRequested(false);
     setSelection({ runId, brandId: String(id), storageError: false });
     if (String(id) === brandId && !cached?.saved_report) setStatusVersion((value) => value + 1);
+    // The address remembers the open report and the ticked brands, so a reload or a shared link comes back here.
+    setParams({ run: runId, brand: String(id), view: 'report', ...(batchIds.length > 0 && batchIds.length <= 50 && { brands: batchIds.join(',') }) });
   }
 
   function returnToBrands() {
-    setReportTarget(undefined);
-    setViewingReport(false);
+    setParams({}, { replace: true });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 

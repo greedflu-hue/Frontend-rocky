@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, Outlet, Route, Routes } from 'react-router-dom';
 import { api, post, type User } from './api';
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { RetroLayout } from './components/RetroLayout';
 import { errorMessage } from './lib/presentation';
 import { LoginPage } from './pages/LoginPage';
@@ -24,7 +25,7 @@ const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) =
 
 export function App() {
   return <Routes>
-    <Route path="/line-share" element={<Suspense fallback={null}><LineSharePage /></Suspense>} />
+    <Route path="/line-share" element={<PageErrorBoundary><Suspense fallback={null}><LineSharePage /></Suspense></PageErrorBoundary>} />
     <Route path="*" element={<AuthenticatedApp />} />
   </Routes>;
 }
@@ -78,7 +79,7 @@ function AuthenticatedApp() {
   if (!user) return <LoginPage onLogin={setUser} registrationEnabled={registrationEnabled} />;
 
   return <Routes>
-    <Route element={<RetroLayout user={user} onLogout={() => void logout()} error={error}><Suspense fallback={<PageLoading />}><Outlet /></Suspense></RetroLayout>}>
+    <Route element={<RetroLayout user={user} onLogout={() => void logout()} error={error}><PageErrorBoundary><Suspense fallback={<PageLoading />}><Outlet /></Suspense></PageErrorBoundary></RetroLayout>}>
       <Route path="/" element={<HomePage />} />
       <Route path="/clip-report" element={<ClipReportPage />} />
       <Route path="/compare" element={<ComparePage />} />
