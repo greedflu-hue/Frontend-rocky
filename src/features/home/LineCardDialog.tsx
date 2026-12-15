@@ -12,7 +12,7 @@ type Delivery = {
   status: 'pending' | 'accepted' | 'unknown' | 'failed'; can_retry: boolean; preview_hash: string;
 };
 type Card = {
-  title: string; subtitle: string; columns: string[]; rows: string[][]; notes: [string, string][]; footnote: string; url: string;
+  title: string; subtitle: string; columns: string[]; rows: string[][]; notes: [string, string][]; footnote: string; url: string; forward?: boolean;
 };
 type Options = {
   available: boolean; reason: string; card?: Card; preview_hash?: string;
@@ -95,6 +95,7 @@ export function LineCardDialog({ target, onClose }: { target: LineTarget | null;
           </table>
           {card.notes.map(([label, text]) => <p key={label}><small>{label}</small>{text}</p>)}
           <small>{card.footnote}</small>
+          {card.forward && <small>บนการ์ดมีปุ่ม “ส่งต่อให้เพื่อน/กลุ่ม” ผู้ที่ได้รับต่อจะเห็นตัวเลขบนการ์ดด้วย</small>}
           <a href={card.url} target="_blank" rel="noreferrer">ลิงก์ปุ่มบนการ์ด</a>
         </div>
         <label className="lux-line-field">

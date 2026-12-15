@@ -6,7 +6,20 @@ import { forwardLineCard, lineShareToken, type LineFlexMessage } from '../featur
 import type { LineDraft } from '../features/brand-summary/reportText';
 import { errorMessage } from '../lib/presentation';
 
-type SharedCard = { liff_id: string; content: LineFlexMessage; draft: LineDraft; report_url: string };
+// Comparison cards come with a draft; home-page summary cards are shown from the message itself.
+type SharedCard = { liff_id: string; content: LineFlexMessage; draft?: LineDraft; report_url?: string };
+
+function cardLines(node: unknown): string[] {
+  if (!node || typeof node !== 'object') return [];
+  const { type, text, layout, contents } = node as { type?: string; text?: string; layout?: string; contents?: unknown };
+  if (type === 'text') return text ? [text] : [];
+  if (type === 'bubble') {
+    const { header, body } = node as { header?: unknown; body?: unknown };
+    return [...cardLines(header), ...cardLines(body)];
+  }
+  const lines = (Array.isArray(contents) ? contents : [contents]).flatMap(cardLines);
+  return layout === 'horizontal' ? [lines.join(' · ')] : lines;
+}
 type LiffClient = typeof import('@line/liff').default;
 
 export function LineSharePage() {
@@ -52,10 +65,13 @@ export function LineSharePage() {
       <div className="cmp-panel">
         <h1>ส่งต่อการ์ด ShugarVibe Sight</h1>
         <p>เลือกเพื่อน กลุ่ม หรือแชตใน LINE ด้วยตัวเอง การ์ดจะส่งในนามบัญชี LINE ของคุณ ไม่ใช่ OA</p>
-        <p className="cmp-note">หน้านี้เปิดเฉพาะการ์ดสรุปที่ทีมตรวจแล้ว ไม่เปิดรายงานฉบับเต็ม วิดีโอ หรือข้อมูลบัญชี รายงานฉบับเต็มยังต้องเข้าสู่ระบบ ShugarVibe Sight</p>
+        <p className="cmp-note">หน้านี้แสดงเฉพาะข้อมูลบนการ์ด ไม่เปิดรายงานฉบับเต็ม วิดีโอ หรือข้อมูลบัญชี รายงานฉบับเต็มยังต้องเข้าสู่ระบบ ShugarVibe Sight</p>
         {error && <Notice>{error}</Notice>}
         {!error && status === 'loading' && <p role="status">กำลังตรวจการ์ดและเปิด LINE</p>}
-        {data && <LineCard draft={data.draft} reportUrl={data.report_url} />}
+        {data?.draft && data.report_url ? <LineCard draft={data.draft} reportUrl={data.report_url} />
+          : data && <ul className="grid gap-1 border border-line p-3 text-sm">
+            {cardLines(data.content.contents).map((line, index) => <li key={index}>{line}</li>)}
+          </ul>}
         <div className="cmp-actions">
           {status === 'login' && <button className="btn btn--primary" type="button"
             onClick={() => client?.login({ redirectUri: window.location.href })}>เข้าสู่ระบบ LINE เพื่อเลือกผู้รับ</button>}
