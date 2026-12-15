@@ -3,6 +3,7 @@ import { api, post } from '../../api';
 import { errorMessage } from '../../lib/presentation';
 import { homeInsightSource, homeInsightStatus } from './homeInsightStatus';
 import { Select } from '../../components/Select';
+import { featuredBrands as featured } from '../../lib/featuredBrands';
 
 type Brand = {
   brand_id: number; brand_name: string; fingerprint: string | null;
@@ -10,11 +11,6 @@ type Brand = {
   highlight: string; source_label: string;
 };
 type Overview = { brands: Brand[]; model: string; max_output_tokens: number };
-const featured = [
-  'skintificth', 'her hyness', 'jungsaemmool', 'oukeya', 'time phoria', '3ce',
-  'mediheal', 'thedailypal', 'torriden thailand', 'cosrx thailand official',
-];
-
 export function HomeInsightManagement() {
   const [open, setOpen] = useState(false);
   const [overview, setOverview] = useState<Overview>();
