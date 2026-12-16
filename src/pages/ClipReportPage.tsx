@@ -20,6 +20,9 @@ type Brand = { id: number; name: string };
 type ReportClip = Observation & { has_video: boolean; analysis: { text: string; model: string; lazy_viewer: LazyViewerGuess | null } | null };
 type BrandReport = { brand: Brand; run_id: string | null; run_date: string | null; clips: ReportClip[] };
 
+/** Report lines often start with their own list mark, which reads as noise inside a cell. */
+const unmarked = (text: string) => text.replace(/^[ \t]*[·•*\-–][ \t]+/gm, '');
+
 function ProductDetails({ clip }: { clip: ReportClip }) {
   // Same panel as the clip page; the text block below is for clips saved before products were collected.
   const field = clip.fields.find((item) => /สินค้า|product/i.test(item.label));
@@ -41,8 +44,8 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
   const dialog = useRef<HTMLDialogElement>(null);
   const analysis = clipAnalysis(clip.analysis?.text || '');
   const sections = [
-    ['สรุปและธีม', analysis.summary], ['Hook ต้นคลิป', analysis.hook],
-    ['จุดเด่น', analysis.highlights], ['ไอเดียต่อยอด', analysis.idea],
+    ['สรุปและธีม', analysis.summary], ['Hook ต้นคลิป', unmarked(analysis.hook)],
+    ['จุดเด่น', unmarked(analysis.highlights)], ['ไอเดียต่อยอด', analysis.idea],
   ];
 
   useLayoutEffect(() => {
@@ -143,10 +146,11 @@ export function ClipReportPage() {
   }, [selected]);
 
   const current = data && String(data.brand.id) === selected ? data : undefined;
+  // A column that would read "not assessed" on every row is left out.
+  const hasWatch = !!current?.clips.some((clip) => clip.analysis?.lazy_viewer);
   return <div className="home-wrap clip-report-page">
     <header className="clip-report__header">
-      <div><span className="eyebrow">BRAND INTELLIGENCE · CLIP REPORT</span>
-        <h1>Clip Report</h1>
+      <div><h1>Clip Report</h1>
         <p>สำรวจคลิปและบทวิเคราะห์ของ 10 แบรนด์หลักในที่เดียว</p></div>
       <div className="clip-report__picker">
         <label htmlFor="clip-report-brand">เลือกแบรนด์</label>
@@ -170,28 +174,28 @@ export function ClipReportPage() {
     {current && <>
       <section className="clip-report__overview" aria-labelledby="clip-report-overview-heading">
         <div className="clip-report__section-head">
-          <div><span className="eyebrow">01 · BRAND OVERVIEW</span>
+          <div>
             <h2 id="clip-report-overview-heading">คลิปของ {current.brand.name}</h2>
             <p>{current.run_date ? `รอบที่เสร็จล่าสุด ${formatDate(current.run_date)}` : 'ยังไม่มีรอบที่เสร็จแล้ว'}
-              {' · '}แสดงอันดับต้นทาง 1–5 ที่มีข้อมูล ไม่ใช่อันดับที่คำนวณใหม่</p></div>
+              {' · '}อันดับ 1–5 จากต้นทาง</p></div>
           <span className="clip-report__count">{current.clips.length} / 5 คลิป</span>
         </div>
         {current.clips.length ? <>
         <div className="clip-report__comparison">
           <div className="clip-report__comparison-heading">
             <h3>เปรียบเทียบคลิป</h3>
-            <p>ตัวเลขจากรอบเดียวกัน · เวลาดูต่อคลิป Hook และจุดเด่นเป็นการประเมินของ AI ไม่ใช่เวลาดูจริงจาก TikTok ควรตรวจคลิปต้นฉบับก่อนนำไปใช้</p>
+            <p>{hasWatch ? 'เวลาดู Hook' : 'Hook'} และจุดเด่นเป็นการประเมินของ AI ควรดูคลิปจริงก่อนนำไปใช้</p>
             <p className="clip-report__scroll-hint">เลื่อนตารางซ้าย–ขวาเพื่อดูข้อมูลเพิ่มเติม</p>
           </div>
           <div className="clip-report__comparison-scroll" role="region"
             aria-label="ตารางเปรียบเทียบคลิป เลื่อนแนวนอนได้" tabIndex={0}>
-            <table>
+            <table data-watch={hasWatch}>
               <caption className="sr-only">เปรียบเทียบคลิปของ {current.brand.name} จากรอบล่าสุด</caption>
               <colgroup><col className="clip-report__comparison-name" /><col className="clip-report__comparison-metric" />
                 <col className="clip-report__comparison-metric" /><col className="clip-report__comparison-metric" />
-                <col className="clip-report__comparison-watch" /><col className="clip-report__comparison-analysis" /><col className="clip-report__comparison-analysis" /></colgroup>
+                {hasWatch && <col className="clip-report__comparison-watch" />}<col className="clip-report__comparison-analysis" /><col className="clip-report__comparison-analysis" /></colgroup>
               <thead><tr><th scope="col">คลิป</th><th scope="col">ยอดวิว</th><th scope="col">ยอดขาย (ชิ้น)</th>
-                <th scope="col">รายได้ (บาท)</th><th scope="col">เวลาดูต่อคลิป · AI</th><th scope="col">Hook ต้นคลิป · AI</th><th scope="col">จุดเด่น · AI</th></tr></thead>
+                <th scope="col">รายได้ (บาท)</th>{hasWatch && <th scope="col">เวลาดูต่อคลิป · AI</th>}<th scope="col">Hook ต้นคลิป · AI</th><th scope="col">จุดเด่น · AI</th></tr></thead>
               <tbody>{current.clips.map((clip) => {
                 const analysis = clipAnalysis(clip.analysis?.text || '');
                 const guess = clip.analysis?.lazy_viewer;
@@ -199,40 +203,32 @@ export function ClipReportPage() {
                 return <tr key={clip.id}>
                   <th scope="row"><button type="button" className="clip-report__comparison-clip"
                     onClick={() => setActiveClip(clip)}>
-                    <span>CLIP {String(clip.clip_rank).padStart(2, '0')}</span>
-                    <strong>{clip.title || 'คลิปไม่มีชื่อ'}</strong>
-                    <ClipMeta clip={clip} />
-                    <small>ดูรายละเอียด ↗</small>
+                    <ClipCover item={clip} className="clip-report__cover clip-report__thumb" />
+                    <span className="clip-report__comparison-about">
+                      <span className="clip-report__comparison-rank">CLIP {String(clip.clip_rank).padStart(2, '0')}</span>
+                      <strong>{clip.title || 'คลิปไม่มีชื่อ'}</strong>
+                      <ClipMeta clip={clip} />
+                      <small>ดูรายละเอียด ↗</small>
+                    </span>
                   </button></th>
                   <td>{amount(clip.views, 'วิว')}</td><td>{amount(clip.sales, 'ชิ้น')}</td><td>{amount(clip.revenue)}</td>
-                  <td>{guess ? <><strong>{watchedText(guess.seconds, clip.duration_seconds)}</strong>
+                  {hasWatch && <td>{guess ? <><strong>{watchedText(guess.seconds, clip.duration_seconds)}</strong>
                     <div className="clip-report__comparison-text">{guess.reason}</div>
-                    <span className="clip-meta">อยากซื้อ {guess.buy}/10</span></> : <div className="clip-report__comparison-text">ยังไม่มีการประเมิน</div>}</td>
-                  <td><div className="clip-report__comparison-text">{analysis.hook || missing}</div></td>
-                  <td><div className="clip-report__comparison-text">{analysis.highlights || missing}</div></td>
+                    <span className="clip-meta">อยากซื้อ {guess.buy}/10</span></> : <div className="clip-report__comparison-text">ยังไม่มีการประเมิน</div>}</td>}
+                  <td><div className="clip-report__comparison-text">{unmarked(analysis.hook) || missing}</div></td>
+                  <td><div className="clip-report__comparison-text">{unmarked(analysis.highlights) || missing}</div></td>
                 </tr>;
               })}</tbody>
             </table>
           </div>
-          <p className="clip-report__comparison-note">ข้อความอาจแสดงเพียงบางส่วน กดชื่อคลิปเพื่อดูบทวิเคราะห์เพิ่มเติม · ไม่เรียก AI เพิ่ม</p>
+          <p className="clip-report__comparison-note">กดที่คลิปเพื่ออ่านบทวิเคราะห์เต็ม</p>
         </div>
-        <div className="clip-report__strip" role="region" aria-label="คลิปของแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
-          <ol>{current.clips.map((clip) => <li key={clip.id}>
-            <button type="button" className="clip-report__tile" onClick={() => setActiveClip(clip)}
-              aria-label={`ดูรายละเอียดคลิป ${clip.clip_rank} ${clip.title || 'คลิปไม่มีชื่อ'}`}>
-              <ClipCover item={clip} className="clip-report__cover" />
-              <span className="clip-report__tile-rank">{String(clip.clip_rank).padStart(2, '0')}
-                {clip.is_ad && <> <span className="clip-meta__ad">โฆษณา</span></>}</span>
-              <span className="clip-report__tile-title">{clip.title || 'คลิปไม่มีชื่อ'}</span>
-              <span className="clip-report__tile-view">{amount(clip.views, 'วิว')} · {amount(clip.sales, 'ชิ้น')}</span>
-            </button>
-          </li>)}</ol>
-        </div></> : <p className="clip-report__empty">ยังไม่มีคลิปอันดับ 1–5 ในรอบที่เสร็จแล้วของแบรนด์นี้</p>}
+</> : <p className="clip-report__empty">ยังไม่มีคลิปอันดับ 1–5 ในรอบที่เสร็จแล้วของแบรนด์นี้</p>}
       </section>
       {!!current.clips.length && <section className="clip-report__details" aria-labelledby="clip-report-details-heading">
-        <div className="clip-report__section-head"><div><span className="eyebrow">02 · CLIP BREAKDOWN</span>
+        <div className="clip-report__section-head"><div>
           <h2 id="clip-report-details-heading">เจาะรายละเอียดแต่ละคลิป</h2>
-          <p>บทวิเคราะห์มาจากรายงาน Gemini ที่บันทึกไว้ของรอบนี้ ไม่เรียก AI เพิ่ม</p></div></div>
+          <p>บทวิเคราะห์จากรายงาน Gemini ของรอบนี้</p></div></div>
         <ol>{current.clips.map((clip) => {
           const summary = clipAnalysis(clip.analysis?.text || '').summary;
           return <li key={clip.id} className="clip-report__row">
