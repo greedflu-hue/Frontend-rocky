@@ -35,6 +35,10 @@
 
   --font-sans: "Leelawadee UI", Tahoma, Arial, sans-serif;
   --font-count: Arial, sans-serif;
+
+  /* Thai needs more room than Latin: nothing meant to be read goes under 14px. */
+  --text-xs: .875rem;
+  --text-sm: .9375rem;
 }
 
 @layer base {

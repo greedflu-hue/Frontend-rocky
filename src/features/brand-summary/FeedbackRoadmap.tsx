@@ -19,7 +19,7 @@ export function FeedbackRoadmap({ reportId }: { reportId?: string }) {
           <div><strong>{title}</strong><span className="sum-muted">{detail}</span></div>
         </li>)}
       </ol>
-      <p className="sum-muted mono" style={{ marginTop: 16, fontSize: '.8rem' }}>
+      <p className="sum-muted mono" style={{ marginTop: 16, fontSize: '.875rem' }}>
         การเก็บข้อมูลอัตโนมัติต้องเปิด tracking worker แยกไว้ต่อเนื่อง; หากเครื่องหยุดจะไม่มี snapshot ย้อนหลัง
       </p>
       <Link to={reportId ? `/tracking?report=${reportId}` : '/tracking'} className="btn btn--primary">{reportId ? 'ลองทำตามรายงานนี้' : 'ไปหน้าติดตามคลิป'}</Link>

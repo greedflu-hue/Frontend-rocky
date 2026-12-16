@@ -35,7 +35,7 @@ export function ClipFilters(props: ClipFiltersProps) {
       {(draft || query) && <button type="button" className="p-[5px] text-link hover:underline" onClick={clearSearch}>ล้าง</button>}
       <Button type="submit">ค้นหา</Button>
     </form>
-    <div className="inline-flex items-center gap-2 text-[.88rem]">
+    <div className="inline-flex items-center gap-2 text-sm">
       <label className="block font-[650]" htmlFor="brand">แบรนด์</label>
       <Select className={`${controlStyles} max-w-[min(260px,58vw)]`} id="brand" value={brand} onChange={(event) => onBrandChange(event.target.value)}>
         <option value="">ทุกแบรนด์</option>

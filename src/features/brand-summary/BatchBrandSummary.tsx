@@ -187,7 +187,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
     <div className="sum-box">
       <SummaryModelSelector models={models} model={model} error={modelsError}
         disabled={busy || tracked.length > 0 || !!actionError} onChange={onModelChange} onRetry={onModelsRetry} />
-      {tracked.length > 0 && <p className="mono" style={{ fontSize: '.8rem' }}>เปลี่ยนโมเดลไม่ได้ขณะติดตามงานชุดนี้</p>}
+      {tracked.length > 0 && <p className="mono" style={{ fontSize: '.875rem' }}>เปลี่ยนโมเดลไม่ได้ขณะติดตามงานชุดนี้</p>}
     </div>
     {brands.length > 50 && <Notice>เลือกได้ไม่เกิน 50 แบรนด์ต่อครั้ง</Notice>}
     {actionError && <Notice>{actionError}</Notice>}
@@ -205,8 +205,8 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
           <span style={{ width: `${finished / tracked.length * 100}%` }} />
         </div>
       </div>
-      <p className="mono" style={{ fontSize: '.8rem' }}>สำเร็จ {completed} · ไม่สำเร็จ {failed} · แถบแสดงจำนวนงานที่สิ้นสุด ไม่ใช่เปอร์เซ็นต์ของแต่ละงาน</p>
-      <p className="mono" style={{ fontSize: '.8rem' }}>Worker ทำทีละแบรนด์ และพักอย่างน้อย 15 วินาทีระหว่างงาน</p>
+      <p className="mono" style={{ fontSize: '.875rem' }}>สำเร็จ {completed} · ไม่สำเร็จ {failed} · แถบแสดงจำนวนงานที่สิ้นสุด ไม่ใช่เปอร์เซ็นต์ของแต่ละงาน</p>
+      <p className="mono" style={{ fontSize: '.875rem' }}>Worker ทำทีละแบรนด์ และพักอย่างน้อย 15 วินาทีระหว่างงาน</p>
     </div>}
     {model && brands.length <= 50 && <ul className="sum-checks">
       {checks.map((item) => {
@@ -220,10 +220,10 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
             </div>
             {item.job?.message && <span className="sum-muted" style={{ overflowWrap: 'anywhere' }}>{item.job.message}</span>}
             {item.pollError && <Notice tone="warn">{item.pollError}</Notice>}
-            {item.phase === 'ready' && item.preview && <span className="mono" style={{ fontSize: '.8rem' }}>
+            {item.phase === 'ready' && item.preview && <span className="mono" style={{ fontSize: '.875rem' }}>
               {item.preview.clip_count} คลิป · วิเคราะห์แล้ว {item.preview.analyzed_clip_count} · {!!item.preview.team_result_count && `ผลทดลองของทีม ${item.preview.team_result_count} คลิป · `}{item.preview.model} · output รวม thinking สูงสุด {item.preview.max_output_tokens.toLocaleString()} tokens
             </span>}
-            {item.preview?.warnings.map((warning) => <span className="mono" style={{ fontSize: '.8rem' }} key={warning}>{warning}</span>)}
+            {item.preview?.warnings.map((warning) => <span className="mono" style={{ fontSize: '.875rem' }} key={warning}>{warning}</span>)}
           </div>
           {(item.savedReport || item.job) && <button type="button" className="btn" disabled={busy} onClick={() => item.savedReport ? onViewReport(item.brand.id) : onOpenBrand(item.brand.id)}>
             {item.savedReport && <FileText aria-hidden="true" size={16} />}

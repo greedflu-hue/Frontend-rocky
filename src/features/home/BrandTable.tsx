@@ -88,8 +88,8 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
         <th scope="col" className="lux-rank-head"><span className="sr-only">ลำดับ</span>#</th>
         <SortHeader label="แบรนด์" column="name" sort={sort} onSort={onSort} hint="เรียงตามชื่อแบรนด์" />
         <SortHeader label="วิวเฉลี่ย/คลิป" column="views" sort={sort} onSort={onSort} align="end" />
-        <SortHeader label="ยอดขายรวม" column="sales" sort={sort} onSort={onSort} align="end" />
-        <SortHeader label="รายได้รวม" column="revenue" sort={sort} onSort={onSort} align="end" hint="เรียงตามรายได้รวมของคลิปในรอบล่าสุด" />
+        <SortHeader label="ยอดขายรวม (ชิ้น)" column="sales" sort={sort} onSort={onSort} align="end" />
+        <SortHeader label="รายได้รวม (บาท)" column="revenue" sort={sort} onSort={onSort} align="end" hint="เรียงตามรายได้รวมของคลิปในรอบล่าสุด" />
         <SortHeader label="ความยาวคลิปเฉลี่ย" column="seconds" sort={sort} onSort={onSort} align="end" hint="เรียงตามความยาวคลิปเฉลี่ย (ไม่ใช่เวลาที่คนดู)" />
         <SortHeader label="วิเคราะห์แล้ว" column="coverage" sort={sort} onSort={onSort} hint="เรียงตามสัดส่วนคลิปที่วิเคราะห์แล้ว" />
         <th scope="col">จุดเด่นแบรนด์</th>

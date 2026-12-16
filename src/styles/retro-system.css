@@ -29,7 +29,7 @@
   border: var(--rule-w, 3px) dashed var(--rule, var(--ink)); border-radius: 50%; background: var(--yellow); transform: rotate(-8deg);
 }
 .retro .system-missing__art span { font: 2.5rem/1.2 var(--font-display); }
-.retro .system-missing__art strong { font: 700 .75rem/1.4 var(--font-mono); }
+.retro .system-missing__art strong { font: 700 .875rem/1.4 var(--font-mono); }
 
 .retro .confirm-dialog {
   box-sizing: border-box; width: min(94vw, 520px); max-width: none; max-height: 90dvh;
@@ -40,7 +40,7 @@
 .retro .confirm-dialog__titlebar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 34px; padding: 3px 4px 3px 10px; background: linear-gradient(90deg, #16346b, #6689bd);
-  color: #fff; font-size: .9375rem; font-weight: 700; line-height: 1.3;
+  color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.3;
 }
 .retro .confirm-dialog__close, .retro .confirm-dialog__button {
   border: 2px solid; border-color: #fff #555 #555 #fff; border-radius: 0;
@@ -55,7 +55,7 @@
 .retro .confirm-dialog__extra { margin-top: 12px; }
 .retro .confirm-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 20px 20px; }
 .retro .confirm-dialog__button {
-  min-height: 44px; min-width: 112px; padding: 8px 14px; font-size: .9375rem; font-weight: 700;
+  min-height: 44px; min-width: 112px; padding: 8px 14px; font-size: 1rem; font-weight: 700;
   box-shadow: var(--shadow-sm); transition: transform .08s ease;
 }
 .retro .confirm-dialog__close:active { border-color: #555 #fff #fff #555; }

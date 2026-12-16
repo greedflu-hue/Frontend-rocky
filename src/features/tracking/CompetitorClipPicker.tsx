@@ -4,6 +4,7 @@ import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { amount } from '../../lib/clipMetrics';
+import { ClipMeta } from '../clips/ClipMeta';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import type { CompetitorClip, CompetitorClipPage } from './tracking';
 import { Select } from '../../components/Select';
@@ -93,9 +94,10 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
                 aria-label={`เปรียบเทียบ ${clip.brand} ${clip.title || clip.video_id}`} />
               เทียบ
             </label>
-            <span className="rounded-full bg-canvas px-2 py-1 text-[11px] font-bold text-muted">{clip.brand}</span>
+            <span className="rounded-full bg-canvas px-2 py-1 text-xs font-bold text-muted">{clip.brand}</span>
           </div>
           <p className="mt-2 line-clamp-2 text-sm font-extrabold">{clip.title || `คลิป ${clip.video_id}`}</p>
+          <ClipMeta clip={clip} />
           <p className="mt-1 text-xs text-muted">{clip.creator || 'ไม่ทราบครีเอเตอร์'} · เก็บข้อมูล {formatDate(clip.taken_at)}</p>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
             <div><dt className="text-muted">ยอดวิว</dt><dd className="font-bold">{amount(clip.views, 'วิว')}</dd></div>
@@ -106,7 +108,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
             {clip.already_tracked
               ? <span className="text-xs font-bold text-muted">ติดตามอยู่แล้ว</span>
               : <Button variant="primary" onClick={() => onChoose(clip)}>ใช้เป็น baseline</Button>}
-            {!clip.tiktok_url && <span className="text-[11px] text-muted">ไม่มีลิงก์เต็มในข้อมูลเดิม</span>}
+            {!clip.tiktok_url && <span className="text-xs text-muted">ไม่มีลิงก์เต็มในข้อมูลเดิม</span>}
           </div>
         </li>;
       })}
@@ -117,7 +119,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
         <caption className="px-3 py-2 text-left font-extrabold">เปรียบเทียบข้อมูลล่าสุด · เวลาที่เก็บอาจต่างกัน</caption>
         <thead className="bg-canvas text-muted"><tr>
           <th className="p-2">แบรนด์ / คลิป</th><th className="p-2">เก็บเมื่อ</th>
-          <th className="p-2">วิว</th><th className="p-2">ขาย</th><th className="p-2">รายได้</th>
+          <th className="p-2">วิว</th><th className="p-2">ยอดขาย (ชิ้น)</th><th className="p-2">รายได้ (บาท)</th>
         </tr></thead>
         <tbody>{compared.map((clip) => <tr key={clip.clip_id} className="border-t border-line">
           <td className="p-2"><span className="font-bold">{clip.brand}</span><br />{clip.title || clip.video_id}</td>

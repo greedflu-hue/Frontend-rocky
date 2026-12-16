@@ -448,7 +448,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
               <span className={`tag ${job.ready_to_share ? 'tag--sage' : 'tag--mustard'}`}>{job.ready_to_share ? 'พร้อมแชร์' : 'รอตรวจ'}</span>
               {job.favorite && <span className="tag tag--top">รายการโปรด</span>}
             </div>
-            <p className="mono" style={{ fontSize: '.8rem' }}>สร้าง {formatDate(job.created_at)} · {job.model}</p>
+            <p className="mono" style={{ fontSize: '.875rem' }}>สร้าง {formatDate(job.created_at)} · {job.model}</p>
             <div className="cmp-actions" style={{ marginTop: 0 }}>
               <button type="button" className="btn" onClick={() => openReport(job)}>เปิดงานและรายงาน</button>
               {operator && ['complete', 'failed'].includes(job.status) && <button type="button" className="btn"

@@ -182,8 +182,8 @@ export function ClipReportPage() {
               <colgroup><col className="clip-report__comparison-name" /><col className="clip-report__comparison-metric" />
                 <col className="clip-report__comparison-metric" /><col className="clip-report__comparison-metric" />
                 <col className="clip-report__comparison-analysis" /><col className="clip-report__comparison-analysis" /></colgroup>
-              <thead><tr><th scope="col">คลิป</th><th scope="col">ยอดวิว</th><th scope="col">ยอดขาย</th>
-                <th scope="col">รายได้</th><th scope="col">Hook ต้นคลิป · AI</th><th scope="col">จุดเด่น · AI</th></tr></thead>
+              <thead><tr><th scope="col">คลิป</th><th scope="col">ยอดวิว</th><th scope="col">ยอดขาย (ชิ้น)</th>
+                <th scope="col">รายได้ (บาท)</th><th scope="col">Hook ต้นคลิป · AI</th><th scope="col">จุดเด่น · AI</th></tr></thead>
               <tbody>{current.clips.map((clip) => {
                 const analysis = clipAnalysis(clip.analysis?.text || '');
                 const missing = clip.analysis ? 'ไม่พบส่วนนี้ในรายงาน' : 'ยังไม่มีบทวิเคราะห์';

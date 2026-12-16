@@ -49,7 +49,7 @@ export function ClipObservations({ observations, onRetryLink }: {
   return (
     <section className={panelStyles}>
       <h2 className="px-[18px] py-3.5 text-[1.15rem] font-[750]">สถิติตามรอบ</h2>
-      <DataTable headings={['วันที่ดึง', 'แบรนด์', 'ยอดวิว', 'ยอดขาย', 'รายได้']}>
+      <DataTable headings={['วันที่ดึง', 'แบรนด์', 'ยอดวิว', 'ยอดขาย (ชิ้น)', 'รายได้ (บาท)']}>
         {observations.map((item) => (
           <tr key={item.id}>
             <td>{formatDate(item.taken_at)}</td>

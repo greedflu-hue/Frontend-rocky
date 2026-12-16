@@ -1,6 +1,7 @@
 import { ChartNoAxesCombined, ExternalLink, Trash2 } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { amount } from '../../lib/clipMetrics';
+import { ClipMeta } from '../clips/ClipMeta';
 import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { TikTokThumbnail } from './TikTokThumbnail';
@@ -53,6 +54,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         <div className="min-w-0">
           <h2 id={compact ? 'preview-title' : 'detail-heading'} className="break-words text-xl font-extrabold">{postTitle(item)}</h2>
           <p className="mt-1 text-xs text-muted">{item.url.match(/tiktok\.com\/(@[^/]+)/i)?.[1] ?? `TikTok · ${item.video_id}`}</p>
+          <ClipMeta clip={item} />
           {item.kol_name && <p className="mt-1 text-xs font-bold text-link">KOL/ช่อง · {item.kol_name}</p>}
         </div>
       </div>
@@ -67,6 +69,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
       {item.competitor_baseline && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="baseline คลิปคู่แข่ง">
         <p className="text-xs font-bold text-link">BASELINE คู่แข่ง · {item.competitor_baseline.brand} · เก็บ {formatDate(item.competitor_baseline.taken_at)}</p>
         <h3 className="mt-1 font-extrabold">{item.competitor_baseline.title || `คลิป ${item.competitor_baseline.video_id}`}</h3>
+        <ClipMeta clip={item.competitor_baseline} />
         <p className="mt-1 text-xs leading-5 text-muted">ยอดคู่แข่งเป็น snapshot ตอนเลือก ไม่อัปเดตอัตโนมัติ; เวลาวัดของแต่ละคลิปอาจต่างกัน</p>
         <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div><dt className="text-xs text-muted">วิวคู่แข่งตอนเลือก</dt><dd className="mt-1 font-bold">{amount(item.competitor_baseline.views, 'วิว')}</dd></div>

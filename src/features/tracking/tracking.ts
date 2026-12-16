@@ -4,11 +4,12 @@ export type SourceReport = { id: string; brand_name: string; run_id: string; cre
 export type CompetitorClip = {
   observation_id: number; clip_id: number; video_id: string; brand: string; title: string; creator: string;
   views: string; sales: string; revenue: string; taken_at: string;
-  tiktok_url: string; already_tracked: boolean;
+  tiktok_url: string; already_tracked: boolean; duration_seconds: number | null;
 };
 export type CompetitorBaseline = {
   observation_id: number; clip_id: number; video_id: string; brand: string;
   title: string; creator: string; views: string; sales: string; revenue: string; taken_at: string;
+  duration_seconds: number | null;
 };
 export type CompetitorClipPage = {
   count: number; page: number; page_size: number; brands: string[]; results: CompetitorClip[];
@@ -19,6 +20,7 @@ export type TrackingFeedback = {
 };
 export type TrackedPost = {
   id: number; url: string; title: string; video_id: string; kol_name: string; thumbnail_url: string; created_at: string;
+  duration_seconds: number | null;
   published_at: string | null; active: boolean; status: string; message: string;
   next_check_at: string; snapshots: Snapshot[]; recommendation: string; adaptation: string;
   source_report: SourceReport | null; competitor_baseline: CompetitorBaseline | null;

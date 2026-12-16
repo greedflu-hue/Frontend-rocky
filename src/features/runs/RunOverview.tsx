@@ -13,7 +13,7 @@ export function RunOverview({ featured, workerOnline, savedBrands }: { featured?
         <span className="run-overview__worker" data-online={workerOnline === true}><Radio size={15} aria-hidden="true" />{workerOnline !== undefined ? (workerOnline ? 'บอทออนไลน์' : 'บอทออฟไลน์') : 'กำลังตรวจสถานะบอท'}</span>
       </div>
       {featured ? <>
-        <div className="flex flex-wrap items-center gap-2.5"><StatusBadge state={featured.active ? featured.phase : featured.status} /><time className="text-[.8rem] text-muted" dateTime={featured.created_at}>{formatDate(featured.created_at)}</time></div>
+        <div className="flex flex-wrap items-center gap-2.5"><StatusBadge state={featured.active ? featured.phase : featured.status} /><time className="text-xs text-muted" dateTime={featured.created_at}>{formatDate(featured.created_at)}</time></div>
         <p className="min-h-[3em] py-[.7rem] text-muted wrap-anywhere" role="status">{featured.stop_requested && featured.active
           ? 'ส่งคำขอหยุดแล้ว กำลังรอให้บอทปิดงาน'
           : featured.message || (featured.active ? statusLabel(featured.phase) : statusLabel(featured.status))}</p>

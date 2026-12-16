@@ -9,7 +9,7 @@
 
 
 /* Worker state: one quiet line; only the dot carries colour. */
-.retro .track-status { margin-bottom: 8px; color: #474d5e; font-size: .9375rem; }
+.retro .track-status { margin-bottom: 8px; color: #474d5e; font-size: 1rem; }
 .retro .track-status__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 20px; }
 .retro .track-status__row > div > div { display: flex; flex-wrap: wrap; gap: 0 10px; }
 .retro .track-status__dot { flex: none; width: 10px; height: 10px; margin-top: 8px; border-radius: 50%; background: #d97706; }
@@ -29,18 +29,18 @@
 .retro.workspace-theme .tk-clip__frame > [role="img"] { background: #e3e6eb; }
 .retro .tk-clip__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s cubic-bezier(.2, 0, 0, 1); }
 .retro .tk-clip__card:hover .tk-clip__image { transform: scale(1.04); }
-.retro .tk-clip__status { position: absolute; top: 8px; left: 8px; right: 8px; width: fit-content; max-width: calc(100% - 16px); padding: 2px 8px; border-radius: 4px; background: #fff; font-size: .8125rem; overflow-wrap: anywhere; }
+.retro .tk-clip__status { position: absolute; top: 8px; left: 8px; right: 8px; width: fit-content; max-width: calc(100% - 16px); padding: 2px 8px; border-radius: 4px; background: #fff; font-size: .875rem; overflow-wrap: anywhere; }
 .retro .tk-clip__views { position: absolute; inset: auto 0 0; padding: 48px 12px 10px; color: #fff; font-size: .875rem; line-height: 1.35;
   background: linear-gradient(transparent, rgb(20 22 32 / 82%)); }
 .retro .tk-clip__views strong { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .retro .tk-clip__views > span { display: block; }
-.retro .tk-clip__track { display: grid; gap: 6px; padding: 8px 0 2px; color: #474d5e; font-size: .8125rem; }
+.retro .tk-clip__track { display: grid; gap: 6px; padding: 8px 0 2px; color: #474d5e; font-size: .875rem; }
 .retro .tk-clip__track[data-due="true"] { color: #a81c21; font-weight: 600; }
 .retro .tk-clip__line { height: 4px; overflow: hidden; border-radius: 2px; background: #dcdfe5; }
 .retro .tk-clip__line i { display: block; height: 100%; background: var(--brick); transform-origin: left; }
 .retro .tk-clip h3 { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 1rem; line-height: 1.45; overflow-wrap: anywhere; }
 .retro .tk-clip__card:hover h3 { color: var(--brick); }
-.retro .tk-clip__meta { color: #474d5e; font-size: .8125rem; overflow-wrap: anywhere; }
+.retro .tk-clip__meta { color: #474d5e; font-size: .875rem; overflow-wrap: anywhere; }
 .retro .tk-clip__external { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #a81c21; font-size: .875rem; font-weight: 600; }
 @media (max-width: 520px) { .retro .tk-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; } }
 
@@ -51,7 +51,7 @@
 .retro .track-list { margin-block: 24px 40px; }
 .retro .track-list__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
 .retro .track-list__head p { margin-top: 6px; }
-.retro .track-footnote { margin-top: 28px; font-size: .9375rem; }
+.retro .track-footnote { margin-top: 28px; font-size: 1rem; }
 .retro .track-footnote a { font-weight: 700; text-decoration: underline; }
 .retro .track-notice { margin-bottom: 20px; padding: 14px 18px; border: var(--border); background: var(--sage); box-shadow: var(--shadow-sm); }
 

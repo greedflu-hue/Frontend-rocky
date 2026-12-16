@@ -111,7 +111,7 @@ export function SelectedBrandReports({ runId, brands, loadStatus, onViewReport }
         {!canShareLink && <Notice tone="warn">
           คัดลอกได้เฉพาะข้อความ ยังไม่แนบลิงก์ localhost เพราะทีมเปิดจากเครื่องอื่นไม่ได้ ต้อง deploy เว็บ/API ด้วย HTTPS ก่อน
         </Notice>}
-        <p className="sum-muted mono" style={{ fontSize: '.8rem' }}>
+        <p className="sum-muted mono" style={{ fontSize: '.875rem' }}>
           ร่างข้อความนำยังไม่บันทึกถาวรและยังไม่ส่งเข้า LINE · หากต้องการวิเคราะห์ข้ามแบรนด์ให้ใช้เมนูบทวิเคราะห์รวม ส่วน Flex Message ยังไม่เชื่อมต่อ
         </p>
         {copyError && <Notice>{copyError}</Notice>}
