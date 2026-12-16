@@ -1,5 +1,5 @@
 import { ArrowUpRight, X } from 'lucide-react';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { Observation, Product } from '../../api';
 import { amount } from '../../lib/clipMetrics';
 import { panelStyles, textLinkStyles } from '../../components/uiStyles';
@@ -9,24 +9,49 @@ const figureLabels: [keyof Product, string][] = [
 ];
 
 /** The product sold in the clip, from the newest run that read it. */
+/** Puts the open card under the product box, or above it when there is no room; phones keep it centred. */
+function placeBeside(card: HTMLElement) {
+  if (window.innerWidth < 640) { card.style.margin = card.style.inset = ''; return; }
+  const box = card.parentElement!.getBoundingClientRect();
+  const below = box.bottom + 6;
+  const top = below + card.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, box.top - card.offsetHeight - 6);
+  const left = Math.max(8, Math.min(box.left, window.innerWidth - card.offsetWidth - 8));
+  Object.assign(card.style, { margin: '0', inset: 'auto', left: `${left}px`, top: `${top}px` });
+}
+
 export function ProductPanel({ observations }: { observations: Observation[] }) {
   const popover = useId();
+  const card = useRef<HTMLDivElement>(null);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  function show(open: boolean) {
+    window.clearTimeout(timer.current);
+    card.current?.togglePopover(open);
+    if (open && card.current) placeBeside(card.current);
+  }
+  // A short wait both ways, so passing over the box does nothing and the pointer can travel into the card.
+  function hover(event: { pointerType: string }, open: boolean) {
+    if (event.pointerType !== 'mouse') return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => show(open), open ? 300 : 200);
+  }
   const product = observations.find((item) => item.product)?.product;
   if (!product) return null;
   const figures = figureLabels.filter(([key]) => product[key]);
   const metrics = Object.entries(product.metrics);
   const attributes = Object.entries(product.attributes);
-  return <section className={`${panelStyles} flex items-start gap-3.5 p-[18px]`} aria-labelledby="product-title">
+  return <section className={`${panelStyles} flex items-start gap-3.5 p-[18px]`} aria-labelledby="product-title"
+    onPointerEnter={(event) => hover(event, true)} onPointerLeave={(event) => hover(event, false)}>
     {product.image_url && <img className="size-20 shrink-0 rounded-lg border border-line object-cover" src={product.image_url}
       alt="" loading="lazy" referrerPolicy="no-referrer" />}
     <div className="grid min-w-0 justify-items-start gap-1">
       <h2 id="product-title" className="text-[1.15rem] font-[750]">สินค้าในคลิป</h2>
       <p className="line-clamp-2 font-bold" title={product.name}>{product.name}</p>
       {product.price && <p className="text-sm text-muted">{amount(product.price)}</p>}
-      <button type="button" className={`${textLinkStyles} text-sm`} popoverTarget={popover}>ดูรายละเอียดสินค้า</button>
+      <button type="button" className={`${textLinkStyles} text-sm`} onClick={() => show(true)}>ดูรายละเอียดสินค้า</button>
     </div>
     {/* No display class on the popover itself: it would show while closed. */}
-    <div id={popover} popover="auto" aria-label="รายละเอียดสินค้า"
+    <div ref={card} id={popover} popover="auto" aria-label="รายละเอียดสินค้า"
       className="m-auto max-h-[min(640px,calc(100dvh-48px))] w-[min(520px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-line bg-white p-5 text-left shadow-xl backdrop:bg-black/40">
       <div className="grid gap-3.5">
         <div className="flex items-start justify-between gap-3">

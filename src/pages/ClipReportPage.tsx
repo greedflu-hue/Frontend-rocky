@@ -58,10 +58,12 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
 
   return <dialog ref={dialog} className="clip-report-dialog" aria-labelledby="clip-report-dialog-title"
     onKeyDownCapture={(event) => {
-      // An open popover takes Escape first.
-      if (event.key === 'Escape' && !document.fullscreenElement && !dialog.current?.querySelector(':popover-open')) {
+      if (event.key === 'Escape' && !document.fullscreenElement) {
         event.preventDefault();
-        close();
+        // An open popover takes Escape first.
+        const popover = dialog.current?.querySelector<HTMLElement>(':popover-open');
+        if (popover) popover.togglePopover(false);
+        else close();
       }
     }}
     onCancel={(event) => { event.preventDefault(); close(); }}>
