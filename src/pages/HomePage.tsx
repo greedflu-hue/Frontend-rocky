@@ -121,7 +121,7 @@ export function HomePage() {
     </div>
 
     <section className="lux-section home-wrap" aria-labelledby="brand-summary-title">
-      <SectionHead number="01" kicker="Brand summary" title="สรุปแบรนด์" id="brand-summary-title"
+      <SectionHead title="สรุปแบรนด์" id="brand-summary-title"
         aside={<div className="lux-toolbar">
           <label className="lux-search">
             <Search size={16} aria-hidden="true" />
@@ -152,7 +152,7 @@ export function HomePage() {
     </section>
 
     <section className="lux-section home-wrap" aria-labelledby="theme-summary-title">
-      <SectionHead number="02" kicker="Content patterns" title="สรุปธีมจากคลิป" id="theme-summary-title">
+      <SectionHead title="สรุปธีมจากคลิป" id="theme-summary-title">
         {themes && <>จัดกลุ่มอัตโนมัติตามวิธีเปิดคลิป จากรายงานรอบล่าสุดของ{themes.all ? 'ทุกแบรนด์' : 'แบรนด์หลัก'}
           {' · '}เข้าธีม {themes.classified_count}/{themes.clip_count} คลิป
           {themes.updated_at && <> · รอบล่าสุด {formatDate(themes.updated_at)}</>}</>}

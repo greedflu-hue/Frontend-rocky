@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { homeInsightSource } from '../brand-summary/homeInsightStatus';
 import { formatDate } from '../../lib/presentation';
 import { ProductList } from './ProductPreview';
-import { DataBar, DetailRow, SkeletonRows, SortHeader, useFlipRows, StatusPill } from './HomeParts';
+import { DataBar, DetailRow, SkeletonRows, SortHeader, SortSelect, useFlipRows, StatusPill } from './HomeParts';
 import { durationRange, durationText } from '../../lib/clipMetrics';
 import '../../styles/clip-info.css';
 import { barShare, nextSort, percent, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
@@ -80,7 +80,14 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
   const body = useFlipRows([...rows.map((brand) => brand.brand_id), open].join('|'));
   const onSort = (key: SortKey) => setSort((current) => nextSort(current, key, key === 'name' ? 'asc' : 'desc'));
 
-  return <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
+  // The "main brand" tag only says something when other brands are on screen with them.
+  const mixed = brands.some((brand) => featuredRank(brand.brand_name) < 0);
+
+  return <><SortSelect sort={sort} onChange={setSort} columns={[
+    { key: 'name', label: 'ชื่อแบรนด์', first: 'asc' }, { key: 'views', label: 'วิวเฉลี่ย/คลิป' }, { key: 'sales', label: 'ยอดขายรวม' },
+    { key: 'revenue', label: 'รายได้รวม' }, { key: 'seconds', label: 'ความยาวคลิปเฉลี่ย' }, { key: 'coverage', label: 'วิเคราะห์แล้ว' },
+  ]} />
+  <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
     <table className="lux-table lux-brand-table">
       <caption className="sr-only">สรุปแบรนด์: ยอดวิวเฉลี่ย ยอดขายรวม รายได้รวม ความยาวคลิปเฉลี่ย ความครอบคลุมของบทวิเคราะห์ และจุดเด่น กดแถวเพื่อดูไอเดียและคลิปอ้างอิง</caption>
       <colgroup><col className="c-rank" /><col className="c-brand" /><col className="c-num" /><col className="c-num" /><col className="c-num" /><col className="c-num" />
@@ -112,7 +119,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
               <td className="lux-rank">{String(index + 1).padStart(2, '0')}</td>
               <th scope="row" className="lux-brand">
                 <span className="lux-brand__name">{brand.brand_name}</span>
-                {featured && <span className="lux-tag lux-tag--gold" title="แบรนด์หลักที่ทีมติดตาม">หลัก</span>}
+                {featured && mixed && <span className="lux-tag lux-tag--gold" title="แบรนด์หลักที่ทีมติดตาม">หลัก</span>}
                 <span className="lux-brand__meta">{brand.run_date ? `รอบ ${formatDate(brand.run_date)}` : 'ยังไม่มีรอบที่เสร็จ'}</span>
                 {!quietStatuses.includes(rowStatus(brand)) && <StatusPill status={rowStatus(brand)} />}
               </th>
@@ -125,7 +132,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
               <td className="lux-metric" data-align="end" data-label="ยอดขายรวม">
                 <strong title={brand.sales_total?.toLocaleString('th-TH')}>{shortNumber(brand.sales_total)}{brand.sales_total != null && <span className="lux-unit"> ชิ้น</span>}</strong>
                 {brand.brand_id === leaderSales && <span className="lux-crown">สูงสุด</span>}
-                <DataBar share={barShare(brand.sales_total, maxSales)} tone="gold" />
+                <DataBar share={barShare(brand.sales_total, maxSales)} />
                 <small>{conversion(brand) ?? `จาก ${brand.sales_count}/${brand.clip_count} คลิป`}</small>
               </td>
               <td className="lux-metric" data-align="end" data-label="รายได้รวม">
@@ -139,9 +146,8 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                 <small>จาก {brand.seconds_count ?? 0}/{brand.clip_count} คลิป</small>
               </td>
               <td className="lux-cover" data-label="วิเคราะห์แล้ว">
-                <span className="lux-ring" style={{ '--p': coverage } as CSSProperties}
-                  role="img" aria-label={`วิเคราะห์แล้ว ${coverage}%`}><span>{coverage}%</span></span>
-                <small>{brand.analyzed_count}/{brand.clip_count} คลิป</small>
+                <strong data-partial={coverage < 100}>{brand.analyzed_count}/{brand.clip_count} คลิป</strong>
+                {coverage < 100 && <small>วิเคราะห์แล้ว {coverage}%</small>}
               </td>
               <td className="lux-text" data-label="จุดเด่นแบรนด์">
                 {profile?.character ? <><p className="lux-clamp">{phrases(profile.character)}</p>
@@ -219,7 +225,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
         })}
       </tbody>
     </table>
-  </div>;
+  </div></>;
 }
 
 /** Items sold per 1,000 views, only when every clip has both numbers so the ratio is not skewed. */

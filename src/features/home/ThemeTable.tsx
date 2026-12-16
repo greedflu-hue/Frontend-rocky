@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDate, formatDay } from '../../lib/presentation';
 import { themeIdeaBlocks } from '../clips/clipAnalysis';
-import { DataBar, DetailRow, SkeletonRows, SortHeader, useFlipRows } from './HomeParts';
+import { DataBar, DetailRow, SkeletonRows, SortHeader, SortSelect, useFlipRows } from './HomeParts';
 import { barShare, nextSort, shortNumber, sortRows, type SortState } from './homeTable';
 
 type ThemeSource = {
@@ -35,7 +35,10 @@ export function ThemeTable({ themes, loading }: { themes: HomeTheme[]; loading: 
   const body = useFlipRows([...rows.map((theme) => theme.key), open].join('|'));
   const onSort = (key: SortKey) => setSort((current) => nextSort(current, key, key === 'name' ? 'asc' : 'desc'));
 
-  return <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปธีมจากคลิป เลื่อนแนวนอนได้" tabIndex={0}>
+  return <><SortSelect sort={sort} onChange={setSort} columns={[
+    { key: 'name', label: 'ชื่อธีม', first: 'asc' }, { key: 'clips', label: 'จำนวนคลิป' }, { key: 'views', label: 'วิวกลาง/คลิป' },
+  ]} />
+  <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปธีมจากคลิป เลื่อนแนวนอนได้" tabIndex={0}>
     <table className="lux-table lux-theme-table">
       <caption className="sr-only">สรุปธีมตามวิธีเปิดคลิป: จำนวนคลิปและแบรนด์ ยอดวิวกลางต่อคลิป ตัวอย่าง Hook จริง และไอเดียที่ลองทำต่อได้ กดแถวเพื่อดูหลักฐาน</caption>
       <colgroup><col className="c-rank" /><col className="c-theme" /><col className="c-reach" /><col className="c-num" />
@@ -71,7 +74,7 @@ export function ThemeTable({ themes, loading }: { themes: HomeTheme[]; loading: 
               </td>
               <td className="lux-metric" data-align="end" data-label="วิวกลาง/คลิป">
                 <strong title={theme.median_views?.toLocaleString('th-TH')}>{shortNumber(theme.median_views)}</strong>
-                <DataBar share={barShare(theme.median_views, maxViews)} tone="gold" />
+                <DataBar share={barShare(theme.median_views, maxViews)} />
                 <small>จาก {theme.views_count}/{theme.clip_count} คลิป</small>
               </td>
               <td className="lux-text lux-text--hook" data-label="ตัวอย่าง Hook ที่ใช้จริง">{topHook
@@ -119,7 +122,7 @@ export function ThemeTable({ themes, loading }: { themes: HomeTheme[]; loading: 
         })}
       </tbody>
     </table>
-  </div>;
+  </div></>;
 }
 
 /** Clips in a theme, most viewed first; long lists show a preview and expand on demand. */
