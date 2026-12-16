@@ -264,7 +264,6 @@ export function TrackingPage({ operator }: { operator: boolean }) {
 
     {comparing && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="growth-heading">
       <div className="border-b border-line p-5 sm:p-6">
-        <p className="text-xs font-semibold tracking-wide text-link">GROWTH OVER TIME</p>
         <h2 id="growth-heading" className="mt-1 text-lg font-semibold">เปรียบเทียบการเติบโต</h2>
         <p className="mt-1 text-sm text-muted">เลือกคลิปและตัวชี้วัด เพื่อดูการเติบโตจากจุดที่เก็บได้จริง</p>
       </div>

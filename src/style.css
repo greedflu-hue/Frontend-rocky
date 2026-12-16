@@ -64,3 +64,4 @@
     @apply outline-3 outline-offset-3 outline-primary;
   }
 }
+@layer base { strong, b, th { font-weight: 600; } }

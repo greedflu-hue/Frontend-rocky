@@ -56,7 +56,7 @@ export function ProductPanel({ observations }: { observations: Observation[] }) 
   const figures = figureLabels.filter(([key]) => product[key]);
   const metrics = Object.entries(product.metrics);
   const attributes = Object.entries(product.attributes);
-  return <section className={`${panelStyles} flex items-start gap-3.5 p-[16px]`} aria-labelledby="product-title"
+  return <section className={`${panelStyles} flex items-start gap-3 p-[16px]`} aria-labelledby="product-title"
     onPointerEnter={(event) => hover(event, true)} onPointerLeave={(event) => hover(event, false)}>
     {product.image_url && <img className="size-20 shrink-0 rounded-lg border border-line object-cover" src={product.image_url}
       alt="" loading="lazy" referrerPolicy="no-referrer" />}
@@ -69,7 +69,7 @@ export function ProductPanel({ observations }: { observations: Observation[] }) 
     {/* No display class on the popover itself: it would show while closed. */}
     <div ref={card} id={popover} popover="auto" aria-label="รายละเอียดสินค้า"
       className="m-auto max-h-[min(640px,calc(100dvh-48px))] w-[min(520px,calc(100vw-32px))] overflow-y-auto rounded-2xl border border-line bg-white p-5 text-left shadow-xl backdrop:bg-black/40">
-      <div className="grid gap-3.5">
+      <div className="grid gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="grid min-w-0 gap-1">
             <p className="font-semibold">{product.name}</p>
@@ -96,7 +96,7 @@ export function ProductPanel({ observations }: { observations: Observation[] }) 
           <h3 className="text-sm font-semibold">จุดขาย</h3>
           <ul className="flex flex-wrap gap-1.5">
             {product.selling_points.map((point) => <li key={point}
-              className="rounded-full border border-line px-2.5 py-1 text-sm">{point}</li>)}
+              className="rounded-full border border-line px-3 py-1 text-sm">{point}</li>)}
           </ul>
         </div>}
         {attributes.length > 0 && <details className="text-sm">

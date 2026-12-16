@@ -13,15 +13,15 @@ export function RunOverview({ featured, workerOnline, savedBrands }: { featured?
         <span className="run-overview__worker" data-online={workerOnline === true}><Radio size={15} aria-hidden="true" />{workerOnline !== undefined ? (workerOnline ? 'บอทออนไลน์' : 'บอทออฟไลน์') : 'กำลังตรวจสถานะบอท'}</span>
       </div>
       {featured ? <>
-        <div className="flex flex-wrap items-center gap-2.5"><StatusBadge state={featured.active ? featured.phase : featured.status} /><time className="text-xs text-muted" dateTime={featured.created_at}>{formatDate(featured.created_at)}</time></div>
-        <p className="min-h-[3em] py-[.7rem] text-muted wrap-anywhere" role="status">{featured.stop_requested && featured.active
+        <div className="flex flex-wrap items-center gap-3"><StatusBadge state={featured.active ? featured.phase : featured.status} /><time className="text-xs text-muted" dateTime={featured.created_at}>{formatDate(featured.created_at)}</time></div>
+        <p className="min-h-[3em] py-[.75rem] text-muted wrap-anywhere" role="status">{featured.stop_requested && featured.active
           ? 'ส่งคำขอหยุดแล้ว กำลังรอให้บอทปิดงาน'
           : featured.message || (featured.active ? statusLabel(featured.phase) : statusLabel(featured.status))}</p>
         {featured.selection && <div className="mb-3 text-sm text-muted">
           <p>{featured.selection.brands.map((brand) => brand.name || savedBrands?.find((item) => item.id === brand.id)?.name || 'รออ่านชื่อแบรนด์').join(' · ')}</p>
           <p className="mt-1">{featured.selection.stages.map((stage) => stageLabels[stage]).join(' · ')}</p>
         </div>}
-      </> : <p className="min-h-[3em] py-[.7rem] text-muted wrap-anywhere" role="status">{workerOnline !== undefined ? 'เลือกแบรนด์เพื่อเริ่มรอบแรก' : 'กำลังโหลดรอบการทำงาน'}</p>}
+      </> : <p className="min-h-[3em] py-[.75rem] text-muted wrap-anywhere" role="status">{workerOnline !== undefined ? 'เลือกแบรนด์เพื่อเริ่มรอบแรก' : 'กำลังโหลดรอบการทำงาน'}</p>}
       <div className="run-overview__steps" aria-label="ขั้นตอนของงาน">
         {[
           { label: 'ดึงคลิป', current: ['starting', 'waiting_login', 'scraping'].includes(featured?.phase || '') },

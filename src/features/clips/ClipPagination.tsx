@@ -7,9 +7,9 @@ export function ClipPagination({ data, loading, onPageChange }: {
   loading: boolean;
   onPageChange: (page: number) => void;
 }) {
-  return <div className="clip-pagination flex items-center justify-between gap-2 border-t border-line px-3.5 py-3 text-xs">
+  return <div className="clip-pagination flex items-center justify-between gap-2 border-t border-line px-3 py-3 text-xs">
     <span role="status">{data.count.toLocaleString('th-TH')} รายการ</span>
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-3">
       <Button disabled={loading || data.page <= 1} onClick={() => onPageChange(data.page - 1)}>
         <ArrowLeft size={16} />ก่อนหน้า
       </Button>

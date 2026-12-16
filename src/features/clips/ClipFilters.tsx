@@ -27,7 +27,7 @@ export function ClipFilters(props: ClipFiltersProps) {
     input.current?.focus();
   }
 
-  return <div className="clip-filters flex flex-wrap items-center gap-3.5 p-3.5">
+  return <div className="clip-filters flex flex-wrap items-center gap-3 p-3">
     <form className="flex min-w-0 flex-[1_1_295px] items-center gap-2 max-[670px]:gap-[5px]" noValidate onSubmit={(event) => { event.preventDefault(); onSearch(draft.trim()); }}>
       <label className="sr-only" htmlFor="search-clips">ค้นหาคลิป</label><Search className="shrink-0 text-muted" size={18} aria-hidden="true" />
       <input className={`${controlStyles} min-w-0 flex-1 max-[670px]:px-2`} ref={input} id="search-clips" value={draft} onChange={(event) => setDraft(event.target.value)}

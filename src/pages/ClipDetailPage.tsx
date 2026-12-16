@@ -77,7 +77,7 @@ function ClipDetail({ id, backTo, operator }: { id: string | undefined; backTo: 
   if (error && !clip) return <div className="home-wrap clip-detail"><Alert>{error}</Alert></div>;
   if (!clip) return <div className="home-wrap clip-detail"><Loading label="กำลังโหลดคลิป" /></div>;
   return <div className="home-wrap clip-detail">
-    <Link className={`${textLinkStyles} clip-detail__back mb-3.5`} to={backTo}><ArrowLeft size={16} />คลังคลิป</Link>
+    <Link className={`${textLinkStyles} clip-detail__back mb-3`} to={backTo}><ArrowLeft size={16} />คลังคลิป</Link>
     {error && <Alert>{error}</Alert>}
     <header className="clip-detail__head">
       <h1>{clip.title || 'คลิปไม่มีชื่อ'}</h1><p>{clip.creator || 'ไม่ระบุครีเอเตอร์'}</p><p><ClipMeta clip={clip} /></p></header>

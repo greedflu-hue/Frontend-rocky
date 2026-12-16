@@ -12,7 +12,7 @@ export function FeedbackRoadmap({ reportId }: { reportId?: string }) {
   return <aside aria-labelledby="feedback-roadmap-title" className="card card--riso sum-roadmap">
     <div className="card__body">
       <h3 id="feedback-roadmap-title">นำข้อแนะนำไปติดตามผล</h3>
-      <p className="sum-muted" style={{ marginTop: 10 }}>เชื่อมรายงานกับคลิปจริง แล้วกลับมาดูผลและบันทึกสิ่งที่ทีมเรียนรู้</p>
+      <p className="sum-muted" style={{ marginTop: 12 }}>เชื่อมรายงานกับคลิปจริง แล้วกลับมาดูผลและบันทึกสิ่งที่ทีมเรียนรู้</p>
       <ol>
         {fields.map(({ icon: Icon, title, detail }, index) => <li key={title}>
           {index < 3 ? <CheckCircle2 aria-hidden="true" className="ico ico-ok" /> : <Icon aria-hidden="true" className="ico ico-wait" />}

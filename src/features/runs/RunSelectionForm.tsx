@@ -21,7 +21,7 @@ export const stageLabels: Record<RecordedStage, string> = {
 // 'tiktok_url' is paused: the server drops it unless KALOSIGHT_TIKTOK_LINKS is set.
 const options: Stage[] = ['kalodata', 'products', 'video', 'gemini'];
 const optionalStages = options.filter((stage) => stage !== "kalodata");
-const choiceStyle = 'flex min-h-10 cursor-pointer items-start gap-2.5 py-2 text-sm has-disabled:cursor-default';
+const choiceStyle = 'flex min-h-10 cursor-pointer items-start gap-3 py-2 text-sm has-disabled:cursor-default';
 const checkStyle = 'size-4 shrink-0 translate-y-0.5 accent-primary';
 
 function SelectAll({ count, total, onChange }: { count: number; total: number; onChange: (checked: boolean) => void }) {
@@ -35,7 +35,7 @@ function SelectAll({ count, total, onChange }: { count: number; total: number; o
 
 function SelectionDropdown({ title, count, children }: { title: string; count: string; children: ReactNode }) {
   return <details className="run-disclosure group min-w-0 rounded-lg border border-line">
-    <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-sky-panel [&::-webkit-details-marker]:hidden">
+    <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-sky-panel [&::-webkit-details-marker]:hidden">
       <span className="min-w-0 flex-1 font-semibold">{title}</span>
       <span className="shrink-0 text-muted">{count}</span>
       <ChevronDown size={16} className="shrink-0 group-open:rotate-180" aria-hidden="true" />

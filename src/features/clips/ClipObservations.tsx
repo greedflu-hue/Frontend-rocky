@@ -48,7 +48,7 @@ export function ClipObservations({ observations, onRetryLink }: {
   const withCaptureDetails = observations.filter((item) => item.tiktok || item.requested_stages);
   return (
     <section className={panelStyles}>
-      <h2 className="px-[16px] py-3.5 text-[1.15rem] font-semibold">สถิติตามรอบ</h2>
+      <h2 className="px-[16px] py-3 text-[1.15rem] font-semibold">สถิติตามรอบ</h2>
       <DataTable headings={['วันที่ดึง', 'แบรนด์', 'ยอดวิว', 'ยอดขาย (ชิ้น)', 'รายได้ (บาท)']}>
         {observations.map((item) => (
           <tr key={item.id}>
@@ -64,7 +64,7 @@ export function ClipObservations({ observations, onRetryLink }: {
       {withCaptureDetails.length > 0 &&
         <div className="divide-y divide-line border-t border-line">
           {withCaptureDetails.map((item) => (
-            <details key={item.id} className="px-[16px] py-3.5">
+            <details key={item.id} className="px-[16px] py-3">
               <summary className="cursor-pointer text-sm font-semibold">ผลการดึง · {formatDate(item.taken_at)} · {item.brand}</summary>
               <div className="mt-3 grid gap-2 text-sm">
                 <div className="flex flex-wrap items-center gap-2">ไฟล์ MP4 <StatusBadge state={item.video_state} /> Gemini <StatusBadge state={item.report_state} /></div>

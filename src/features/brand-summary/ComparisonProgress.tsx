@@ -24,7 +24,7 @@ export function ComparisonProgress({ job, stale }: { job: ComparisonJob; stale: 
       <span className="cmp-wait__ground" />
     </div>
     <div className="cmp-wait__content">
-      <span className="tag tag--mustard">{queued ? 'IN THE QUEUE' : 'WORK IN PROGRESS'}</span>
+      <span className="tag tag--mustard">{queued ? 'รอคิว' : 'กำลังทำ'}</span>
       <h3 id="comparison-progress-title">{queued ? 'น้องหินกำลังรอคิว' : 'น้องหินกำลังช่วยวิเคราะห์'}</h3>
       <p role="status">{queued
         ? 'งานอยู่ในคิว รอ worker รับงาน ยังไม่เริ่มวิเคราะห์ หากรอนานให้ตรวจว่า worker รองรับงานสรุปและเชื่อมต่อระบบนี้'

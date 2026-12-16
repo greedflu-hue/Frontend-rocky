@@ -488,7 +488,7 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
             {status?.job && <p role="status" className="sum-box">สถานะงาน: <strong>{jobStatusNames[status.job.status] || status.job.status}</strong>
               {status.job.message && ` · ${status.job.message}`}</p>}
             {status?.job?.status === 'running' && <p className="sum-muted">หาก worker หยุดระหว่างประมวลผล งานจะไม่ถูกส่งซ้ำอัตโนมัติเพื่อป้องกันค่าใช้จ่ายซ้ำ</p>}
-            <div className="cmp-actions" style={{ borderTop: 'var(--border)', paddingTop: 18, marginTop: 0 }}>
+            <div className="cmp-actions" style={{ borderTop: 'var(--border)', paddingTop: 16, marginTop: 0 }}>
               {status?.saved_report && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => viewReport(Number(brandId))}>
                 <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงานที่บันทึกไว้
               </button>}

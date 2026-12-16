@@ -65,7 +65,8 @@ export function ClipReports({ reports, observations, length, value, onChange }: 
         <h3 className="font-semibold">{report.source === 'gemini' ? 'Gemini' : report.author || 'สมาชิกทีม'}</h3>
         <small className="text-muted">{formatDate(report.created_at)}{report.model && ' · ' + report.model}</small>
         {report.source === 'gemini'
-          ? <div className="report-body mt-2"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={['img']}>{withoutPreamble(report.text)}</ReactMarkdown></div>
+          ? <div className="report-body mt-2"><ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml disallowedElements={['img']}
+              components={{ table: ({ children }) => <div className="table-wrap" role="region" aria-label="ตารางรายงาน เลื่อนแนวนอนได้" tabIndex={0}><table className="table">{children}</table></div> }}>{withoutPreamble(report.text)}</ReactMarkdown></div>
           : <p className="mt-2 leading-[1.6] whitespace-pre-wrap wrap-anywhere">{report.text}</p>}
         <LazyViewer guess={report.lazy_viewer} length={length} />
       </article> : <p className="mt-4 text-muted" role="status">รอบนี้ยังไม่มีรายงาน Gemini</p>}

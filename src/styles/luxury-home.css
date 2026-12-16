@@ -65,7 +65,7 @@
 .retro.workspace-theme.luxury-home .lux-section { margin-top: 52px; }
 .retro.workspace-theme.luxury-home .lux-section-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--lux-ink); }
 .retro.workspace-theme.luxury-home .lux-section-head__copy { flex: 1 1 320px; min-width: 0; }
-.retro.workspace-theme.luxury-home .lux-section-head h2 { margin-top: 2px; font-family: var(--serif); font-size: clamp(1.7rem, 2.8vw, 2.2rem); font-weight: 500; line-height: 1.2; color: var(--lux-ink); }
+.retro.workspace-theme.luxury-home .lux-section-head h2 { font-family: var(--serif); font-size: clamp(1.7rem, 2.8vw, 2.2rem); font-weight: 500; line-height: 1.2; color: var(--lux-ink); }
 .retro.workspace-theme.luxury-home .lux-section-head__aside { flex: 0 1 auto; }
 
 /* toolbar */

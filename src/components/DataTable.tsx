@@ -10,12 +10,12 @@ export function DataTable({ headings, children, compact = false }: {
       <table className={`w-full border-collapse text-left text-sm [&_td]:border-t [&_td]:border-line [&_td]:py-3 [&_tbody_tr:hover]:bg-row-hover ${
         compact
           ? 'table-fixed [&_td]:px-2 [&_th]:px-2 [&_th]:wrap-anywhere [&_th:nth-child(1)]:w-[34%] [&_th:nth-child(2)]:w-[12%] [&_th:nth-child(3)]:w-[29%] [&_th:nth-child(4)]:w-[25%]'
-          : 'min-w-[550px] [&_td]:px-3.5 [&_th]:px-3.5'
+          : 'min-w-[550px] [&_td]:px-3 [&_th]:px-3'
       }`}>
         <thead className="bg-sky-panel text-xs text-muted">
           <tr>
             {headings.map((heading) => (
-              <th key={heading} scope="col" className="py-2.5 font-semibold">{heading}</th>
+              <th key={heading} scope="col" className="py-3 font-semibold">{heading}</th>
             ))}
           </tr>
         </thead>

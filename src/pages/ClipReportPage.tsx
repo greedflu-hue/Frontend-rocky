@@ -213,7 +213,7 @@ export function ClipReportPage() {
                     onClick={() => setActiveClip(clip)}>
                     <ClipCover item={clip} className="clip-report__cover clip-report__thumb" />
                     <span className="clip-report__comparison-about">
-                      <span className="clip-report__comparison-rank">CLIP {String(clip.clip_rank).padStart(2, '0')}</span>
+                      <span className="clip-report__comparison-rank">คลิป {String(clip.clip_rank).padStart(2, '0')}</span>
                       <strong>{clip.title || 'คลิปไม่มีชื่อ'}</strong>
                       <ClipMeta clip={clip} />
                       <small>ดูรายละเอียด ↗</small>
@@ -241,7 +241,7 @@ export function ClipReportPage() {
           const summary = clipAnalysis(clip.analysis?.text || '').summary;
           return <li key={clip.id} className="clip-report__row">
             <div className="clip-report__row-content">
-              <span className="clip-report__row-number">CLIP {String(clip.clip_rank).padStart(2, '0')}</span>
+              <span className="clip-report__row-number">คลิป {String(clip.clip_rank).padStart(2, '0')}</span>
               <h3>{clip.title || 'คลิปไม่มีชื่อ'}</h3>
               <p className="clip-report__muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'} · โพสต์ {clip.published || 'ไม่ระบุ'}</p>
               <ClipMeta clip={clip} />

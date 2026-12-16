@@ -26,7 +26,7 @@ export function RunHistory({ runs, operator, busy, hasActive, onStop, onRetry, o
       <tbody>{runs.map((run) => <tr key={run.id}>
         <td>{formatDate(run.created_at)}</td><td><StatusBadge state={run.active ? run.phase : run.status} /></td>
         <td>{run.clips}</td><td>{run.videos}</td><td>{run.reports}</td>
-        <td><div className="flex flex-wrap items-center gap-2.5">
+        <td><div className="flex flex-wrap items-center gap-3">
           <Link className={textLinkStyles} to={'/clips?run=' + run.id}>ดูคลิป <ArrowUpRight size={14} /></Link>
           {operator && run.active && <Button disabled={busy || run.stop_requested} onClick={() => onStop(run)}><Square size={12} />หยุดงาน</Button>}
           {operator && !run.active && run.missing_brands > 0 && <Button disabled={busy || hasActive} onClick={() => onResume(run)}>ดึงแบรนด์ที่ขาด ({run.missing_brands})</Button>}

@@ -46,7 +46,6 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
   const windows = [{ label: '6 ชั่วโมง', hours: 6 }, { label: '24 ชั่วโมง', hours: 24 }, { label: '7 วัน', hours: 168 }];
   return <div>
     <div className="p-5 sm:p-6">
-      <p className="text-xs font-semibold tracking-wide text-link">TRACKED VIDEO</p>
       <div className="mt-2 flex items-start gap-4">
         {compact && <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-sky-panel">
           <TikTokThumbnail src={item.thumbnail_url} alt={`ภาพตัวอย่างจาก TikTok: ${postTitle(item)}`}

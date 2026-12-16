@@ -35,7 +35,7 @@ export function VideoPanel({ clipId, hasVideo }: { clipId: number; hasVideo: boo
     {video ? <video ref={player} className={videoStyles} controls src={video} tabIndex={0} onError={() => {
       setVideo('');
       setError('เปิดวิดีโอไม่ได้ กดเปิดวิดีโอเพื่อขอลิงก์ใหม่');
-    }} /> : <div className={`${videoStyles} grid content-center justify-items-center gap-[16px] p-[15px]`}>
+    }} /> : <div className={`${videoStyles} grid content-center justify-items-center gap-[16px] p-[16px]`}>
       <Clapperboard size={32} aria-hidden="true" />
       {hasVideo ? <Button variant="primary" onClick={() => void openVideo()} disabled={loading}>
         <Play size={15} />{loading ? 'กำลังขอลิงก์' : 'เปิดวิดีโอ'}
