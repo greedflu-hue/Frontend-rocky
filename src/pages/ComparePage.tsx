@@ -128,7 +128,7 @@ export function ComparePage() {
           {chosen.length > 2 && <button type="button" className="sv-compare__remove" aria-label={`เอา ${brand.brand_name} ออก`}
             onClick={() => setChosen(chosenIds.filter((id) => id !== brand.brand_id))}><X size={14} /></button>}
         </div>
-        <p>{brand.run_date ? `รอบ ${formatDate(brand.run_date)}` : 'ยังไม่มีรอบ'} · <Link to="/clip-report">ดูคลิป</Link></p>
+        <p>{brand.run_date ? `รอบ ${formatDate(brand.run_date)}` : 'ยังไม่มีรอบ'} · <Link to={'/clips?' + new URLSearchParams({ brand: brand.brand_name, ...(brand.run_id && { run: brand.run_id }) })}>ดูคลิป</Link></p>
       </div>)}
     </div>
 

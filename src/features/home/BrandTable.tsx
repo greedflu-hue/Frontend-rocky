@@ -47,6 +47,8 @@ export type BrandAnalysis = {
 
 type SortKey = 'name' | 'views' | 'sales' | 'revenue' | 'coverage';
 const COLUMNS = 8;
+/** Nothing is wrong or in progress, so the row needs no status label. */
+const quietStatuses = ['ready', 'complete', 'analyzed', 'cancelled'];
 
 export function BrandTable({ brands, loading, featuredRank, onLine }: {
   brands: HomeBrand[]; loading: boolean; featuredRank: (name: string) => number; onLine: (brandId: number) => void;
@@ -106,7 +108,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                 <span className="lux-brand__name">{brand.brand_name}</span>
                 {featured && <span className="lux-tag lux-tag--gold" title="แบรนด์หลักที่ทีมติดตาม">หลัก</span>}
                 <span className="lux-brand__meta">{brand.run_date ? `รอบ ${formatDate(brand.run_date)}` : 'ยังไม่มีรอบที่เสร็จ'}</span>
-                <StatusPill status={rowStatus(brand)} />
+                {!quietStatuses.includes(rowStatus(brand)) && <StatusPill status={rowStatus(brand)} />}
               </th>
               <td className="lux-metric" data-align="end" data-label="วิวเฉลี่ย/คลิป">
                 <strong title={brand.average_views?.toLocaleString('th-TH')}>{shortNumber(brand.average_views)}</strong>

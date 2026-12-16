@@ -103,8 +103,11 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
     }
     const linkedBrand = params.get('brand') || '';
     setSelection({ runId: linkedRun, brandId: linkedBrand, storageError: false });
-    if (params.get('view') !== 'report' || params.has('brands')) setBatchIds(linkedSelection.ids);
-    if (params.get('view') !== 'report') setShowSelectedReports(params.get('view') === 'selected' && !linkedSelection.error);
+    // A report address only restores ticks on first load (useState above); later ticks are newer than the address.
+    if (params.get('view') !== 'report') {
+      setBatchIds(linkedSelection.ids);
+      setShowSelectedReports(params.get('view') === 'selected' && !linkedSelection.error);
+    }
     setDialogOpen(false);
     setViewingReport(params.get('view') === 'report' && !!linkedBrand);
     setReportTarget(params.get('view') === 'report' && linkedBrand ? { runId: linkedRun, brandId: linkedBrand } : undefined);
