@@ -32,9 +32,9 @@ export function TeamReportForm({ clipId, onSave }: { clipId: number; onSave: (re
     finally { setSaving(false); }
   }
 
-  return <form className={`${panelStyles} p-[18px]`} noValidate onSubmit={submit}>
-    <h2 className="text-[1.15rem] font-[750]">เพิ่มรายงานของทีม</h2>
-    <label className="mt-3 mb-[5px] block font-[650]" htmlFor="report-text">ผลวิเคราะห์</label>
+  return <form className={`${panelStyles} p-[16px]`} noValidate onSubmit={submit}>
+    <h2 className="text-[1.15rem] font-semibold">เพิ่มรายงานของทีม</h2>
+    <label className="mt-3 mb-[5px] block font-semibold" htmlFor="report-text">ผลวิเคราะห์</label>
     <textarea ref={input} className={`${controlStyles} field-sizing-content min-h-[8.5rem] w-full resize-none`} id="report-text" value={draft} maxLength={100000}
       aria-invalid={!!error} aria-describedby={error ? 'report-error' : undefined}
       onChange={(event) => setDraft(event.target.value)} />

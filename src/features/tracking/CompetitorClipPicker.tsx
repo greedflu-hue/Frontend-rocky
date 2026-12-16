@@ -53,7 +53,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
   return <section className={`${panelStyles} grid gap-4 p-4`} aria-labelledby="competitor-picker-title">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h3 id="competitor-picker-title" className="font-extrabold">เลือกจากคลิปที่เก็บจากแบรนด์</h3>
+        <h3 id="competitor-picker-title" className="font-semibold">เลือกจากคลิปที่เก็บจากแบรนด์</h3>
         <p className="mt-1 text-xs leading-5 text-muted">
           เลือกคลิปเพื่อบันทึกยอด ณ เวลาที่เก็บเป็น baseline ของโพสต์ใหม่; เลือกได้สูงสุด {MAX_COMPARE} คลิปเพื่อเปรียบเทียบข้อมูลล่าสุด
         </p>
@@ -62,14 +62,14 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
     </div>
 
     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(180px,auto)_auto]">
-      <label className="grid gap-1 text-xs font-bold">
+      <label className="grid gap-1 text-xs font-semibold">
         ค้นหาคลิปหรือแบรนด์
         <input type="search" value={draftQuery} onChange={(event) => setDraftQuery(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') { event.preventDefault(); applySearch(); }
           }} maxLength={150} className={controlStyles} placeholder="ชื่อคลิป ครีเอเตอร์ หรือแบรนด์" />
       </label>
-      <label className="grid gap-1 text-xs font-bold">
+      <label className="grid gap-1 text-xs font-semibold">
         แบรนด์
         <Select value={brand} onChange={(event) => { setBrand(event.target.value); setPage(1); }} className={controlStyles}>
           <option value="">ทุกแบรนด์</option>
@@ -87,26 +87,26 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
         const checked = compared.some((item) => item.clip_id === clip.clip_id);
         return <li key={clip.clip_id} className="rounded-xl border border-line bg-paper p-3">
           <div className="flex items-start justify-between gap-3">
-            <label className="flex items-start gap-2 text-xs font-bold">
+            <label className="flex items-start gap-2 text-xs font-semibold">
               <input type="checkbox" checked={checked}
                 disabled={!checked && compared.length >= MAX_COMPARE}
                 onChange={() => toggleCompared(clip)} className="mt-0.5 accent-primary"
                 aria-label={`เปรียบเทียบ ${clip.brand} ${clip.title || clip.video_id}`} />
               เทียบ
             </label>
-            <span className="rounded-full bg-canvas px-2 py-1 text-xs font-bold text-muted">{clip.brand}</span>
+            <span className="rounded-full bg-canvas px-2 py-1 text-xs font-semibold text-muted">{clip.brand}</span>
           </div>
-          <p className="mt-2 line-clamp-2 text-sm font-extrabold">{clip.title || `คลิป ${clip.video_id}`}</p>
+          <p className="mt-2 line-clamp-2 text-sm font-semibold">{clip.title || `คลิป ${clip.video_id}`}</p>
           <ClipMeta clip={clip} />
           <p className="mt-1 text-xs text-muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'} · เก็บข้อมูล {formatDate(clip.taken_at)}</p>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-            <div><dt className="text-muted">ยอดวิว</dt><dd className="font-bold">{amount(clip.views, 'วิว')}</dd></div>
-            <div><dt className="text-muted">ยอดขาย</dt><dd className="font-bold">{amount(clip.sales, 'ชิ้น')}</dd></div>
-            <div><dt className="text-muted">รายได้</dt><dd className="font-bold">{amount(clip.revenue)}</dd></div>
+            <div><dt className="text-muted">ยอดวิว</dt><dd className="font-semibold">{amount(clip.views, 'วิว')}</dd></div>
+            <div><dt className="text-muted">ยอดขาย</dt><dd className="font-semibold">{amount(clip.sales, 'ชิ้น')}</dd></div>
+            <div><dt className="text-muted">รายได้</dt><dd className="font-semibold">{amount(clip.revenue)}</dd></div>
           </dl>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {clip.already_tracked
-              ? <span className="text-xs font-bold text-muted">ติดตามอยู่แล้ว</span>
+              ? <span className="text-xs font-semibold text-muted">ติดตามอยู่แล้ว</span>
               : <Button variant="primary" onClick={() => onChoose(clip)}>ใช้เป็น baseline</Button>}
             {!clip.tiktok_url && <span className="text-xs text-muted">ไม่มีลิงก์เต็มในข้อมูลเดิม</span>}
           </div>
@@ -116,13 +116,13 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
 
     {compared.length > 1 && <div className="overflow-x-auto rounded-xl border border-line">
       <table className="w-full min-w-[560px] text-left text-xs">
-        <caption className="px-3 py-2 text-left font-extrabold">เปรียบเทียบข้อมูลล่าสุด · เวลาที่เก็บอาจต่างกัน</caption>
+        <caption className="px-3 py-2 text-left font-semibold">เปรียบเทียบข้อมูลล่าสุด · เวลาที่เก็บอาจต่างกัน</caption>
         <thead className="bg-canvas text-muted"><tr>
           <th className="p-2">แบรนด์ / คลิป</th><th className="p-2">เก็บเมื่อ</th>
           <th className="p-2">วิว</th><th className="p-2">ยอดขาย (ชิ้น)</th><th className="p-2">รายได้ (บาท)</th>
         </tr></thead>
         <tbody>{compared.map((clip) => <tr key={clip.clip_id} className="border-t border-line">
-          <td className="p-2"><span className="font-bold">{clip.brand}</span><br />{clip.title || clip.video_id}</td>
+          <td className="p-2"><span className="font-semibold">{clip.brand}</span><br />{clip.title || clip.video_id}</td>
           <td className="p-2">{formatDate(clip.taken_at)}</td><td className="p-2">{amount(clip.views, 'วิว')}</td>
           <td className="p-2">{amount(clip.sales, 'ชิ้น')}</td><td className="p-2">{amount(clip.revenue)}</td>
         </tr>)}</tbody>

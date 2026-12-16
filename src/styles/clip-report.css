@@ -1,4 +1,4 @@
-.retro.workspace-theme .clip-report-page { padding: 38px 24px 70px; }
+.retro.workspace-theme .clip-report-page { padding: 40px 24px 72px; }
 .retro.workspace-theme .clip-report__header,
 .retro.workspace-theme .clip-report__section-head {
   display: flex; justify-content: space-between; align-items: end; gap: 20px;
@@ -15,7 +15,7 @@
 .retro.workspace-theme .clip-report__section-head h2 { margin-top: 5px; font-size: 1.25rem; letter-spacing: -.01em; }
 .retro.workspace-theme .clip-report__count,
 .retro.workspace-theme .clip-report__brand-tag {
-  display: inline-flex; flex-shrink: 0; padding: 5px 10px; border-radius: 6px;
+  display: inline-flex; flex-shrink: 0; padding: 5px 12px; border-radius: 6px;
   background: #fdeced; color: #a81c21; font-size: .875rem; font-weight: 600;
 }
 .retro.workspace-theme .clip-report__comparison { margin-bottom: 32px; }
@@ -36,7 +36,7 @@
 .retro.workspace-theme .clip-report__comparison-watch { width: 15.8%; }
 .retro.workspace-theme .clip-report__comparison-analysis { width: 18%; }
 .retro.workspace-theme .clip-report__comparison :is(th, td) {
-  padding: 16px 14px; border-bottom: 1px solid #e6e8ec; text-align: left; vertical-align: top; font-size: 1rem;
+  padding: 16px 12px; border-bottom: 1px solid #e6e8ec; text-align: left; vertical-align: top; font-size: 1rem;
   line-height: 1.65; overflow-wrap: anywhere;
 }
 .retro.workspace-theme .clip-report__comparison thead th { background: #f8f9fb; color: #444854; font-size: .875rem; font-weight: 600; }
@@ -44,7 +44,7 @@
   text-align: right; font-variant-numeric: tabular-nums;
 }
 .retro.workspace-theme .clip-report__comparison tbody td:is(:nth-child(2), :nth-child(3), :nth-child(4)) {
-  padding-inline: 8px 14px; color: #1d2130; font-weight: 600; white-space: nowrap;
+  padding-inline: 8px 12px; color: #1d2130; font-weight: 600; white-space: nowrap;
 }
 .retro.workspace-theme .clip-report__comparison tbody tr:hover :is(th, td) { background: #fdf8f8; }
 .retro.workspace-theme .clip-report__comparison tbody tr:last-child :is(th, td) { border-bottom: 0; }
@@ -74,29 +74,29 @@
 .retro.workspace-theme .clip-report__cover img { width: 100%; height: 100%; object-fit: cover; }
 .retro.workspace-theme .clip-report__row-cover:hover .clip-report__cover { outline: 3px solid #e4b7bd; outline-offset: 2px; }
 .retro.workspace-theme .clip-report__row-number { margin-top: 12px; color: #a81c21; font-size: .875rem; font-weight: 600; letter-spacing: .05em; }
-.retro.workspace-theme .clip-report__empty { padding: 26px; border-radius: 8px; background: #f8f9fb; color: #474d5e; }
+.retro.workspace-theme .clip-report__empty { padding: 24px; border-radius: 8px; background: #f8f9fb; color: #474d5e; }
 .retro.workspace-theme .clip-report__details { margin-top: 44px; }
-.retro.workspace-theme .clip-report__details > ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.retro.workspace-theme .clip-report__details > ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .retro.workspace-theme .clip-report__row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 165px; gap: 24px; padding: 22px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 165px; gap: 24px; padding: 24px;
   border: 1px solid #e6e8ec; border-radius: 10px; background: #fff;
 }
 .retro.workspace-theme .clip-report__row-number { display: block; margin-top: 0; }
 .retro.workspace-theme .clip-report__row h3 { margin-top: 6px; font-size: 1.0625rem; line-height: 1.55; overflow-wrap: anywhere; }
 .retro.workspace-theme .clip-report__muted { margin-top: 5px; color: #4a5061; font-size: 1rem; }
 .retro.workspace-theme .clip-report__metrics {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0;
 }
 .retro.workspace-theme .clip-report__metrics dt { color: #4a5061; font-size: .875rem; }
 .retro.workspace-theme .clip-report__metrics dd { margin: 4px 0 0; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.retro.workspace-theme .clip-report__summary { padding: 12px 14px; border-radius: 7px; background: #f8f9fb; }
+.retro.workspace-theme .clip-report__summary { padding: 12px 12px; border-radius: 7px; background: #f8f9fb; }
 .retro.workspace-theme .clip-report__summary strong { font-size: 1rem; }
 .retro.workspace-theme .clip-report__summary p {
   display: -webkit-box; overflow: hidden; margin-top: 4px; color: #3e424e; font-size: 1rem;
   line-height: 1.7; white-space: pre-wrap; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
 }
 .retro.workspace-theme .clip-report__link {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; padding: 0; border: 0;
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; padding: 0; border: 0;
   background: none; color: #a81c21; font-size: 1rem; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .retro.workspace-theme .clip-report__link:hover { text-decoration: underline; }
@@ -110,7 +110,7 @@
 }
 .retro.workspace-theme .clip-report-dialog::backdrop { background: rgb(24 26 33 / 68%); }
 .retro.workspace-theme .clip-report-dialog__header {
-  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 24px;
   border-bottom: 1px solid #e6e8ec; position: sticky; top: 0; z-index: 2; background: #fff;
 }
 .retro.workspace-theme .clip-report-dialog__header h2 { margin-top: 3px; font-size: 1.25rem; }
@@ -120,22 +120,22 @@
 }
 .retro.workspace-theme .clip-report-dialog__close:hover { background: #fdeced; }
 .retro.workspace-theme .clip-report-dialog__body { padding: 24px; }
-.retro.workspace-theme .clip-report-dialog__top { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 26px; }
+.retro.workspace-theme .clip-report-dialog__top { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 24px; }
 .retro.workspace-theme .clip-report-dialog__video section { height: 100%; padding: 0; border: 0; background: none; }
-.retro.workspace-theme .clip-report-dialog__video h2 { margin-bottom: 10px; font-size: 1.0625rem; }
+.retro.workspace-theme .clip-report-dialog__video h2 { margin-bottom: 12px; font-size: 1.0625rem; }
 .retro.workspace-theme .clip-report-dialog__video :is(video, .bg-rail) {
   height: auto; min-height: 310px; aspect-ratio: 4 / 5; margin-top: 0; background: #202127;
 }
 .retro.workspace-theme .clip-report-dialog__info h3 { margin-top: 12px; font-size: 1.25rem; overflow-wrap: anywhere; }
 .retro.workspace-theme .clip-report-product {
-  display: flex; gap: 12px; padding: 14px; border: 1px solid #e6e8ec; border-radius: 8px; font-size: 1rem;
+  display: flex; gap: 12px; padding: 12px; border: 1px solid #e6e8ec; border-radius: 8px; font-size: 1rem;
 }
 .retro.workspace-theme .clip-report-product img { width: 60px; height: 60px; flex-shrink: 0; border-radius: 5px; object-fit: cover; }
 .retro.workspace-theme .clip-report-product p { margin-top: 4px; color: #4a5061; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .retro.workspace-theme .clip-report-product small { display: block; margin-top: 4px; color: #a81c21; }
 .retro.workspace-theme [class^="clip-report-dialog"] #product-title { font-size: 1.0625rem; }
 .retro.workspace-theme [class^="clip-report-dialog"] section[aria-labelledby="product-title"] h3 { font-size: 1rem; }
-.retro.workspace-theme .clip-report-dialog__analysis { margin-top: 26px; padding-top: 22px; border-top: 1px solid #e6e8ec; }
+.retro.workspace-theme .clip-report-dialog__analysis { margin-top: 24px; padding-top: 24px; border-top: 1px solid #e6e8ec; }
 .retro.workspace-theme .clip-report-dialog__analysis-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .retro.workspace-theme .clip-report-dialog__analysis-head h3 { margin-top: 4px; font-size: 1.0625rem; }
 .retro.workspace-theme .clip-report-dialog__analysis-head small,
@@ -144,17 +144,17 @@
 .retro.workspace-theme .clip-report-dialog__table-wrap { margin-top: 16px; overflow-x: auto; border: 1px solid #e6e8ec; border-radius: 7px; }
 .retro.workspace-theme .clip-report-dialog table { width: 100%; min-width: 780px; border-collapse: collapse; table-layout: fixed; }
 .retro.workspace-theme .clip-report-dialog th {
-  padding: 14px; background: #fdeced; color: #a81c21; font-size: 1rem; text-align: left;
+  padding: 12px; background: #fdeced; color: #a81c21; font-size: 1rem; text-align: left;
 }
 .retro.workspace-theme .clip-report-dialog td {
-  padding: 14px; border-top: 1px solid #e6e8ec; vertical-align: top; font-size: 1rem;
+  padding: 12px; border-top: 1px solid #e6e8ec; vertical-align: top; font-size: 1rem;
   line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 @media (max-width: 640px) {
-  .retro.workspace-theme .clip-report-page { padding: 26px 16px 48px; }
+  .retro.workspace-theme .clip-report-page { padding: 24px 16px 48px; }
   .retro.workspace-theme .clip-report__header { align-items: stretch; flex-direction: column; }
   .retro.workspace-theme .clip-report__picker { min-width: 0; }
-  .retro.workspace-theme .clip-report__overview { padding: 18px; }
+  .retro.workspace-theme .clip-report__overview { padding: 16px; }
   .retro.workspace-theme .clip-report__section-head { align-items: start; flex-wrap: wrap; }
   .retro.workspace-theme .clip-report__comparison-heading .clip-report__scroll-hint { display: block; color: #a81c21; }
   .retro.workspace-theme .clip-report__comparison table { min-width: 1100px; }
@@ -168,6 +168,6 @@
   .retro.workspace-theme .clip-report__row { grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; padding: 16px; }
   .retro.workspace-theme .clip-report__row-cover { min-height: 140px; max-height: 180px; }
   .retro.workspace-theme .clip-report-dialog__header, .retro.workspace-theme .clip-report-dialog__body { padding: 16px; }
-  .retro.workspace-theme .clip-report-dialog__top { grid-template-columns: 1fr; gap: 18px; }
+  .retro.workspace-theme .clip-report-dialog__top { grid-template-columns: 1fr; gap: 16px; }
   .retro.workspace-theme .clip-report-dialog__video :is(video, .bg-rail) { min-height: 240px; max-height: 360px; aspect-ratio: auto; }
 }

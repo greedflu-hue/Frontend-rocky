@@ -24,7 +24,7 @@ export function TeamLessons({ posts }: { posts: TrackedPost[] }) {
           `${label} ${lessons.filter(({ entry }) => entry.outcome === value).length}`).join(' · ')}</p>
       </div>
       {brands.length > 1 && <label className="block w-full sm:w-56">
-        <span className="mb-1 block text-xs font-bold text-muted">แบรนด์จากรายงานที่เชื่อม</span>
+        <span className="mb-1 block text-xs font-semibold text-muted">แบรนด์จากรายงานที่เชื่อม</span>
         <Select value={brand} onChange={(event) => setBrand(event.target.value)} className={`${controlStyles} w-full text-sm`}>
           <option value="">ทุกแบรนด์</option>
           {brands.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -33,13 +33,13 @@ export function TeamLessons({ posts }: { posts: TrackedPost[] }) {
     </div>
     <ul className="mt-4 grid gap-3">
       {(showAll ? lessons : lessons.slice(0, 3)).map(({ post, entry }) => <li key={entry.id} className="rounded-xl border border-line bg-canvas p-4 text-sm">
-        <p className="font-bold">{outcomes.find(({ value }) => value === entry.outcome)?.label}
+        <p className="font-semibold">{outcomes.find(({ value }) => value === entry.outcome)?.label}
           {post.source_report && ` · ${post.source_report.brand_name}`}</p>
         {post.recommendation && <p className="mt-2 line-clamp-3 whitespace-pre-wrap"><strong>ลองทำ:</strong> {post.recommendation}</p>}
         {entry.observations && <p className="mt-2 whitespace-pre-wrap"><strong>เรียนรู้:</strong> {entry.observations}</p>}
         {entry.next_action && <p className="mt-2 whitespace-pre-wrap"><strong>ทดลองต่อ:</strong> {entry.next_action}</p>}
         <p className="mt-2 text-xs text-muted">{entry.author} · {formatDate(entry.created_at)} · <Link to={`?post=${post.id}`}
-          className="font-bold text-link hover:underline">{postTitle(post)}</Link></p>
+          className="font-semibold text-link hover:underline">{postTitle(post)}</Link></p>
       </li>)}
     </ul>
     {lessons.length > 3 && <div className="mt-4"><Button aria-expanded={showAll} onClick={() => setShowAll((value) => !value)}>

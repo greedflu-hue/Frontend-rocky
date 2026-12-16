@@ -79,15 +79,15 @@ function ClipDetail({ id, backTo, operator }: { id: string | undefined; backTo: 
   return <div className="home-wrap clip-detail">
     <Link className={`${textLinkStyles} clip-detail__back mb-3.5`} to={backTo}><ArrowLeft size={16} />คลังคลิป</Link>
     {error && <Alert>{error}</Alert>}
-    <header className="clip-detail__head"><span className="eyebrow">CLIP ARCHIVE · DETAIL</span>
+    <header className="clip-detail__head">
       <h1>{clip.title || 'คลิปไม่มีชื่อ'}</h1><p>{clip.creator || 'ไม่ระบุครีเอเตอร์'}</p><p><ClipMeta clip={clip} /></p></header>
     <div className="grid grid-cols-2 gap-5 max-[980px]:grid-cols-1">
-      <div className="grid min-w-0 content-start gap-[18px]">
+      <div className="grid min-w-0 content-start gap-[16px]">
         <VideoPanel clipId={clip.id} hasVideo={clip.has_video} />
         <ProductPanel observations={clip.observations} />
         <ClipObservations observations={clip.observations} onRetryLink={operator ? retryTikTokLink : undefined} />
       </div>
-      <div className="grid min-w-0 content-start gap-[18px]">
+      <div className="grid min-w-0 content-start gap-[16px]">
         <ClipReports reports={clip.reports} length={clip.duration_seconds} observations={clip.observations} value={params.get('report')} onChange={selectReport} />
         <TeamReportForm clipId={clip.id} onSave={addReport} />
       </div>

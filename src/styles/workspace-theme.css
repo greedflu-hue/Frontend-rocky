@@ -52,20 +52,20 @@
 .retro.workspace-theme .eyebrow { color: #a81c21; font-size: .875rem; font-weight: 600; letter-spacing: 1px; }
 .retro.workspace-theme .home-wrap { max-width: 1440px; }
 .retro.workspace-theme .topbar {
-  background: #fff; padding: 14px clamp(16px, 4vw, 48px); gap: 20px; border-bottom: var(--border);
+  background: #fff; padding: 12px clamp(16px, 4vw, 48px); gap: 20px; border-bottom: var(--border);
 }
 .retro.workspace-theme .home-brand { font-size: 1.625rem; font-weight: 600; letter-spacing: -.5px; }
 .retro.workspace-theme .home-logo { width: 36px; height: 36px; border: 0; border-radius: 5px; }
 .retro.workspace-theme .topbar .nav { gap: 3px; }
 .retro.workspace-theme .topbar .nav a {
-  border: 0; border-radius: 22px; font-size: .875rem; padding: 8px 14px; color: #4a5061;
+  border: 0; border-radius: 22px; font-size: .875rem; padding: 8px 12px; color: #4a5061;
 }
 .retro.workspace-theme .topbar .nav a:hover { background: #fef6f6; color: #a81c21; }
 .retro.workspace-theme .topbar .nav a.active { background: #fdeced; color: #a81c21; font-weight: 600; }
 .retro.workspace-theme .nav-break { display: none; }
 .retro.workspace-theme .nav-menu { position: relative; }
 .retro.workspace-theme .nav-menu summary {
-  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 8px 14px;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 8px 12px;
   border-radius: 22px; color: #4a5061; font-size: .875rem; cursor: pointer; list-style: none;
 }
 .retro.workspace-theme .nav-menu summary::-webkit-details-marker { display: none; }
@@ -86,7 +86,7 @@
 
 .retro.workspace-theme .btn,
 .retro.workspace-theme :is(.run-page, .clips-page, .clip-detail, .track-page) button[class~="rounded-[7px]"] {
-  min-height: 44px; padding: 10px 18px; border: 1px solid #e1e4e9; border-radius: 6px;
+  min-height: 44px; padding: 12px 16px; border: 1px solid #e1e4e9; border-radius: 6px;
   background: #fff; color: var(--ink); box-shadow: none; font-family: var(--font-body); font-size: 1rem;
   transition: background .15s ease, border-color .15s ease;
 }
@@ -189,7 +189,7 @@
   border: var(--border); border-radius: 10px; background: #fff; color: var(--ink); padding: 0;
   box-shadow: 0 12px 40px rgb(27 31 42 / 18%);
 }
-.retro.workspace-theme .confirm-dialog__titlebar { background: #f8f9fb; color: var(--ink); border-bottom: var(--border); padding: 10px 16px; }
+.retro.workspace-theme .confirm-dialog__titlebar { background: #f8f9fb; color: var(--ink); border-bottom: var(--border); padding: 12px 16px; }
 .retro.workspace-theme .confirm-dialog__icon { background: #fff8e9; color: #725219; border: 0; border-radius: 6px; }
 .retro.workspace-theme :is(.confirm-dialog__close, .confirm-dialog__button) {
   background: #fff; color: var(--ink); border: 1px solid #dcdfe5; border-radius: 6px; box-shadow: none;
@@ -228,7 +228,7 @@
 .retro.workspace-theme .topbar { position: sticky; top: 0; z-index: 20; transition: background .25s; }
 .retro.workspace-theme .topbar[data-scrolled="true"] { box-shadow: 0 6px 20px rgb(16 24 40 / 7%); }
 .retro.workspace-theme .home-logo { position: relative; display: inline-grid; place-items: center; overflow: hidden; background: #c22127; }
-.retro.workspace-theme .home-logo::after { content: "SV"; color: #fff; font: 700 .875rem/1 "Montserrat", sans-serif; letter-spacing: .02em; }
+.retro.workspace-theme .home-logo::after { content: "SV"; color: #fff; font: 600 .875rem/1 "Montserrat", sans-serif; letter-spacing: .02em; }
 .retro.workspace-theme .home-logo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%); transform: translateX(-120%); }
 .retro.workspace-theme .home-brand:hover .home-logo::before { transition: transform .7s cubic-bezier(.2, 0, 0, 1); transform: translateX(120%); }
 .retro.workspace-theme .topbar .nav a, .retro.workspace-theme .nav-menu summary { transition: background .2s, color .2s; }

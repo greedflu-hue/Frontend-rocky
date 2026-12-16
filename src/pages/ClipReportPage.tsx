@@ -80,8 +80,7 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
     }}
     onCancel={(event) => { event.preventDefault(); close(); }}>
     <div className="clip-report-dialog__header">
-      <div><span className="eyebrow">CLIP {String(clip.clip_rank).padStart(2, '0')} · CLIP REPORT</span>
-        <h2 id="clip-report-dialog-title">รายละเอียดคลิป</h2></div>
+      <h2 id="clip-report-dialog-title">รายละเอียดคลิป {String(clip.clip_rank).padStart(2, '0')}</h2>
       <button type="button" className="clip-report-dialog__close" onClick={close} autoFocus aria-label="ปิดรายละเอียดคลิป">
         <X size={20} aria-hidden="true" />
       </button>
@@ -107,7 +106,7 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
       </div>
       <section className="clip-report-dialog__analysis" aria-labelledby="clip-report-analysis-heading">
         <div className="clip-report-dialog__analysis-head">
-          <div><span className="eyebrow">VIDEO ANALYSIS</span><h3 id="clip-report-analysis-heading">สรุปจากบทวิเคราะห์คลิป</h3></div>
+          <div><h3 id="clip-report-analysis-heading">สรุปจากบทวิเคราะห์คลิป</h3></div>
           {clip.analysis?.model && <small>{clip.analysis.model}</small>}
         </div>
         <p>ข้อความจากรายงาน AI ของรอบนี้เป็นข้อสังเกต ควรตรวจคลิปและข้อกล่าวอ้างก่อนนำไปใช้</p>

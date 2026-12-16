@@ -35,7 +35,7 @@ export function KolPerformanceSummary({ posts }: { posts: TrackedPost[] }) {
   if (!summaries.length) return null;
 
   return <section className={`${panelStyles} track-panel mb-6 p-4 sm:p-5`} aria-labelledby="kol-performance-title">
-    <h2 id="kol-performance-title" className="font-extrabold">Performance ที่ 48 ชั่วโมง · KOL / ช่อง</h2>
+    <h2 id="kol-performance-title" className="font-semibold">Performance ที่ 48 ชั่วโมง · KOL / ช่อง</h2>
     <p className="mt-1 text-xs leading-5 text-muted">
       ค่าเฉลี่ยใช้เฉพาะ snapshot สถานะ “เก็บได้ตามกำหนด” และมีตัวเลขวิว; แสดงจำนวนตัวอย่างเพื่อช่วยตีความ ไม่ใช่การการันตีผลงาน
     </p>
@@ -56,10 +56,10 @@ export function KolPerformanceSummary({ posts }: { posts: TrackedPost[] }) {
               ? summary.checkpointViews.reduce((sum, views) => sum + views, 0) / summary.checkpointViews.length
               : null;
             return <tr key={summary.name.toLocaleLowerCase()} className="border-t border-line">
-              <th scope="row" className="p-3 font-bold">{summary.name}</th>
+              <th scope="row" className="p-3 font-semibold">{summary.name}</th>
               <td className="p-3 tabular-nums">{summary.posts}</td>
               <td className="p-3 tabular-nums">{summary.checkpointViews.length} / {summary.posts}</td>
-              <td className="p-3 font-bold tabular-nums">{average == null ? '—' : number.format(Math.round(average))}</td>
+              <td className="p-3 font-semibold tabular-nums">{average == null ? '—' : number.format(Math.round(average))}</td>
             </tr>;
           })}
         </tbody>

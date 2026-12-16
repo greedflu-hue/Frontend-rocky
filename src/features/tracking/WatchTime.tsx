@@ -31,11 +31,11 @@ export function WatchTime({ item, onSaved }: { item: TrackedPost; onSaved: () =>
   }
 
   return <section className="mt-6 rounded-xl border border-line p-4" aria-labelledby={`watch-time-${item.id}`}>
-    <h3 id={`watch-time-${item.id}`} className="font-extrabold">เวลาดูเฉลี่ย</h3>
-    <p className="mt-1 text-xl font-extrabold">{item.average_watch_seconds
+    <h3 id={`watch-time-${item.id}`} className="font-semibold">เวลาดูเฉลี่ย</h3>
+    <p className="mt-1 text-xl font-semibold">{item.average_watch_seconds
       ? watchedText(item.average_watch_seconds, item.duration_seconds) : 'ยังไม่ได้ใส่'}</p>
     <form onSubmit={submit} className="mt-3 flex flex-wrap items-end gap-2">
-      <label className="grid gap-1 text-sm font-bold">เวลาดูเฉลี่ย (วินาที)
+      <label className="grid gap-1 text-sm font-semibold">เวลาดูเฉลี่ย (วินาที)
         <input type="number" inputMode="decimal" min="0.1" max="3600" step="0.1" value={value}
           onChange={(event) => setValue(event.target.value)} className={controlStyles + ' w-36'} />
       </label>

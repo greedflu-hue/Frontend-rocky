@@ -15,7 +15,7 @@ export function DataTable({ headings, children, compact = false }: {
         <thead className="bg-sky-panel text-xs text-muted">
           <tr>
             {headings.map((heading) => (
-              <th key={heading} scope="col" className="py-2.5 font-[750]">{heading}</th>
+              <th key={heading} scope="col" className="py-2.5 font-semibold">{heading}</th>
             ))}
           </tr>
         </thead>

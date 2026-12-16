@@ -26,7 +26,7 @@ export function GrowthChart({ posts, metric, alignment, postColors }: {
   ));
   if (!all.length) return <div className="track-chart grid min-h-[250px] place-items-center p-6 text-center">
     <div><ChartNoAxesCombined aria-hidden="true" className="mx-auto h-7 w-7" />
-      <p className="mt-2 text-sm font-bold">ยังไม่มีข้อมูลสำหรับกราฟ</p>
+      <p className="mt-2 text-sm font-semibold">ยังไม่มีข้อมูลสำหรับกราฟ</p>
       <p className="mt-1 text-xs text-muted">เลือกโพสต์ที่ดึงยอดสำเร็จ {alignment === 'age' && 'และมีเวลาเผยแพร่'}</p></div>
   </div>;
   const xs = all.map((p) => p.x);
@@ -72,9 +72,9 @@ export function GrowthChart({ posts, metric, alignment, postColors }: {
     {active?.x != null && active.y != null && <div id={tooltipId} role="tooltip"
       className="track-chart__tooltip pointer-events-none absolute z-10 w-56 p-3 text-xs"
       style={{ left: `clamp(112px, ${x(active.x) / 720 * 100}%, calc(100% - 112px))`, top: `${Math.min(y(active.y) / 245 * 100 + 12, 72)}%`, transform: 'translateX(-50%)' }}>
-      {posts.length > 1 && <p className="mb-1 truncate font-bold">{postTitle(active.item)}</p>}
+      {posts.length > 1 && <p className="mb-1 truncate font-semibold">{postTitle(active.item)}</p>}
       <p className="text-muted">{formatDate(active.snapshot.checked_at)}</p>
-      <p className="mt-1 text-sm font-extrabold">{valueText(active.y)} {metricLabel}</p>
+      <p className="mt-1 text-sm font-semibold">{valueText(active.y)} {metricLabel}</p>
       <p className="mt-1 text-muted">จากรอบก่อน: {changeText(activeDelta)}</p>
       <p className="mt-2 leading-5 text-muted">{metrics.map((m) => `${m.label} ${valueText(active.snapshot[m.key])}`).join(' · ')}</p>
     </div>}
@@ -83,7 +83,7 @@ export function GrowthChart({ posts, metric, alignment, postColors }: {
 
 export function MetricPicker({ metric, onChange, name }: { metric: Metric; onChange: (metric: Metric) => void; name: string }) {
   return <fieldset><legend className="sr-only">ตัวชี้วัด</legend><div className="flex flex-wrap gap-1">
-    {metrics.map((item) => <label key={item.key} className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-bold has-[:focus-visible]:outline-2 ${metric === item.key ? 'bg-primary text-paper' : 'bg-canvas text-muted'}`}>
+    {metrics.map((item) => <label key={item.key} className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:outline-2 ${metric === item.key ? 'bg-primary text-paper' : 'bg-canvas text-muted'}`}>
       <input type="radio" name={name} checked={metric === item.key} onChange={() => onChange(item.key)} className="sr-only" />{item.label}</label>)}
   </div></fieldset>;
 }

@@ -198,7 +198,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
           <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดงสูงสุด 100 โพสต์ล่าสุด</p></div>
         <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
           <label className="block w-full sm:w-44">
-            <span className="mb-1 block text-xs font-bold text-muted">เรียงตาม</span>
+            <span className="mb-1 block text-xs font-semibold text-muted">เรียงตาม</span>
             <Select value={sortMode} onChange={(event) => setSortMode(event.target.value === 'growth' ? 'growth' : 'default')}
               className={`${controlStyles} w-full text-sm`}>
               <option value="default">ลำดับเดิม</option>
@@ -216,7 +216,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       {!data ? <p className="text-sm text-muted">{loadError ? 'ไม่สามารถโหลดข้อมูลได้' : 'กำลังโหลด…'}</p>
         : posts.length === 0 ? <div className={`${panelStyles} border-dashed p-8 text-center text-sm text-muted`}>
           <Video aria-hidden="true" className="mx-auto mb-2 h-7 w-7" />
-          <p className="font-bold text-ink">ยังไม่มีโพสต์ที่ติดตาม</p>
+          <p className="font-semibold text-ink">ยังไม่มีโพสต์ที่ติดตาม</p>
           <p className="mt-1">{operator ? 'เพิ่มลิงก์ TikTok เพื่อเริ่มติดตาม' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
         </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับคำค้นหา</p>
           : <ul className="tk-wall" aria-label="คลิปที่ติดตาม">
@@ -241,7 +241,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
             <Button aria-label="คลิปถัดไป" disabled={previewIndex < 0 || previewIndex >= previewPosts.length - 1} onClick={() => setParams({ preview: String(previewPosts[previewIndex + 1].id) })}><ChevronDown aria-hidden="true" className="h-4 w-4" /></Button>
             <span className="ml-1 text-xs text-muted">{previewIndex + 1} จาก {previewPosts.length}</span></>}
         </div>
-        {preview && <Link to={`?post=${preview.id}`} className="inline-flex items-center gap-2 text-sm font-bold text-link hover:underline">
+        {preview && <Link to={`?post=${preview.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-link hover:underline">
           <Maximize2 aria-hidden="true" className="h-4 w-4" /> เปิดหน้าเต็ม</Link>}
       </div>
       {actionError && <div className="px-5 pt-4"><Alert>{actionError}</Alert></div>}
@@ -264,35 +264,35 @@ export function TrackingPage({ operator }: { operator: boolean }) {
 
     {comparing && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="growth-heading">
       <div className="border-b border-line p-5 sm:p-6">
-        <p className="text-xs font-extrabold tracking-wide text-link">GROWTH OVER TIME</p>
-        <h2 id="growth-heading" className="mt-1 text-lg font-extrabold">เปรียบเทียบการเติบโต</h2>
+        <p className="text-xs font-semibold tracking-wide text-link">GROWTH OVER TIME</p>
+        <h2 id="growth-heading" className="mt-1 text-lg font-semibold">เปรียบเทียบการเติบโต</h2>
         <p className="mt-1 text-sm text-muted">เลือกคลิปและตัวชี้วัด เพื่อดูการเติบโตจากจุดที่เก็บได้จริง</p>
       </div>
       <div className="flex flex-wrap gap-5 border-b border-line bg-canvas/70 px-5 py-4">
-        <div><p className="mb-2 text-xs font-bold text-muted">ตัวชี้วัด</p><MetricPicker metric={metric} onChange={setMetric} name="tracking-metric" /></div>
-        <fieldset><legend className="mb-2 text-xs font-bold text-muted">เรียงตาม</legend><div className="flex flex-wrap gap-1">
+        <div><p className="mb-2 text-xs font-semibold text-muted">ตัวชี้วัด</p><MetricPicker metric={metric} onChange={setMetric} name="tracking-metric" /></div>
+        <fieldset><legend className="mb-2 text-xs font-semibold text-muted">เรียงตาม</legend><div className="flex flex-wrap gap-1">
           {([{ key: 'date', label: 'วันที่เก็บผล' }, { key: 'age', label: 'อายุคลิป' }] as const).map((item) =>
-            <label key={item.key} className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-bold has-[:focus-visible]:outline-2 ${alignment === item.key ? 'bg-rail text-rail-ink' : 'bg-paper text-muted'}`}>
+            <label key={item.key} className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:outline-2 ${alignment === item.key ? 'bg-rail text-rail-ink' : 'bg-paper text-muted'}`}>
               <input type="radio" name="tracking-alignment" checked={alignment === item.key} onChange={() => setAlignment(item.key)} className="sr-only" />{item.label}</label>)}
         </div></fieldset>
       </div>
         <div className="grid gap-6 p-5 sm:p-6">
          <div className="min-w-0">
           {comparing && <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="เลือกโพสต์บนกราฟ">
-            {posts.map((item) => <label key={item.id} className="flex max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm font-bold">
+            {posts.map((item) => <label key={item.id} className="flex max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm font-semibold">
             <input type="checkbox" checked={!hidden.includes(item.id)} onChange={(event) => setHidden((current) =>
               event.target.checked ? current.filter((id) => id !== item.id) : [...current, item.id])} />
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: postColors.get(item.id) }} aria-hidden="true" />
               <span className="max-w-48 truncate">{item.title || item.video_id}</span>
           </label>)}
         </div>}
-        <p className="mb-3 text-sm font-bold">{label} · {alignment === 'date' ? 'ตามเวลาที่เก็บผล' : 'นับจากเวลาเผยแพร่'}</p>
+        <p className="mb-3 text-sm font-semibold">{label} · {alignment === 'date' ? 'ตามเวลาที่เก็บผล' : 'นับจากเวลาเผยแพร่'}</p>
           <GrowthChart posts={selected} metric={metric} alignment={alignment} postColors={postColors} />
           <p className="mt-3 text-xs leading-5 text-muted">แต่ละจุดคือเวลาที่เก็บจริง ข้อมูลที่ขาดไม่ใช่ศูนย์ · แสดงประวัติล่าสุดไม่เกิน 500 ครั้งต่อโพสต์ ตัวเลขจาก TikTok อาจถูกปัดเศษ</p>
          </div>
       </div>
     </section>}
 
-    <p className="track-footnote">feedback ของคลิปที่เชื่อมกับรายงาน จะถูกส่งให้ AI อ่านเมื่อสร้างรายงานแบรนด์ครั้งถัดไป <Link to="/brand-summary" className="font-bold text-link hover:underline">ไปดูรายงานแบรนด์</Link></p>
+    <p className="track-footnote">feedback ของคลิปที่เชื่อมกับรายงาน จะถูกส่งให้ AI อ่านเมื่อสร้างรายงานแบรนด์ครั้งถัดไป <Link to="/brand-summary" className="font-semibold text-link hover:underline">ไปดูรายงานแบรนด์</Link></p>
   </div>;
 }

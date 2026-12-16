@@ -36,7 +36,7 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
   }
 
   return <section className="mt-4 rounded-xl border border-line bg-canvas p-4" aria-labelledby={`link-report-${item.id}`}>
-    <h3 id={`link-report-${item.id}`} className="text-sm font-extrabold">{item.source_report ? 'เชื่อมรายงานผิด?' : 'ยังไม่เชื่อมกับรายงานแบรนด์'}</h3>
+    <h3 id={`link-report-${item.id}`} className="text-sm font-semibold">{item.source_report ? 'เชื่อมรายงานผิด?' : 'ยังไม่เชื่อมกับรายงานแบรนด์'}</h3>
     <p className="mt-1 text-xs leading-5 text-muted">{item.source_report
       ? 'เปลี่ยนรายงานหรือแก้ข้อแนะนำได้ มีผลกับรายงานที่สร้างใหม่เท่านั้น'
       : 'AI จะยังไม่อ่าน feedback ของคลิปนี้ ถ้าเป็นคลิปที่ทีมลองทำ ให้เชื่อมกับรายงานของแบรนด์นั้น'}</p>
@@ -44,14 +44,14 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
     {!reports ? <div className="mt-3"><Button onClick={() => void load()}>{item.source_report ? 'เปลี่ยนรายงาน' : 'เชื่อมรายงาน'}</Button></div>
       : reports.length === 0 ? <p className="mt-3 text-sm">ยังไม่มีรายงานแบรนด์ที่เสร็จสมบูรณ์</p>
         : <form onSubmit={submit} className="mt-3 grid gap-3">
-          <label className="grid gap-1 text-sm font-bold">
+          <label className="grid gap-1 text-sm font-semibold">
             รายงานอ้างอิง
             <Select value={reportId} onChange={(event) => setReportId(event.target.value)} className={controlStyles}>
               <option value="">เลือกรายงาน</option>
               {reports.map((report) => <option key={report.id} value={report.id}>{report.brand_name} · {formatDate(report.created_at)}</option>)}
             </Select>
           </label>
-          <label className="grid gap-1 text-sm font-bold">
+          <label className="grid gap-1 text-sm font-semibold">
             ข้อแนะนำหรือวิธีที่ลองในคลิปนี้
             <textarea value={recommendation} required maxLength={10000} rows={2}
               onChange={(event) => setRecommendation(event.target.value)} className={controlStyles} />

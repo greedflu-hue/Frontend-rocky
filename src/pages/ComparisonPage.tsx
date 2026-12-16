@@ -281,9 +281,8 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
   return <div className="home-wrap">
     <header className="cmp-head">
       <Link to="/brand-summary" className="cmp-back"><ArrowLeft size={16} aria-hidden="true" /> เลือกแบรนด์จากรอบข้อมูล</Link>
-      <div className="eyebrow">COMPARISON LIBRARY</div>
       <h1>บทวิเคราะห์รวมข้ามแบรนด์</h1>
-      <p className="cmp-lead">เลือกตั้งแต่ 2 แบรนด์ในรอบเดียวกัน รายงานใหม่ใช้เฉพาะคลิปที่โพสต์ในช่วงข้อมูล จากคลิปที่เก็บได้สูงสุด 5 คลิปต่อแบรนด์ พร้อมตัวเลข สมมติฐาน และไอเดียทดลอง ส่ง AI เพียงงานเดียว ไม่สร้างรายงานเดี่ยวหรือแบ่งส่งอัตโนมัติ</p>
+      <p className="cmp-lead">เลือกอย่างน้อย 2 แบรนด์ในรอบเดียวกัน ใช้สูงสุด 5 คลิปต่อแบรนด์ที่โพสต์ในช่วงข้อมูล</p>
     </header>
     {selection.error && <Notice>{selection.error}</Notice>}
     {!!idsValue && !validSelection && !selection.error && <Notice>เลือกอย่างน้อย 2 แบรนด์ในรอบเดียวกันจากหน้าสรุปแบรนด์ก่อน</Notice>}

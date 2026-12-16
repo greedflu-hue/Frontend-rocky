@@ -5,10 +5,12 @@
 .retro .clip-card__cover { position: relative; }
 .retro .lux-unit { font-size: .875rem; font-weight: 500; }
 .retro.workspace-theme.luxury-home .lux-metric .lux-length { font-size: 1rem; white-space: nowrap; }
-.retro .lazy-viewer { margin-top: 18px; padding: 16px; border: 1px solid #e6e8ec; border-radius: 10px; background: #f8f9fb; }
-.retro .lazy-viewer h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1rem; font-weight: 700; }
-.retro .lazy-viewer dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px 24px; margin-top: 12px; }
+.retro .lazy-viewer { margin-top: 16px; padding: 16px; border: 1px solid #e6e8ec; border-radius: 10px; background: #f8f9fb; }
+.retro .lazy-viewer h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1rem; font-weight: 600; }
+.retro .lazy-viewer dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px 24px; margin-top: 12px; }
 .retro .lazy-viewer dt { color: #4a5061; font-size: .875rem; }
-.retro .lazy-viewer dd { margin: 2px 0 0; color: #1d2130; font-size: 1.125rem; font-weight: 700; }
+.retro .lazy-viewer dd { margin: 2px 0 0; color: #1d2130; font-size: 1.125rem; font-weight: 600; }
 .retro .lazy-viewer .lazy-viewer__why { font-size: 1rem; font-weight: 400; line-height: 1.6; }
 .retro .lazy-viewer p { margin-top: 12px; color: #4a5061; font-size: .875rem; }
+/* The length is written under the title, so the cover badge would repeat it. */
+.clip-card__cover .clip-length, .clip-report__thumb .clip-length { display: none; }

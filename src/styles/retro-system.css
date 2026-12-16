@@ -2,7 +2,7 @@
   min-height: 100vh; display: grid; place-items: center; padding: 28px 20px; box-sizing: border-box;
 }
 .retro .system-session__card {
-  width: min(100%, 520px); display: grid; justify-items: start; gap: 18px; padding: clamp(24px, 5vw, 40px);
+  width: min(100%, 520px); display: grid; justify-items: start; gap: 16px; padding: clamp(24px, 5vw, 40px);
   box-sizing: border-box; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow);
 }
 .retro .system-brand { display: flex; align-items: center; gap: 12px; font: 1.5rem var(--font-display); }
@@ -29,7 +29,7 @@
   border: var(--rule-w, 3px) dashed var(--rule, var(--ink)); border-radius: 50%; background: var(--yellow); transform: rotate(-8deg);
 }
 .retro .system-missing__art span { font: 2.5rem/1.2 var(--font-display); }
-.retro .system-missing__art strong { font: 700 .875rem/1.4 var(--font-mono); }
+.retro .system-missing__art strong { font: 600 .875rem/1.4 var(--font-mono); }
 
 .retro .confirm-dialog {
   box-sizing: border-box; width: min(94vw, 520px); max-width: none; max-height: 90dvh;
@@ -39,23 +39,23 @@
 .retro .confirm-dialog::backdrop { background: rgba(25, 20, 16, .64); }
 .retro .confirm-dialog__titlebar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  min-height: 34px; padding: 3px 4px 3px 10px; background: linear-gradient(90deg, #16346b, #6689bd);
-  color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.3;
+  min-height: 34px; padding: 3px 4px 3px 12px; background: linear-gradient(90deg, #16346b, #6689bd);
+  color: #fff; font-size: 1rem; font-weight: 600; line-height: 1.3;
 }
 .retro .confirm-dialog__close, .retro .confirm-dialog__button {
   border: 2px solid; border-color: #fff #555 #555 #fff; border-radius: 0;
   background: #d7d4ca; color: #171717; cursor: pointer; font: inherit;
 }
 .retro .confirm-dialog__close { display: grid; place-items: center; width: 28px; height: 26px; padding: 0; flex: none; }
-.retro .confirm-dialog__body { display: flex; align-items: flex-start; gap: 16px; padding: 24px 20px 10px; }
+.retro .confirm-dialog__body { display: flex; align-items: flex-start; gap: 16px; padding: 24px 20px 12px; }
 .retro .confirm-dialog__icon { color: #7a5200; flex: none; display: grid; place-items: center; width: 38px; height: 38px; background: #ffd44f; border: 2px solid #3e3217; }
 .retro .confirm-dialog__content { min-width: 0; overflow-wrap: anywhere; }
-.retro .confirm-dialog__content h2 { font: 700 1.25rem/1.4 var(--font-body); }
+.retro .confirm-dialog__content h2 { font: 600 1.25rem/1.4 var(--font-body); }
 .retro .confirm-dialog__content p { margin-top: 8px; line-height: 1.65; }
 .retro .confirm-dialog__extra { margin-top: 12px; }
-.retro .confirm-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 20px 20px; }
+.retro .confirm-dialog__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding: 16px 20px 20px; }
 .retro .confirm-dialog__button {
-  min-height: 44px; min-width: 112px; padding: 8px 14px; font-size: 1rem; font-weight: 700;
+  min-height: 44px; min-width: 112px; padding: 8px 12px; font-size: 1rem; font-weight: 600;
   box-shadow: var(--shadow-sm); transition: transform .08s ease;
 }
 .retro .confirm-dialog__close:active { border-color: #555 #fff #fff #555; }
@@ -68,7 +68,7 @@
 }
 .retro .confirm-dialog__button:not(:disabled):not([aria-disabled="true"]):active { border-color: #555 #fff #fff #555; transform: translate(4px, 4px); box-shadow: none; }
 @media (max-width: 380px) {
-  .retro .confirm-dialog__body { gap: 10px; padding: 18px 12px 8px; }
+  .retro .confirm-dialog__body { gap: 12px; padding: 16px 12px 8px; }
   .retro .confirm-dialog__actions { padding: 12px; }
   .retro .confirm-dialog__button { min-width: 0; flex: 1 1 110px; }
 }

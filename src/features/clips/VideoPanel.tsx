@@ -6,7 +6,7 @@ import { errorMessage } from '../../lib/presentation';
 import { Button } from '../../components/Button';
 import { panelStyles } from '../../components/uiStyles';
 
-const videoStyles = 'mt-[13px] h-[310px] w-full rounded-[9px] bg-rail text-rail-ink';
+const videoStyles = 'mt-[12px] h-[310px] w-full rounded-[9px] bg-rail text-rail-ink';
 
 export function VideoPanel({ clipId, hasVideo }: { clipId: number; hasVideo: boolean }) {
   const [video, setVideo] = useState('');
@@ -30,12 +30,12 @@ export function VideoPanel({ clipId, hasVideo }: { clipId: number; hasVideo: boo
     finally { setLoading(false); }
   }
 
-  return <section ref={panel} className={`${panelStyles} p-[18px]`}>
-    <h2 className="text-[1.15rem] font-[750]">วิดีโอ</h2>
+  return <section ref={panel} className={`${panelStyles} p-[16px]`}>
+    <h2 className="text-[1.15rem] font-semibold">วิดีโอ</h2>
     {video ? <video ref={player} className={videoStyles} controls src={video} tabIndex={0} onError={() => {
       setVideo('');
       setError('เปิดวิดีโอไม่ได้ กดเปิดวิดีโอเพื่อขอลิงก์ใหม่');
-    }} /> : <div className={`${videoStyles} grid content-center justify-items-center gap-[17px] p-[15px]`}>
+    }} /> : <div className={`${videoStyles} grid content-center justify-items-center gap-[16px] p-[15px]`}>
       <Clapperboard size={32} aria-hidden="true" />
       {hasVideo ? <Button variant="primary" onClick={() => void openVideo()} disabled={loading}>
         <Play size={15} />{loading ? 'กำลังขอลิงก์' : 'เปิดวิดีโอ'}

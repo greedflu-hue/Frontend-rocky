@@ -1,4 +1,4 @@
-import { Globe, Package, Plus, X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
@@ -7,7 +7,7 @@ import { Loading } from '../components/Loading';
 import type { BrandProduct, HomeBrand } from '../features/home/BrandTable';
 import type { HomeTheme } from '../features/home/ThemeTable';
 import { durationRange, durationText } from '../lib/clipMetrics';
-import { percent, shortNumber } from '../features/home/homeTable';
+import { shortNumber } from '../features/home/homeTable';
 import { featuredBrands } from '../lib/featuredBrands';
 import { errorMessage, formatDate } from '../lib/presentation';
 import '../styles/sv-compare.css';
@@ -26,21 +26,21 @@ function conversion(brand: HomeBrand): number | null {
   return sales * 1000 / (views * views_count);
 }
 
-type Metric = { label: string; hint?: string; count?: (brand: HomeBrand) => number; value: (brand: HomeBrand) => number | null; show: (value: number) => string; neutral?: boolean; note?: (brand: HomeBrand) => string };
+type Metric = { label: string; hint?: string; count?: (brand: HomeBrand) => number; value: (brand: HomeBrand) => number | null; show: (value: number) => string; neutral?: boolean; note?: (brand: HomeBrand) => string; text?: (brand: HomeBrand) => string };
 const metrics: Metric[] = [
   { label: 'วิวเฉลี่ยต่อคลิป', value: (b) => b.average_views, count: (b) => b.views_count, show: (v) => `${shortNumber(v)} วิว` },
   { label: 'ยอดขายรวม', value: (b) => b.sales_total, count: (b) => b.sales_count, show: (v) => `${Math.round(v).toLocaleString('th-TH')} ชิ้น` },
   { label: 'รายได้รวม', value: (b) => b.revenue_total ?? null, count: (b) => b.revenue_count ?? 0, show: (v) => `฿${shortNumber(v)}` },
   { label: 'ขายได้ต่อ 1,000 วิว', value: conversion, show: (v) => `${v.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น` },
   { label: 'ความยาวคลิปเฉลี่ย', hint: 'ไม่ใช่เวลาที่คนดู', value: (b) => b.average_seconds ?? null, count: (b) => b.seconds_count ?? 0, show: durationText, neutral: true, note: (b) => durationRange(b.shortest_seconds, b.longest_seconds) },
-  { label: 'คลิปทั้งหมด', value: (b) => b.clip_count, show: (v) => `${v.toLocaleString('th-TH')} คลิป` },
-  { label: 'วิเคราะห์แล้ว', value: (b) => b.clip_count ? percent(b.analyzed_count, b.clip_count) : null, show: (v) => `${v}%` },
+  // Coverage of our own analysis, not something a brand can win at.
+  { label: 'วิเคราะห์แล้ว', value: (b) => b.clip_count ? b.analyzed_count : null, show: String, neutral: true, text: (b) => `${b.analyzed_count}/${b.clip_count} คลิป` },
 ];
 
-const productMetrics: { label: string; value: (product: BrandProduct) => number | null; show: (value: number) => string }[] = [
+const productMetrics: { label: string; value: (product: BrandProduct) => number | null; show: (value: number) => string; neutral?: boolean }[] = [
   { label: 'รายได้สินค้าหลัก', value: (p) => p.revenue, show: (v) => `฿${shortNumber(v)}` },
   { label: 'ขายได้', value: (p) => p.units_sold, show: (v) => `${shortNumber(v)} ชิ้น` },
-  { label: 'รายได้จากวิดีโอ', value: (p) => p.video_share, show: (v) => `${v}%` },
+  { label: 'รายได้จากวิดีโอ', value: (p) => p.video_share, show: (v) => `${v}%`, neutral: true },
   { label: 'คอนเวอร์ชันของครีเอเตอร์', value: (p) => p.creator_conversion, show: (v) => `${v.toLocaleString('th-TH', { maximumFractionDigits: 1 })}%` },
 ];
 const top = (brand: HomeBrand) => brand.products?.[0];
@@ -106,9 +106,8 @@ export function ComparePage() {
 
   return <section className="home-wrap sv-compare" aria-labelledby="compare-title">
     <header className="sv-compare__intro">
-      <div><p className="sv-compare__eyebrow">COMPARE</p>
-        <h1 id="compare-title">เปรียบเทียบแบรนด์</h1></div>
-      <p>เทียบได้สูงสุด {MAX} แบรนด์ · ตัวเลข ตัวตนแบรนด์ และวิธีเล่าเรื่องในคลิป</p>
+      <h1 id="compare-title">เปรียบเทียบแบรนด์</h1>
+      <p>เทียบได้สูงสุด {MAX} แบรนด์</p>
     </header>
 
     <div className="sv-compare__heads" style={columns}>
@@ -146,10 +145,10 @@ export function ComparePage() {
             const value = values[index];
             const count = metric.count?.(brand);
             return <div key={brand.brand_id} className="sv-compare__cell sv-compare__number" data-best={value != null && value === top || undefined}>
-              {value == null ? empty : <strong>{metric.show(value)}</strong>}
+              {value == null ? empty : <strong>{metric.text?.(brand) ?? metric.show(value)}</strong>}
               {value != null && metric.note?.(brand) && <small>{metric.note(brand)}</small>}
               {value != null && count != null && count < brand.clip_count && <small>ไม่ครบ · จาก {count}/{brand.clip_count} คลิป</small>}
-              {value != null && value === top && <span className="sv-compare__badge">สูงสุด</span>}
+              {value != null && value === top && <span className="sr-only">สูงสุด</span>}
               {value != null && best > 0 && !metric.neutral && <span className="sv-compare__bar"><i style={{ width: `${Math.max(3, value / best * 100)}%` }} /></span>}
             </div>;
           })}
@@ -158,7 +157,7 @@ export function ComparePage() {
     </section>
 
     <section className="sv-compare__group">
-      <h2><Globe size={18} aria-hidden="true" /> ตัวตนแบรนด์ <small>จากข้อมูลออนไลน์</small></h2>
+      <h2>ตัวตนแบรนด์ <small>จากข้อมูลออนไลน์</small></h2>
       {row('แบรนด์นี้คือ', (brand) => brand.profile?.character ? <p className="sv-compare__lead sv-compare__clamp">{brand.profile.character}</p> : empty)}
       {row('จุดแข็ง', (brand) => list(brand.profile?.strengths))}
       {row('ทำไมคนเลือก', (brand) => brand.profile?.why ? <p className="sv-compare__clamp">{brand.profile.why}</p> : empty)}
@@ -167,7 +166,7 @@ export function ComparePage() {
     </section>
 
     <section className="sv-compare__group">
-      <h2><Package size={18} aria-hidden="true" /> สินค้าที่ขายในคลิป <small>ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata</small></h2>
+      <h2>สินค้าที่ขายในคลิป <small>ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata</small></h2>
       {row('สินค้าหลัก', (brand) => top(brand) ? <a className="sv-compare__product" href={top(brand)!.url} target="_blank" rel="noreferrer" title={top(brand)!.name}>
         {top(brand)!.image_url && <img src={top(brand)!.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />}
         <span><b>{top(brand)!.name}</b><small>{top(brand)!.category} · {top(brand)!.price} · ใช้ใน {top(brand)!.clip_count} คลิป</small></span>
@@ -176,7 +175,7 @@ export function ComparePage() {
         const values = chosen.map((brand) => top(brand) ? metric.value(top(brand)!) : null);
         const known = values.filter((value): value is number => value != null);
         const best = known.length ? Math.max(...known) : 0;
-        const leader = known.length > 1 && values.filter((value) => value === best).length === 1 ? best : null;
+        const leader = !metric.neutral && known.length > 1 && values.filter((value) => value === best).length === 1 ? best : null;
         return <div key={metric.label} className="sv-compare__row" style={columns}>
           <h3>{metric.label}</h3>
           {chosen.map((brand, index) => {

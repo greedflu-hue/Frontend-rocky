@@ -6,16 +6,16 @@
 .retro .cmp-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--font-mono); font-size: 1rem; }
 
 .retro .cmp-notice { margin-block: 16px; overflow-wrap: anywhere; }
-.retro .cmp-panel { border: var(--border); background: var(--paper-light); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 28px); margin-bottom: 40px; min-width: 0; }
+.retro .cmp-panel { border: var(--border); background: var(--paper-light); box-shadow: var(--shadow); padding: clamp(16px, 3vw, 28px); margin-bottom: 40px; min-width: 0; }
 .retro .cmp-panel__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 16px; }
 .retro .cmp-panel__head h2 { font-size: clamp(1.5rem, 4.5vw, 2rem); min-width: 0; overflow-wrap: anywhere; }
 .retro .cmp-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; padding: 0; list-style: none; }
 .retro .cmp-hint { font-size: 1.0625rem; color: #5a4a3a; }
-.retro .cmp-link { font-family: var(--font-mono); font-size: .875rem; font-weight: 700; }
+.retro .cmp-link { font-family: var(--font-mono); font-size: .875rem; font-weight: 600; }
 .retro .cmp-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
 .retro .cmp-meta { font-family: var(--font-mono); font-size: .875rem; margin: 8px 0 16px; overflow-wrap: anywhere; }
-.retro .cmp-note { margin-top: 14px; font-size: 1.0625rem; }
-.retro .cmp-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; align-items: center; }
+.retro .cmp-note { margin-top: 12px; font-size: 1.0625rem; }
+.retro .cmp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; align-items: center; }
 .retro .cmp-actions .btn[aria-pressed="true"] { background: var(--yellow); }
 
 .retro .cmp-wait {
@@ -29,13 +29,13 @@
 .retro .cmp-wait__rock { width: 100%; height: 76px; }
 .retro .cmp-wait__rock svg { display: block; width: 76px; height: 76px; }
 .retro .cmp-wait__ground { position: absolute; left: 0; right: 0; bottom: 22px; border-top: var(--rule-w, 3px) dashed var(--rule, var(--ink)); }
-.retro .cmp-wait__content { min-width: 0; display: grid; justify-items: start; gap: 10px; align-content: center; }
+.retro .cmp-wait__content { min-width: 0; display: grid; justify-items: start; gap: 12px; align-content: center; }
 .retro .cmp-wait h3 { font-size: clamp(1.3rem, 3vw, 1.65rem); }
 .retro .cmp-wait__steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
 .retro .cmp-wait__steps li { padding: 5px 9px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); font-size: .875rem; background: var(--paper-light); }
-.retro .cmp-wait__steps [data-state="current"] { background: var(--yellow); font-weight: 700; }
+.retro .cmp-wait__steps [data-state="current"] { background: var(--yellow); font-weight: 600; }
 .retro .cmp-wait__steps [data-state="done"] { background: var(--sage); }
-.retro .cmp-wait__stale { font-weight: 700; }
+.retro .cmp-wait__stale { font-weight: 600; }
 .retro .cmp-wait__time, .retro .cmp-wait__note { font-size: .875rem; }
 .retro .cmp-wait__time strong { margin-left: 6px; font-family: var(--font-mono); }
 
@@ -45,12 +45,12 @@
 }
 
 .retro .cmp-preview { margin-top: 24px; padding-top: 24px; border-top: var(--rule-w, 3px) dashed var(--rule, var(--ink)); display: grid; gap: 20px; }
-.retro .cmp-sources { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-.retro .cmp-source { border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.retro .cmp-sources { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.retro .cmp-source { border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper); padding: 12px 16px; display: grid; gap: 6px; align-content: start; }
 .retro .cmp-source strong { font-weight: 600; overflow-wrap: anywhere; }
 .retro .cmp-source .mono { font-size: .875rem; }
 .retro .cmp-stats { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.retro .cmp-stat { border: var(--border); background: var(--paper); padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.retro .cmp-stat { border: var(--border); background: var(--paper); padding: 12px 16px; display: grid; gap: 6px; align-content: start; }
 .retro .cmp-stat .stat__num { font-size: 2.25rem; }
 .retro .cmp-stat .bar > span { background: var(--moss); }
 .retro .cmp-stat[data-level="high"] .bar > span { background: var(--brick); }
@@ -82,7 +82,7 @@
 .retro .report-body { min-width: 0; font-size: 1.0625rem; line-height: 1.8; overflow-wrap: anywhere; font-family: var(--font-body); }
 .retro .report-body h1, .retro .report-body h2, .retro .report-body h3 { font-family: var(--font-body); font-weight: 600; line-height: 1.4; }
 .retro .report-body h1 { margin: 36px 0 16px; font-size: 1.625rem; }
-.retro .report-body h2 { margin: 40px 0 16px; padding-bottom: 10px; border-bottom: var(--border); font-size: 1.625rem; }
+.retro .report-body h2 { margin: 40px 0 16px; padding-bottom: 12px; border-bottom: var(--border); font-size: 1.625rem; }
 .retro .report-body h3 { margin: 28px 0 8px; font-size: 1.25rem; }
 .retro .report-body p { margin: 12px 0; }
 .retro .report-body ul, .retro .report-body ol { margin: 16px 0; padding-left: 1.5rem; }
@@ -113,7 +113,7 @@
 .retro .report-body .table:has(> thead > tr > th:nth-child(9):last-child) th:nth-child(5) { width: 150px; }
 .retro .report-body .table:has(> thead > tr > th:nth-child(9):last-child) th:nth-child(7) { width: 180px; }
 .retro .report-body .table tr:hover td { background: transparent; }
-.retro .cmp-scatter { margin: 20px 0; padding: 18px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper-light); }
-.retro .cmp-scatter h3 { font: 700 1.0625rem/1.4 var(--font-body); }
+.retro .cmp-scatter { margin: 20px 0; padding: 16px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--paper-light); }
+.retro .cmp-scatter h3 { font: 600 1.0625rem/1.4 var(--font-body); }
 .retro .cmp-scatter p, .retro .cmp-scatter ul { margin-top: 8px; font-size: .875rem; }
 .retro .cmp-scatter svg { display: block; width: min(100%, 640px); height: auto; margin: 12px auto; font: 12px var(--font-body); }

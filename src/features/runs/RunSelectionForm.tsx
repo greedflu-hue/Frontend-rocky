@@ -36,7 +36,7 @@ function SelectAll({ count, total, onChange }: { count: number; total: number; o
 function SelectionDropdown({ title, count, children }: { title: string; count: string; children: ReactNode }) {
   return <details className="run-disclosure group min-w-0 rounded-lg border border-line">
     <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 rounded-lg px-3 py-2 text-sm hover:bg-sky-panel [&::-webkit-details-marker]:hidden">
-      <span className="min-w-0 flex-1 font-bold">{title}</span>
+      <span className="min-w-0 flex-1 font-semibold">{title}</span>
       <span className="shrink-0 text-muted">{count}</span>
       <ChevronDown size={16} className="shrink-0 group-open:rotate-180" aria-hidden="true" />
     </summary>
@@ -122,23 +122,23 @@ export function RunSelectionForm({ brands, operator, startBusy, disabled, onStar
     }
   }
 
-  return <section className={panelStyles + ' run-form mb-[26px]'} aria-labelledby="saved-brands-title">
-    <header className="run-form__head border-b border-line p-4 min-[670px]:p-[18px]">
-      <div className="run-form__heading"><div><span className="eyebrow">01 · BUILD YOUR RUN</span>
+  return <section className={panelStyles + ' run-form mb-[24px]'} aria-labelledby="saved-brands-title">
+    <header className="run-form__head border-b border-line p-4 min-[670px]:p-[16px]">
+      <div className="run-form__heading"><div>
         <h2 id="saved-brands-title">รายการแบรนด์ Kalodata</h2>
         <p>เตรียมแบรนด์และเลือกรูปแบบข้อมูลก่อนเริ่มรอบใหม่</p></div>
-        <span className="tag tag--top">{brands ? `${brands.length} BRANDS` : 'BRANDS —'}</span></div>
+        <span className="tag tag--top">{brands ? `${brands.length} แบรนด์` : '— แบรนด์'}</span></div>
       {operator && <form className="mt-3 grid gap-2" noValidate onSubmit={(event) => void addBrand(event)}>
         <div className="grid items-end gap-2 min-[800px]:grid-cols-[minmax(0,1fr)_minmax(160px,30%)_auto]">
           <div className="grid min-w-0 gap-1.5">
-            <label htmlFor="kalodata-brand-url" className="text-sm font-bold">ลิงก์แบรนด์หรือร้านค้า</label>
+            <label htmlFor="kalodata-brand-url" className="text-sm font-semibold">ลิงก์แบรนด์หรือร้านค้า</label>
             <input id="kalodata-brand-url" ref={field} type="url" required maxLength={2048} className={controlStyles + ' min-w-0 text-sm'}
               placeholder="https://www.kalodata.com/brand/detail?…" value={url} readOnly={saving}
               onChange={(event) => { setUrl(event.currentTarget.value); setError(''); setNotice(''); }}
               aria-invalid={!!error && invalidField === 'url'} aria-describedby={error && invalidField === 'url' ? 'brand-form-error' : undefined} />
           </div>
           <div className="grid min-w-0 gap-1.5">
-            <label htmlFor="kalodata-brand-name" className="text-sm font-bold">ชื่อแบรนด์</label>
+            <label htmlFor="kalodata-brand-name" className="text-sm font-semibold">ชื่อแบรนด์</label>
             <input id="kalodata-brand-name" ref={nameField} required maxLength={240} className={controlStyles + ' min-w-0 text-sm'}
               value={name} readOnly={saving} onChange={(event) => { setName(event.currentTarget.value); setError(''); setNotice(''); }}
               aria-invalid={!!error && invalidField === 'name'} aria-describedby={error && invalidField === 'name' ? 'brand-form-error' : undefined} />
@@ -149,7 +149,7 @@ export function RunSelectionForm({ brands, operator, startBusy, disabled, onStar
         {notice && <p role="status" className="text-sm text-link">{notice}</p>}
       </form>}
     </header>
-    <div className="run-form__choices grid items-start gap-4 p-4 min-[760px]:grid-cols-2 min-[670px]:p-[18px]">
+    <div className="run-form__choices grid items-start gap-4 p-4 min-[760px]:grid-cols-2 min-[670px]:p-[16px]">
       <SelectionDropdown title="แบรนด์ที่จะดึง"
         count={operator ? 'เลือก ' + ids.length + '/' + (brands?.length ?? 0) : (brands?.length ?? 0) + ' แบรนด์'}>
         <fieldset className="min-w-0 p-3" disabled={!operator || startBusy}>
@@ -202,9 +202,9 @@ export function RunSelectionForm({ brands, operator, startBusy, disabled, onStar
         </fieldset>
       </SelectionDropdown>}
     </div>
-    {operator && <div className="run-form__action flex flex-wrap items-center justify-between gap-3 border-t border-line bg-sky-panel p-4 min-[670px]:p-[18px]">
+    {operator && <div className="run-form__action flex flex-wrap items-center justify-between gap-3 border-t border-line bg-sky-panel p-4 min-[670px]:p-[16px]">
       <div className="min-w-0 text-sm" aria-live="polite">
-        <p className="font-bold">{ids.length ? 'เลือก ' + ids.length + ' แบรนด์' : 'เลือกอย่างน้อยหนึ่งแบรนด์'}</p>
+        <p className="font-semibold">{ids.length ? 'เลือก ' + ids.length + ' แบรนด์' : 'เลือกอย่างน้อยหนึ่งแบรนด์'}</p>
         <p className="mt-1 text-muted">{stages.map((stage) => stageLabels[stage]).join(' · ')}</p>
       </div>
       <Button className="min-w-[139px]" variant="primary" disabled={disabled || startBusy || !ids.length}

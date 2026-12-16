@@ -9,7 +9,7 @@ export function RunOverview({ featured, workerOnline, savedBrands }: { featured?
 
   return <section className="run-overview" aria-labelledby="latest-title">
     <div className="run-overview__main">
-      <div className="run-overview__head"><div><span className="eyebrow">02 · LIVE STATUS</span><h2 id="latest-title">รอบล่าสุด</h2></div>
+      <div className="run-overview__head"><div><h2 id="latest-title">รอบล่าสุด</h2></div>
         <span className="run-overview__worker" data-online={workerOnline === true}><Radio size={15} aria-hidden="true" />{workerOnline !== undefined ? (workerOnline ? 'บอทออนไลน์' : 'บอทออฟไลน์') : 'กำลังตรวจสถานะบอท'}</span>
       </div>
       {featured ? <>

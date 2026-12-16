@@ -367,9 +367,6 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
             <strong>{savedCount} จาก {brands.length} แบรนด์</strong> มีรายงานแล้ว จากคลิปทั้งหมด {clipCount} คลิปในรอบนี้
           </p>}
         </div>
-        {!runId && runs && <p className="sum-muted" style={{ marginTop: 18 }}>
-          {runs.length ? 'เลือก “รอบการทำงาน” เพื่อโหลดจำนวนแบรนด์ คลิป และรายงานจากข้อมูลจริง' : 'ยังไม่มีรอบการทำงานให้เลือก'}
-        </p>}
       </section>
 
       <section className="sum-panel bs-index" aria-labelledby="summary-brands-heading">

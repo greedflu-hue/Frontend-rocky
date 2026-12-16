@@ -24,9 +24,9 @@ export function TrackingStatus({ online, unavailable, loading }: { online: boole
           <p>ใช้ yt-dlp ไม่ใช่ TikTok API ทางการ และไม่ยืนยันเจ้าของช่อง</p>
           {!online && !loading && !unavailable && <div>
             <p>ถ้าติดตั้งตัวเฝ้าดู Windows แล้ว ให้รอประมาณ 15 วินาทีและตรวจ log ก่อนเปิด worker เอง เพื่อป้องกัน process ซ้ำ</p>
-            <p className="mt-2 font-bold text-ink">ติดตั้งหรือเริ่มตัวเฝ้าดู:</p>
+            <p className="mt-2 font-semibold text-ink">ติดตั้งหรือเริ่มตัวเฝ้าดู:</p>
             <code className="mt-1 block overflow-x-auto rounded-lg bg-rail px-3 py-2 text-xs text-rail-ink">.\scripts\install_tracking_worker_supervisor.ps1</code>
-            <p className="mt-2 font-bold text-ink">หากไม่ใช้ตัวเฝ้าดู จึงเปิด worker ใน Terminal แยกจาก API:</p>
+            <p className="mt-2 font-semibold text-ink">หากไม่ใช้ตัวเฝ้าดู จึงเปิด worker ใน Terminal แยกจาก API:</p>
             <code className="mt-1 block overflow-x-auto rounded-lg bg-rail px-3 py-2 text-xs text-rail-ink">uv run --project backend --locked python backend/manage.py track_posts</code>
             <p className="mt-1 text-xs">เครื่องที่ sleep, ปิด หรือออกจากระบบจะหยุดเก็บ และไม่มี snapshot ย้อนหลัง</p>
           </div>}

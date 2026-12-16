@@ -19,7 +19,7 @@ interface RunHistoryProps {
 
 export function RunHistory({ runs, operator, busy, hasActive, onStop, onRetry, onResume, onDelete }: RunHistoryProps) {
   return <section className={panelStyles + ' run-history'} aria-labelledby="history-title">
-    <header className="library-section-head"><div><span className="eyebrow">03 · RUN ARCHIVE</span><h2 id="history-title">ประวัติรอบงาน</h2>
+    <header className="library-section-head"><div><h2 id="history-title">ประวัติรอบงาน</h2>
       <p>ย้อนดูผลและจัดการรอบที่บันทึกไว้</p></div><span className="tag">{runs ? `${runs.length} รอบล่าสุด` : 'กำลังโหลด'}</span></header>
     {runs?.length ? <div className="table-wrap"><table className="table run-history__table">
       <thead><tr>{['เริ่มเมื่อ', 'สถานะ', 'คลิป', 'วิดีโอ', 'รายงาน', 'การทำงาน'].map((heading) => <th key={heading} scope="col">{heading}</th>)}</tr></thead>

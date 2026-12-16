@@ -9,7 +9,7 @@ const variants = {
 type ButtonVariant = keyof typeof variants;
 
 export function buttonStyles(variant: ButtonVariant = 'subtle') {
-  return `inline-flex min-h-[39px] items-center justify-center gap-2 rounded-[7px] border px-[.84rem] py-[.53rem] text-sm font-bold motion-safe:active:translate-y-px ${variants[variant]}`;
+  return `inline-flex min-h-[39px] items-center justify-center gap-2 rounded-[7px] border px-[.84rem] py-[.53rem] text-sm font-semibold motion-safe:active:translate-y-px ${variants[variant]}`;
 }
 
 type ButtonProps = ComponentPropsWithoutRef<'button'> & { variant?: ButtonVariant };

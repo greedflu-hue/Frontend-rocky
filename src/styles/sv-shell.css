@@ -9,7 +9,7 @@
   src: url(https://fonts.gstatic.com/s/ibmplexsansthailooped/v12/tss6AoJJRAhL3BTrK3r2xxbFhvKfyBB6l7hHT30L_OaptEqJGR0i.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
 @font-face { font-family: "SV Thai"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 106%;
   src: url(https://fonts.gstatic.com/s/ibmplexsansthailooped/v12/tss6AoJJRAhL3BTrK3r2xxbFhvKfyBB6l7hHT30L_MqutEqJGR0i.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
-@font-face { font-family: "SV Thai"; font-style: normal; font-weight: 700; font-display: swap; size-adjust: 106%;
+@font-face { font-family: "SV Thai"; font-style: normal; font-weight: 600; font-display: swap; size-adjust: 106%;
   src: url(https://fonts.gstatic.com/s/ibmplexsansthailooped/v12/tss6AoJJRAhL3BTrK3r2xxbFhvKfyBB6l7hHT30L_K6vtEqJGR0i.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
 
 .retro.workspace-theme {
@@ -34,7 +34,7 @@
 .sv-header::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: 0 8px 24px rgb(16 24 40 / 7%);
   opacity: 0; transition: opacity .3s var(--sv-ease); }
 .sv-header[data-scrolled="true"]::after { opacity: 1; }
-.sv-header__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 14px clamp(16px, 4vw, 40px) 4px; }
+.sv-header__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 12px clamp(16px, 4vw, 40px) 4px; }
 .sv-header__user { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; }
 
 .sv-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--sv-ink); text-decoration: none; transition: transform .3s var(--sv-ease); }
@@ -52,15 +52,15 @@
 
 .sv-user { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 12px 0 4px; border: 1px solid var(--sv-line);
   border-radius: 999px; background: #fff; color: var(--sv-ink-2); font-size: .875rem; }
-.sv-user__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-soft); color: var(--sv-red-700); font-weight: 700; font-size: .875rem; }
+.sv-user__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-soft); color: var(--sv-red-700); font-weight: 600; font-size: .875rem; }
 .sv-user__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
-.retro .sv-logout { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid var(--sv-line); border-radius: 999px;
+.retro .sv-logout { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--sv-line); border-radius: 999px;
   background: #fff; color: var(--sv-ink-2); font: 500 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; cursor: pointer; box-shadow: none; }
 .retro .sv-logout:hover { border-color: var(--sv-ring); color: var(--sv-red); background: var(--sv-hover); }
 .retro .sv-logout svg { transition: transform .3s var(--sv-ease); }
 .retro .sv-logout:hover svg { transform: translateX(3px); }
 
-.sv-nav { position: relative; display: flex; justify-content: center; gap: 2px; padding: 4px clamp(16px, 4vw, 40px) 10px; overflow-x: auto; scrollbar-width: none; }
+.sv-nav { position: relative; display: flex; justify-content: center; gap: 2px; padding: 4px clamp(16px, 4vw, 40px) 12px; overflow-x: auto; scrollbar-width: none; }
 .sv-nav::-webkit-scrollbar { display: none; }
 .sv-nav__pill { position: absolute; top: 4px; left: 0; height: 36px; border-radius: 999px; background: var(--sv-soft); opacity: 0; pointer-events: none;
   transform-origin: left; transition: opacity .2s; }
@@ -117,7 +117,7 @@
 
 /* ---------- dropdown (components/Select.tsx) ---------- */
 .retro .sv-select { position: relative; display: inline-block; min-width: 180px; border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; border-radius: 0; }
-.retro .sv-select__trigger { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px 0 14px;
+.retro .sv-select__trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 42px; padding: 0 12px 0 12px;
   border: 1px solid var(--sv-line); border-radius: 8px; background: #fff; color: var(--sv-ink); font: 500 1rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif;
   text-align: left; cursor: pointer; box-shadow: var(--sv-shadow); transition: border-color .2s, background .2s; }
 .retro .sv-select__trigger:hover:not(:disabled) { border-color: var(--sv-ring); background: var(--sv-hover); }
@@ -131,33 +131,33 @@
   list-style: none; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff; box-shadow: var(--sv-shadow-lg);
   transform-origin: top center; animation: sv-menu-in .22s var(--sv-ease) both; scrollbar-width: thin; }
 .retro .sv-select__menu[data-above="true"] { top: auto; bottom: calc(100% + 6px); transform-origin: bottom center; }
-.retro .sv-select__menu li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 6px;
+.retro .sv-select__menu li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 6px;
   color: var(--sv-ink-2); font-size: 1rem; line-height: 1.4; cursor: pointer; animation: sv-rise .25s var(--sv-ease) both; transition: background .15s, color .15s; }
 .retro .sv-select__menu li[data-active="true"] { background: var(--sv-hover); color: var(--sv-red-700); }
 .retro .sv-select__menu li[aria-selected="true"] { color: var(--sv-red-700); font-weight: 600; background: var(--sv-soft); }
 .retro .sv-select__menu li[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--sv-red); }
 .retro .sv-select__menu li[aria-disabled="true"] { color: var(--sv-ink-3); cursor: not-allowed; background: none; }
-.retro .sv-select__menu li[data-group-start] { margin-top: 26px; }
+.retro .sv-select__menu li[data-group-start] { margin-top: 24px; }
 .retro .sv-select__menu li[data-group-start]::after { content: attr(data-group-start); position: absolute; left: 10px; top: -22px; color: var(--sv-ink-3); font-size: .875rem; font-weight: 600; letter-spacing: .04em; }
-.retro .sv-select__menu li:first-child[data-group-start] { margin-top: 22px; }
+.retro .sv-select__menu li:first-child[data-group-start] { margin-top: 24px; }
 .sv-select__label { min-width: 0; overflow-wrap: anywhere; }
 @keyframes sv-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
 .retro :is(.clip-report__picker, .cmp-filters, .sum-run) .sv-select, .retro .sv-select.w-full { display: block; width: 100%; }
 
 /* ---------- loading (components/Loading.tsx) ---------- */
-.sv-loading { display: grid; justify-items: center; gap: 14px; padding: 48px 20px; color: var(--sv-ink-2); text-align: center; animation: sv-fade .3s ease .3s both; }
-.sv-loading[data-size="inline"] { display: inline-flex; align-items: center; gap: 10px; padding: 8px 0; }
+.sv-loading { display: grid; justify-items: center; gap: 12px; padding: 48px 20px; color: var(--sv-ink-2); text-align: center; animation: sv-fade .3s ease .3s both; }
+.sv-loading[data-size="inline"] { display: inline-flex; align-items: center; gap: 12px; padding: 8px 0; }
 .sv-loading__mark { position: relative; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 10px; background: var(--sv-soft); }
 .sv-loading[data-size="inline"] .sv-loading__mark { width: 26px; height: 26px; border-radius: 6px; }
 .sv-loading__mark::before { content: ""; position: absolute; inset: 0; background: var(--sv-red); transform: translateY(100%); animation: sv-fill 1.6s var(--sv-ease) infinite; }
-.sv-loading__mark span { position: relative; color: #fff; font: 700 .875rem "Montserrat", sans-serif; mix-blend-mode: normal; }
+.sv-loading__mark span { position: relative; color: #fff; font: 600 .875rem "Montserrat", sans-serif; mix-blend-mode: normal; }
 .sv-loading[data-size="inline"] .sv-loading__mark span { font-size: .55rem; }
 .sv-loading__text { font-size: 1rem; font-weight: 500; }
 .sv-loading__slow { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; font-size: .875rem; }
 @keyframes sv-fill { 0% { transform: translateY(100%); } 45%, 60% { transform: translateY(0); } 100% { transform: translateY(-100%); } }
 
 .sv-skeleton-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; padding: 20px; animation: sv-fade .3s ease .3s both; }
-.sv-skeleton-card { display: grid; grid-template-columns: 72px 1fr; gap: 10px 14px; padding: 14px; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff;
+.sv-skeleton-card { display: grid; grid-template-columns: 72px 1fr; gap: 12px 12px; padding: 12px; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff;
   animation: sv-rise .4s var(--sv-ease) both; }
 .sv-skel { display: block; border-radius: 6px; background: #eceef2; animation: sv-shimmer 1.4s ease-in-out infinite; }
 .sv-skel--thumb { grid-row: span 2; height: 96px; }
@@ -168,7 +168,7 @@
 /* Boot screen while the session is checked */
 .retro.workspace-theme.system-session .system-session__card { justify-items: center; text-align: center; border: 1px solid var(--sv-line); border-radius: 16px;
   background: rgb(255 255 255 / 92%); box-shadow: var(--sv-shadow-lg); animation: sv-rise .5s var(--sv-ease) both; }
-.sv-boot { display: grid; justify-items: center; gap: 18px; }
+.sv-boot { display: grid; justify-items: center; gap: 16px; }
 .sv-boot__mark { position: relative; display: grid; place-content: center; width: 72px; height: 72px; border-radius: 6px; background: var(--sv-red); color: #fff;
   font: 600 1.0625rem/1.02 Georgia, "Times New Roman", serif; letter-spacing: .04em; animation: sv-boot-in .8s var(--sv-spring) both; }
 .sv-boot__name { font: 600 1.625rem/1 "Montserrat", sans-serif; letter-spacing: .08em; color: var(--sv-ink); }

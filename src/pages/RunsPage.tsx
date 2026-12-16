@@ -65,7 +65,6 @@ export function RunsPage({ operator }: { operator: boolean }) {
   return <div className="home-wrap run-page">
     <header className="library-head">
       <div className="library-head__copy">
-        <span className="eyebrow">SHUGARVIBE SIGHT · WORKSPACE</span>
         <h1>รอบการทำงาน</h1>
         <p>จัดแบรนด์ เลือกข้อมูล และติดตามทุกขั้นตอนของการทำงานในที่เดียว</p>
       </div>

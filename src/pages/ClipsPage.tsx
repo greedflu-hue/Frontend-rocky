@@ -38,7 +38,6 @@ export function ClipsPage() {
   return <div className="home-wrap clips-page">
     <header className="library-head">
       <div className="library-head__copy">
-        <span className="eyebrow">SHUGARVIBE SIGHT · CLIP ARCHIVE</span>
         <h1>คลังคลิป</h1>
         <p>สำรวจคลิปที่เก็บไว้ ค้นหาเรื่องราวของแต่ละแบรนด์ และเปิดดูรายละเอียดได้ในที่เดียว</p>
         <a className="btn library-head__export" href={'/api/clips/export/?' + query}><Download size={16} aria-hidden="true" />ส่งออก CSV</a>
@@ -46,9 +45,8 @@ export function ClipsPage() {
       <div className="library-head__stamp library-head__stamp--clips" aria-hidden="true"><span>02</span><strong>YOUR<br />CLIP FILES</strong></div>
     </header>
     <section className={panelStyles + ' clips-library'}>
-      <header className="library-section-head"><div><span className="eyebrow">01 · FIND YOUR CLIPS</span>
-        <h2>ค้นหาในคลัง</h2><p>เลือกแบรนด์หรือค้นหาจากข้อมูลที่บันทึกไว้</p></div>
-        <span className="tag tag--top">{error ? 'โหลดไม่สำเร็จ' : data && !loading ? `${data.count.toLocaleString('th-TH')} รายการ` : 'LOADING'}</span>
+      <header className="library-section-head"><div><h2>ค้นหาในคลัง</h2></div>
+        <span className="tag tag--top">{error ? 'โหลดไม่สำเร็จ' : data && !loading ? `${data.count.toLocaleString('th-TH')} รายการ` : 'กำลังโหลด'}</span>
       </header>
       <ClipFilters query={search} brand={params.get('brand') || ''} brands={data?.brands ?? []}
         hasRunFilter={params.has('run')} onSearch={(value) => filter('q', value)}
