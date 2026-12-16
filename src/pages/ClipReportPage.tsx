@@ -42,6 +42,7 @@ function ProductDetails({ clip }: { clip: ReportClip }) {
 
 function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const pressedOutside = useRef(false);
   const analysis = clipAnalysis(clip.analysis?.text || '');
   const sections = [
     ['สรุปและธีม', analysis.summary], ['Hook ต้นคลิป', unmarked(analysis.hook)],
@@ -60,6 +61,14 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
   }
 
   return <dialog ref={dialog} className="clip-report-dialog" aria-labelledby="clip-report-dialog-title"
+    onPointerDown={(event) => {
+      // The backdrop reports the dialog as target; a drag that starts inside must not close it.
+      const box = event.currentTarget.getBoundingClientRect();
+      pressedOutside.current = event.target === event.currentTarget
+        && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)
+        && !event.currentTarget.querySelector(':popover-open');
+    }}
+    onClick={(event) => { if (pressedOutside.current && event.target === event.currentTarget) close(); }}
     onKeyDownCapture={(event) => {
       if (event.key === 'Escape' && !document.fullscreenElement) {
         event.preventDefault();

@@ -111,7 +111,7 @@
 .retro.workspace-theme .clip-report-dialog::backdrop { background: rgb(24 26 33 / 68%); }
 .retro.workspace-theme .clip-report-dialog__header {
   display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px;
-  border-bottom: 1px solid #e6e8ec;
+  border-bottom: 1px solid #e6e8ec; position: sticky; top: 0; z-index: 2; background: #fff;
 }
 .retro.workspace-theme .clip-report-dialog__header h2 { margin-top: 3px; font-size: 1.25rem; }
 .retro.workspace-theme .clip-report-dialog__close {
