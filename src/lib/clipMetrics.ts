@@ -7,7 +7,7 @@ export function amount(raw: string | null | undefined, unit = ''): string {
   const [, baht, digits, scale] = match;
   const number = scale ? digits : Number(digits.replaceAll(',', '')).toLocaleString('th-TH');
   if (/^[A-Za-z]+$/.test(scale)) return `${baht}${digits}${scale}${unit && ` ${unit}`}`;
-  return `${baht}${number}${scale || unit ? ' ' : ''}${scale.trim()}${unit}`;
+  return `${baht}${number}${(scale && scale.trim() !== '%') || unit ? ' ' : ''}${scale.trim()}${unit}`;
 }
 
 /** "17 วินาที", "2 นาที 34 วินาที" */

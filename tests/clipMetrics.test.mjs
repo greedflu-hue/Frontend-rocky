@@ -17,6 +17,7 @@ test('figures get even spacing and a unit, whichever way Kalodata wrote them', (
   assert.equal(amount('0', 'ชิ้น'), '0 ชิ้น');
   assert.equal(amount('฿2.55ล้าน'), '฿2.55 ล้าน');
   assert.equal(amount('฿3.58 แสน'), '฿3.58 แสน');
+  assert.equal(amount('23.5%'), '23.5%');
 });
 
 test('missing figures stay a dash and unknown text is left alone', () => {

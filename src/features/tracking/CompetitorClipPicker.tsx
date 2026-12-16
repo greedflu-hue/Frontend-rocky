@@ -98,7 +98,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
           </div>
           <p className="mt-2 line-clamp-2 text-sm font-extrabold">{clip.title || `คลิป ${clip.video_id}`}</p>
           <ClipMeta clip={clip} />
-          <p className="mt-1 text-xs text-muted">{clip.creator || 'ไม่ทราบครีเอเตอร์'} · เก็บข้อมูล {formatDate(clip.taken_at)}</p>
+          <p className="mt-1 text-xs text-muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'} · เก็บข้อมูล {formatDate(clip.taken_at)}</p>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
             <div><dt className="text-muted">ยอดวิว</dt><dd className="font-bold">{amount(clip.views, 'วิว')}</dd></div>
             <div><dt className="text-muted">ยอดขาย</dt><dd className="font-bold">{amount(clip.sales, 'ชิ้น')}</dd></div>

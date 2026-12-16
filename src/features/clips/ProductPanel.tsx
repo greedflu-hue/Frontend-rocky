@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import type { Observation, Product } from '../../api';
+import { amount } from '../../lib/clipMetrics';
 import { panelStyles, textLinkStyles } from '../../components/uiStyles';
 
 const figureLabels: [keyof Product, string][] = [
@@ -11,7 +12,7 @@ export function ProductPanel({ observations }: { observations: Observation[] }) 
   const product = observations.find((item) => item.product)?.product;
   if (!product) return null;
   const figures = figureLabels.filter(([key]) => product[key]);
-  const metrics = Object.values(product.metrics);
+  const metrics = Object.entries(product.metrics);
   const attributes = Object.entries(product.attributes);
   return <section className={`${panelStyles} grid gap-3.5 p-[18px]`} aria-labelledby="product-title">
     <div className="flex items-start gap-3.5">
@@ -27,13 +28,13 @@ export function ProductPanel({ observations }: { observations: Observation[] }) 
     </div>
     {figures.length > 0 && <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
       {figures.map(([key, label]) => <div key={key} className="flex justify-between gap-2">
-        <dt className="text-muted">{label}</dt><dd className="font-bold">{String(product[key])}</dd></div>)}
+        <dt className="text-muted">{label}</dt><dd className="font-bold">{amount(String(product[key]))}</dd></div>)}
     </dl>}
     {metrics.length > 0 && <div className="grid gap-1.5">
       <h3 className="text-sm font-[750]">ยอดขายของสินค้า{product.date_label && ` · ${product.date_label}`}</h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-        {metrics.map((metric) => <div key={metric.label} className="flex justify-between gap-2">
-          <dt className="text-muted">{metric.label}</dt><dd className="font-bold">{metric.value}</dd></div>)}
+        {metrics.map(([key, metric]) => <div key={metric.label} className="flex justify-between gap-2">
+          <dt className="text-muted">{metric.label}</dt><dd className="font-bold">{amount(metric.value, key === 'units_sold' ? 'ชิ้น' : '')}</dd></div>)}
       </dl>
       <p className="text-xs text-muted">ยอดรวมของสินค้าจากทุกคลิปและไลฟ์ ไม่ใช่ยอดของคลิปนี้</p>
     </div>}
