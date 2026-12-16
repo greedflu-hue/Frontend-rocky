@@ -46,6 +46,8 @@ export function clipAnalysis(text: string): ClipAnalysis {
     { key: 'hypothesis', title: /^สิ่งที่อาจดึงคนดู/ },
     { key: 'idea', title: /^ไอเดียต่อยอด/ },
   ];
+  // A time range such as (0:00 - 0:03) belongs to the heading; its colon does not start the text.
+  const inlineText = /^[^:：(]*(?:\([^)]*\))?[^:：(]*[:：]\s*(.+)$/;
   let current: keyof ClipAnalysis | undefined;
   const sections: Record<keyof ClipAnalysis, string[]> = {
     summary: [], hook: [], highlights: [], hypothesis: [], idea: [],
@@ -59,7 +61,7 @@ export function clipAnalysis(text: string): ClipAnalysis {
       const section = headings[number - 1];
       if (section && section.title.test(title)) {
         current = section.key;
-        const inline = title.match(/^[^:：]+[:：]\s*(.+)$/);
+        const inline = title.match(inlineText);
         if (inline) sections[current].push(inline[1]);
         continue;
       }
@@ -73,7 +75,7 @@ export function clipAnalysis(text: string): ClipAnalysis {
       const section = headings.find((item) => item.title.test(title));
       if (section) {
         current = section.key;
-        const inline = title.match(/^[^:：]+[:：]\s*(.+)$/)?.[1] || namedHeading[2].replace(/^[:：]\s*/, '');
+        const inline = title.match(inlineText)?.[1] || namedHeading[2].replace(/^[:：]\s*/, '');
         if (inline) sections[current].push(inline);
       } else {
         current = undefined;
@@ -81,7 +83,7 @@ export function clipAnalysis(text: string): ClipAnalysis {
       continue;
     }
     if (current && !/^\s*-{3,}\s*$/.test(line)) {
-      sections[current].push(line.replace(/\*\*/g, '').trim());
+      sections[current].push(line.replace(/\*\*/g, '').trim().replace(/^\*\s+/, '• '));
     }
   }
   for (const section of headings) result[section.key] = sections[section.key].join('\n').trim();

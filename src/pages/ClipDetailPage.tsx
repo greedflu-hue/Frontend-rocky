@@ -3,6 +3,7 @@ import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react';
 import { api, post, type Clip, type Report, type Observation } from '../api';
 import { Alert } from '../components/Alert';
+import { ClipMeta } from '../features/clips/ClipMeta';
 import { ClipObservations } from '../features/clips/ClipObservations';
 import { ClipReports } from '../features/clips/ClipReports';
 import { ProductPanel } from '../features/clips/ProductPanel';
@@ -79,7 +80,7 @@ function ClipDetail({ id, backTo, operator }: { id: string | undefined; backTo: 
     <Link className={`${textLinkStyles} clip-detail__back mb-3.5`} to={backTo}><ArrowLeft size={16} />คลังคลิป</Link>
     {error && <Alert>{error}</Alert>}
     <header className="clip-detail__head"><span className="eyebrow">CLIP ARCHIVE · DETAIL</span>
-      <h1>{clip.title}</h1><p>{clip.creator || '—'}</p></header>
+      <h1>{clip.title || 'คลิปไม่มีชื่อ'}</h1><p>{clip.creator || 'ไม่ระบุครีเอเตอร์'}</p><p><ClipMeta clip={clip} /></p></header>
     <div className="grid grid-cols-2 gap-5 max-[980px]:grid-cols-1">
       <div className="grid min-w-0 content-start gap-[18px]">
         <VideoPanel clipId={clip.id} hasVideo={clip.has_video} />

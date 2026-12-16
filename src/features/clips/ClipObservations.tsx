@@ -5,6 +5,7 @@ import type { Observation } from '../../api';
 import { DataTable } from '../../components/DataTable';
 import { panelStyles, textLinkStyles } from '../../components/uiStyles';
 import { StatusBadge } from '../../components/StatusBadge';
+import { amount } from '../../lib/clipMetrics';
 import { errorMessage, formatDate } from '../../lib/presentation';
 
 
@@ -53,9 +54,9 @@ export function ClipObservations({ observations, onRetryLink }: {
           <tr key={item.id}>
             <td>{formatDate(item.taken_at)}</td>
             <td>{item.brand}</td>
-            <td>{item.views || '—'}</td>
-            <td>{item.sales || '—'}</td>
-            <td>{item.revenue || '—'}</td>
+            <td>{amount(item.views, 'วิว')}</td>
+            <td>{amount(item.sales, 'ชิ้น')}</td>
+            <td>{amount(item.revenue)}</td>
           </tr>
         ))}
       </DataTable>

@@ -52,7 +52,7 @@
 .retro.workspace-theme .clip-report__comparison-clip {
   display: grid; gap: 4px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
 }
-.retro.workspace-theme .clip-report__comparison-clip span { color: #a81c21; font-size: .8125rem; font-weight: 600; letter-spacing: .04em; }
+.retro.workspace-theme .clip-report__comparison-clip > span:first-child { color: #a81c21; font-size: .8125rem; font-weight: 600; letter-spacing: .04em; }
 .retro.workspace-theme .clip-report__comparison-clip strong,
 .retro.workspace-theme .clip-report__comparison-text {
   display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical;

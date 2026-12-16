@@ -6,6 +6,7 @@ import { Select } from '../components/Select';
 import { Loading } from '../components/Loading';
 import type { BrandProduct, HomeBrand } from '../features/home/BrandTable';
 import type { HomeTheme } from '../features/home/ThemeTable';
+import { durationRange, durationText } from '../lib/clipMetrics';
 import { percent, shortNumber } from '../features/home/homeTable';
 import { featuredBrands } from '../lib/featuredBrands';
 import { errorMessage, formatDate } from '../lib/presentation';
@@ -25,13 +26,14 @@ function conversion(brand: HomeBrand): number | null {
   return sales * 1000 / (views * views_count);
 }
 
-type Metric = { label: string; hint?: string; count?: (brand: HomeBrand) => number; value: (brand: HomeBrand) => number | null; show: (value: number) => string };
+type Metric = { label: string; hint?: string; count?: (brand: HomeBrand) => number; value: (brand: HomeBrand) => number | null; show: (value: number) => string; neutral?: boolean; note?: (brand: HomeBrand) => string };
 const metrics: Metric[] = [
-  { label: 'วิวเฉลี่ยต่อคลิป', value: (b) => b.average_views, count: (b) => b.views_count, show: shortNumber },
-  { label: 'ยอดขายรวม', hint: 'ชิ้น', value: (b) => b.sales_total, count: (b) => b.sales_count, show: (v) => Math.round(v).toLocaleString('th-TH') },
+  { label: 'วิวเฉลี่ยต่อคลิป', value: (b) => b.average_views, count: (b) => b.views_count, show: (v) => `${shortNumber(v)} วิว` },
+  { label: 'ยอดขายรวม', value: (b) => b.sales_total, count: (b) => b.sales_count, show: (v) => `${Math.round(v).toLocaleString('th-TH')} ชิ้น` },
   { label: 'รายได้รวม', value: (b) => b.revenue_total ?? null, count: (b) => b.revenue_count ?? 0, show: (v) => `฿${shortNumber(v)}` },
-  { label: 'ขายได้ต่อ 1,000 วิว', hint: 'ชิ้น', value: conversion, show: (v) => v.toLocaleString('th-TH', { maximumFractionDigits: 1 }) },
-  { label: 'คลิปทั้งหมด', value: (b) => b.clip_count, show: (v) => v.toLocaleString('th-TH') },
+  { label: 'ขายได้ต่อ 1,000 วิว', value: conversion, show: (v) => `${v.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น` },
+  { label: 'ความยาวคลิปเฉลี่ย', hint: 'ไม่ใช่เวลาที่คนดู', value: (b) => b.average_seconds ?? null, count: (b) => b.seconds_count ?? 0, show: durationText, neutral: true, note: (b) => durationRange(b.shortest_seconds, b.longest_seconds) },
+  { label: 'คลิปทั้งหมด', value: (b) => b.clip_count, show: (v) => `${v.toLocaleString('th-TH')} คลิป` },
   { label: 'วิเคราะห์แล้ว', value: (b) => b.clip_count ? percent(b.analyzed_count, b.clip_count) : null, show: (v) => `${v}%` },
 ];
 
@@ -137,7 +139,7 @@ export function ComparePage() {
       {metrics.map((metric) => {
         const values = chosen.map(metric.value);
         const best = Math.max(...values.filter((value): value is number => value != null));
-        const top = values.filter((value) => value === best).length === 1 && chosen.length > 1 ? best : null;
+        const top = values.filter((value) => value === best).length === 1 && chosen.length > 1 && !metric.neutral ? best : null;
         return <div key={metric.label} className="sv-compare__row" style={columns}>
           <h3>{metric.label}{metric.hint && <small>{metric.hint}</small>}</h3>
           {chosen.map((brand, index) => {
@@ -145,9 +147,10 @@ export function ComparePage() {
             const count = metric.count?.(brand);
             return <div key={brand.brand_id} className="sv-compare__cell sv-compare__number" data-best={value != null && value === top || undefined}>
               {value == null ? empty : <strong>{metric.show(value)}</strong>}
+              {value != null && metric.note?.(brand) && <small>{metric.note(brand)}</small>}
               {value != null && count != null && count < brand.clip_count && <small>ไม่ครบ · จาก {count}/{brand.clip_count} คลิป</small>}
               {value != null && value === top && <span className="sv-compare__badge">สูงสุด</span>}
-              {value != null && best > 0 && <span className="sv-compare__bar"><i style={{ width: `${Math.max(3, value / best * 100)}%` }} /></span>}
+              {value != null && best > 0 && !metric.neutral && <span className="sv-compare__bar"><i style={{ width: `${Math.max(3, value / best * 100)}%` }} /></span>}
             </div>;
           })}
         </div>;

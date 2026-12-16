@@ -1,5 +1,6 @@
 import { ChartNoAxesCombined, ExternalLink, Trash2 } from 'lucide-react';
 import { Button } from '../../components/Button';
+import { amount } from '../../lib/clipMetrics';
 import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { TikTokThumbnail } from './TikTokThumbnail';
@@ -68,10 +69,10 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         <h3 className="mt-1 font-extrabold">{item.competitor_baseline.title || `คลิป ${item.competitor_baseline.video_id}`}</h3>
         <p className="mt-1 text-xs leading-5 text-muted">ยอดคู่แข่งเป็น snapshot ตอนเลือก ไม่อัปเดตอัตโนมัติ; เวลาวัดของแต่ละคลิปอาจต่างกัน</p>
         <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div><dt className="text-xs text-muted">วิวคู่แข่งตอนเลือก</dt><dd className="mt-1 font-bold">{item.competitor_baseline.views || '—'}</dd></div>
+          <div><dt className="text-xs text-muted">วิวคู่แข่งตอนเลือก</dt><dd className="mt-1 font-bold">{amount(item.competitor_baseline.views, 'วิว')}</dd></div>
           <div><dt className="text-xs text-muted">วิวโพสต์นี้ล่าสุด</dt><dd className="mt-1 font-bold">{valueText(last?.views)}</dd></div>
-          <div><dt className="text-xs text-muted">ยอดขายคู่แข่ง</dt><dd className="mt-1 font-bold">{item.competitor_baseline.sales || '—'}</dd></div>
-          <div><dt className="text-xs text-muted">รายได้คู่แข่ง</dt><dd className="mt-1 font-bold">{item.competitor_baseline.revenue || '—'}</dd></div>
+          <div><dt className="text-xs text-muted">ยอดขายคู่แข่ง</dt><dd className="mt-1 font-bold">{amount(item.competitor_baseline.sales, 'ชิ้น')}</dd></div>
+          <div><dt className="text-xs text-muted">รายได้คู่แข่ง</dt><dd className="mt-1 font-bold">{amount(item.competitor_baseline.revenue)}</dd></div>
         </dl>
       </section>}
       <div className="mt-4 flex flex-wrap gap-2">

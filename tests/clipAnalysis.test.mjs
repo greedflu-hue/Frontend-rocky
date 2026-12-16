@@ -18,7 +18,7 @@ test('extracts sections from saved clip analysis without confusing numbered high
     '5. **ไอเดียต่อยอด**', 'ทดลองสาธิต', '6. ข้อจำกัด', 'ไม่ใช่ไอเดีย',
   ].join('\n');
   assert.deepEqual(clipAnalysis(report), {
-    summary: 'สาธิตสินค้า', hook: '* สิ่งที่เห็น: เริ่มด้วยคำถาม',
+    summary: 'สาธิตสินค้า', hook: '• สิ่งที่เห็น: เริ่มด้วยคำถาม',
     highlights: '1. 00:03: แสดงสินค้า', hypothesis: 'เนื้อหากระชับ', idea: 'ทดลองสาธิต',
   });
 });
@@ -74,4 +74,10 @@ test('splitThemeIdea also recognises the "ตัวอย่างคลิป�
   assert.deepEqual(splitThemeIdea('ใช้โครงสร้างเดียวกัน\nตัวอย่างคลิปใหม่: POV กู้ผมพัง'), {
     advice: 'ใช้โครงสร้างเดียวกัน', newClipIdea: 'ตัวอย่างคลิปใหม่: POV กู้ผมพัง',
   });
+});
+
+test('a time range in a heading is not mistaken for its text', () => {
+  assert.equal(clipAnalysis('## 2. Hook (0:00 - 0:03)\n* เปิดด้วยราคา').hook, '• เปิดด้วยราคา');
+  assert.equal(clipAnalysis('2. Hook (0:00 - 0:03): เปิดด้วยราคา').hook, 'เปิดด้วยราคา');
+  assert.equal(clipAnalysis('**Hook (0:00 - 0:03)**\nเปิดด้วยราคา').hook, 'เปิดด้วยราคา');
 });

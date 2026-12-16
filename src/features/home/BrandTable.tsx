@@ -5,6 +5,8 @@ import { homeInsightSource } from '../brand-summary/homeInsightStatus';
 import { formatDate } from '../../lib/presentation';
 import { ProductList } from './ProductPreview';
 import { DataBar, DetailRow, SkeletonRows, SortHeader, useFlipRows, StatusPill } from './HomeParts';
+import { durationRange, durationText } from '../../lib/clipMetrics';
+import '../../styles/clip-info.css';
 import { barShare, nextSort, percent, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
 
 export type HomeBrand = {
@@ -14,6 +16,7 @@ export type HomeBrand = {
   highlight: string; idea: string; clips: { id: number; title: string }[];
   average_views: number | null; views_count: number; sales_total: number | null; sales_count: number;
   revenue_total?: number | null; revenue_count?: number;
+  average_seconds?: number | null; shortest_seconds?: number | null; longest_seconds?: number | null; seconds_count?: number;
   clip_count: number; analyzed_count: number;
   analysis?: BrandAnalysis | null; job_created_at?: string | null; profile?: BrandProfile | null;
   products?: BrandProduct[];
@@ -45,8 +48,8 @@ export type BrandAnalysis = {
   points: { text: string; count: number }[]; tryNext: { open: string; show: string; close: string };
 };
 
-type SortKey = 'name' | 'views' | 'sales' | 'revenue' | 'coverage';
-const COLUMNS = 8;
+type SortKey = 'name' | 'views' | 'sales' | 'revenue' | 'seconds' | 'coverage';
+const COLUMNS = 9;
 /** Nothing is wrong or in progress, so the row needs no status label. */
 const quietStatuses = ['ready', 'complete', 'analyzed', 'cancelled'];
 
@@ -63,6 +66,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
       views: (brand: HomeBrand) => brand.average_views,
       sales: (brand: HomeBrand) => brand.sales_total,
       revenue: (brand: HomeBrand) => brand.revenue_total ?? null,
+      seconds: (brand: HomeBrand) => brand.average_seconds ?? null,
       coverage: (brand: HomeBrand) => brand.clip_count ? brand.analyzed_count / brand.clip_count : null,
     }[sort.key];
     return sortRows(brands, value, sort.direction);
@@ -77,15 +81,16 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
 
   return <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
     <table className="lux-table lux-brand-table">
-      <caption className="sr-only">สรุปแบรนด์: ยอดวิวเฉลี่ย ยอดขายรวม ความครอบคลุมของบทวิเคราะห์ และจุดเด่น กดแถวเพื่อดูไอเดียและคลิปอ้างอิง</caption>
-      <colgroup><col className="c-rank" /><col className="c-brand" /><col className="c-num" /><col className="c-num" /><col className="c-num" />
+      <caption className="sr-only">สรุปแบรนด์: ยอดวิวเฉลี่ย ยอดขายรวม รายได้รวม ความยาวคลิปเฉลี่ย ความครอบคลุมของบทวิเคราะห์ และจุดเด่น กดแถวเพื่อดูไอเดียและคลิปอ้างอิง</caption>
+      <colgroup><col className="c-rank" /><col className="c-brand" /><col className="c-num" /><col className="c-num" /><col className="c-num" /><col className="c-num" />
         <col className="c-cover" /><col className="c-text" /><col className="c-toggle" /></colgroup>
       <thead><tr>
         <th scope="col" className="lux-rank-head"><span className="sr-only">ลำดับ</span>#</th>
         <SortHeader label="แบรนด์" column="name" sort={sort} onSort={onSort} hint="เรียงตามชื่อแบรนด์" />
         <SortHeader label="วิวเฉลี่ย/คลิป" column="views" sort={sort} onSort={onSort} align="end" />
-        <SortHeader label="ยอดขายรวม (ชิ้น)" column="sales" sort={sort} onSort={onSort} align="end" />
+        <SortHeader label="ยอดขายรวม" column="sales" sort={sort} onSort={onSort} align="end" />
         <SortHeader label="รายได้รวม" column="revenue" sort={sort} onSort={onSort} align="end" hint="เรียงตามรายได้รวมของคลิปในรอบล่าสุด" />
+        <SortHeader label="ความยาวคลิปเฉลี่ย" column="seconds" sort={sort} onSort={onSort} align="end" hint="เรียงตามความยาวคลิปเฉลี่ย (ไม่ใช่เวลาที่คนดู)" />
         <SortHeader label="วิเคราะห์แล้ว" column="coverage" sort={sort} onSort={onSort} hint="เรียงตามสัดส่วนคลิปที่วิเคราะห์แล้ว" />
         <th scope="col">จุดเด่นแบรนด์</th>
         <th scope="col"><span className="sr-only">รายละเอียด</span></th>
@@ -111,13 +116,13 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                 {!quietStatuses.includes(rowStatus(brand)) && <StatusPill status={rowStatus(brand)} />}
               </th>
               <td className="lux-metric" data-align="end" data-label="วิวเฉลี่ย/คลิป">
-                <strong title={brand.average_views?.toLocaleString('th-TH')}>{shortNumber(brand.average_views)}</strong>
+                <strong title={brand.average_views?.toLocaleString('th-TH')}>{shortNumber(brand.average_views)}{brand.average_views != null && <span className="lux-unit"> วิว</span>}</strong>
                 {brand.brand_id === leaderViews && <span className="lux-crown">สูงสุด</span>}
                 <DataBar share={barShare(brand.average_views, maxViews)} />
                 <small>จาก {brand.views_count}/{brand.clip_count} คลิป</small>
               </td>
-              <td className="lux-metric" data-align="end" data-label="ยอดขายรวม (ชิ้น)">
-                <strong title={brand.sales_total?.toLocaleString('th-TH')}>{shortNumber(brand.sales_total)}</strong>
+              <td className="lux-metric" data-align="end" data-label="ยอดขายรวม">
+                <strong title={brand.sales_total?.toLocaleString('th-TH')}>{shortNumber(brand.sales_total)}{brand.sales_total != null && <span className="lux-unit"> ชิ้น</span>}</strong>
                 {brand.brand_id === leaderSales && <span className="lux-crown">สูงสุด</span>}
                 <DataBar share={barShare(brand.sales_total, maxSales)} tone="gold" />
                 <small>{conversion(brand) ?? `จาก ${brand.sales_count}/${brand.clip_count} คลิป`}</small>
@@ -126,6 +131,11 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                 <strong title={brand.revenue_total?.toLocaleString('th-TH')}>{brand.revenue_total != null && '฿'}{shortNumber(brand.revenue_total ?? null)}</strong>
                 <DataBar share={barShare(brand.revenue_total ?? null, maxRevenue)} />
                 <small>จาก {brand.revenue_count ?? 0}/{brand.clip_count} คลิป</small>
+              </td>
+              <td className="lux-metric" data-align="end" data-label="ความยาวคลิปเฉลี่ย">
+                <strong className="lux-length">{brand.average_seconds ? durationText(brand.average_seconds) : '—'}</strong>
+                <small>{durationRange(brand.shortest_seconds, brand.longest_seconds)}</small>
+                <small>จาก {brand.seconds_count ?? 0}/{brand.clip_count} คลิป</small>
               </td>
               <td className="lux-cover" data-label="วิเคราะห์แล้ว">
                 <span className="lux-ring" style={{ '--p': coverage } as CSSProperties}

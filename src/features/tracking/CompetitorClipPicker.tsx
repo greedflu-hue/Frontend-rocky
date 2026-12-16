@@ -3,6 +3,7 @@ import { api } from '../../api';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
+import { amount } from '../../lib/clipMetrics';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import type { CompetitorClip, CompetitorClipPage } from './tracking';
 import { Select } from '../../components/Select';
@@ -97,9 +98,9 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
           <p className="mt-2 line-clamp-2 text-sm font-extrabold">{clip.title || `คลิป ${clip.video_id}`}</p>
           <p className="mt-1 text-xs text-muted">{clip.creator || 'ไม่ทราบครีเอเตอร์'} · เก็บข้อมูล {formatDate(clip.taken_at)}</p>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
-            <div><dt className="text-muted">ยอดวิว</dt><dd className="font-bold">{clip.views || '—'}</dd></div>
-            <div><dt className="text-muted">ยอดขาย</dt><dd className="font-bold">{clip.sales || '—'}</dd></div>
-            <div><dt className="text-muted">รายได้</dt><dd className="font-bold">{clip.revenue || '—'}</dd></div>
+            <div><dt className="text-muted">ยอดวิว</dt><dd className="font-bold">{amount(clip.views, 'วิว')}</dd></div>
+            <div><dt className="text-muted">ยอดขาย</dt><dd className="font-bold">{amount(clip.sales, 'ชิ้น')}</dd></div>
+            <div><dt className="text-muted">รายได้</dt><dd className="font-bold">{amount(clip.revenue)}</dd></div>
           </dl>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {clip.already_tracked
@@ -120,8 +121,8 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
         </tr></thead>
         <tbody>{compared.map((clip) => <tr key={clip.clip_id} className="border-t border-line">
           <td className="p-2"><span className="font-bold">{clip.brand}</span><br />{clip.title || clip.video_id}</td>
-          <td className="p-2">{formatDate(clip.taken_at)}</td><td className="p-2">{clip.views || '—'}</td>
-          <td className="p-2">{clip.sales || '—'}</td><td className="p-2">{clip.revenue || '—'}</td>
+          <td className="p-2">{formatDate(clip.taken_at)}</td><td className="p-2">{amount(clip.views, 'วิว')}</td>
+          <td className="p-2">{amount(clip.sales, 'ชิ้น')}</td><td className="p-2">{amount(clip.revenue)}</td>
         </tr>)}</tbody>
       </table>
     </div>}

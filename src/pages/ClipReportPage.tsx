@@ -3,6 +3,8 @@ import { ArrowUpRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, type Observation } from '../api';
 import { Alert } from '../components/Alert';
+import { amount } from '../lib/clipMetrics';
+import { ClipMeta } from '../features/clips/ClipMeta';
 import { ClipCover } from '../features/clips/ClipCover';
 import { clipAnalysis } from '../features/clips/clipAnalysis';
 import { VideoPanel } from '../features/clips/VideoPanel';
@@ -72,10 +74,11 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
           <span className="clip-report__brand-tag">{clip.brand}</span>
           <h3>{clip.title || 'คลิปไม่มีชื่อ'}</h3>
           <p className="clip-report__muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'}</p>
+          <ClipMeta clip={clip} />
           <dl className="clip-report__metrics">
-            <div><dt>ยอดวิว</dt><dd>{clip.views || '—'}</dd></div>
-            <div><dt>ยอดขาย</dt><dd>{clip.sales || '—'}</dd></div>
-            <div><dt>รายได้</dt><dd>{clip.revenue || '—'}</dd></div>
+            <div><dt>ยอดวิว</dt><dd>{amount(clip.views, 'วิว')}</dd></div>
+            <div><dt>ยอดขาย</dt><dd>{amount(clip.sales, 'ชิ้น')}</dd></div>
+            <div><dt>รายได้</dt><dd>{amount(clip.revenue)}</dd></div>
           </dl>
           <ProductDetails clip={clip} />
           <Link className="clip-report__link" to={`/clips/${clip.clip_id}?report=run:${clip.run_id}`}>
@@ -189,9 +192,10 @@ export function ClipReportPage() {
                     onClick={() => setActiveClip(clip)}>
                     <span>CLIP {String(clip.clip_rank).padStart(2, '0')}</span>
                     <strong>{clip.title || 'คลิปไม่มีชื่อ'}</strong>
+                    <ClipMeta clip={clip} />
                     <small>ดูรายละเอียด ↗</small>
                   </button></th>
-                  <td>{clip.views || '—'}</td><td>{clip.sales || '—'}</td><td>{clip.revenue || '—'}</td>
+                  <td>{amount(clip.views, 'วิว')}</td><td>{amount(clip.sales, 'ชิ้น')}</td><td>{amount(clip.revenue)}</td>
                   <td><div className="clip-report__comparison-text">{analysis.hook || missing}</div></td>
                   <td><div className="clip-report__comparison-text">{analysis.highlights || missing}</div></td>
                 </tr>;
@@ -205,9 +209,10 @@ export function ClipReportPage() {
             <button type="button" className="clip-report__tile" onClick={() => setActiveClip(clip)}
               aria-label={`ดูรายละเอียดคลิป ${clip.clip_rank} ${clip.title || 'คลิปไม่มีชื่อ'}`}>
               <ClipCover item={clip} className="clip-report__cover" />
-              <span className="clip-report__tile-rank">{String(clip.clip_rank).padStart(2, '0')}</span>
+              <span className="clip-report__tile-rank">{String(clip.clip_rank).padStart(2, '0')}
+                {clip.is_ad && <> <span className="clip-meta__ad">โฆษณา</span></>}</span>
               <span className="clip-report__tile-title">{clip.title || 'คลิปไม่มีชื่อ'}</span>
-              <span className="clip-report__tile-view">ยอดวิว {clip.views || '—'}</span>
+              <span className="clip-report__tile-view">{amount(clip.views, 'วิว')} · {amount(clip.sales, 'ชิ้น')}</span>
             </button>
           </li>)}</ol>
         </div></> : <p className="clip-report__empty">ยังไม่มีคลิปอันดับ 1–5 ในรอบที่เสร็จแล้วของแบรนด์นี้</p>}
@@ -223,10 +228,11 @@ export function ClipReportPage() {
               <span className="clip-report__row-number">CLIP {String(clip.clip_rank).padStart(2, '0')}</span>
               <h3>{clip.title || 'คลิปไม่มีชื่อ'}</h3>
               <p className="clip-report__muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'} · โพสต์ {clip.published || 'ไม่ระบุ'}</p>
+              <ClipMeta clip={clip} />
               <dl className="clip-report__metrics">
-                <div><dt>ยอดวิว</dt><dd>{clip.views || '—'}</dd></div>
-                <div><dt>ยอดขาย</dt><dd>{clip.sales || '—'}</dd></div>
-                <div><dt>รายได้</dt><dd>{clip.revenue || '—'}</dd></div>
+                <div><dt>ยอดวิว</dt><dd>{amount(clip.views, 'วิว')}</dd></div>
+                <div><dt>ยอดขาย</dt><dd>{amount(clip.sales, 'ชิ้น')}</dd></div>
+                <div><dt>รายได้</dt><dd>{amount(clip.revenue)}</dd></div>
               </dl>
               <div className="clip-report__summary"><strong>สรุปและธีมจาก AI</strong>
                 <p>{summary || (clip.analysis ? 'ไม่พบส่วนสรุปในรูปแบบที่รองรับ' : 'รอบนี้ยังไม่มีบทวิเคราะห์คลิป')}</p></div>

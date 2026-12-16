@@ -136,6 +136,8 @@ export interface Observation {
   id: number;
   clip_id: number;
   run_id: string;
+  duration_seconds: number | null;
+  is_ad: boolean;
   taken_at: string;
   brand: string;
   title: string;
@@ -187,6 +189,8 @@ export interface Report {
 export interface Clip {
   id: number;
   title: string;
+  duration_seconds: number | null;
+  is_ad: boolean;
   creator: string;
   has_video: boolean;
   observations: Observation[];
