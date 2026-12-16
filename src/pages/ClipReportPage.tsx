@@ -58,7 +58,8 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
 
   return <dialog ref={dialog} className="clip-report-dialog" aria-labelledby="clip-report-dialog-title"
     onKeyDownCapture={(event) => {
-      if (event.key === 'Escape' && !document.fullscreenElement) {
+      // An open popover takes Escape first.
+      if (event.key === 'Escape' && !document.fullscreenElement && !dialog.current?.querySelector(':popover-open')) {
         event.preventDefault();
         close();
       }
