@@ -9,7 +9,7 @@ import { ClipGallery } from '../features/clips/ClipGallery';
 import { errorMessage } from '../lib/presentation';
 import { emptyStyles, panelStyles } from '../components/uiStyles';
 import '../styles/retro-library.css';
-import { Loading, SkeletonCards } from '../components/Loading';
+import { SkeletonCards } from '../components/Loading';
 
 export function ClipsPage() {
   const [params, setParams] = useSearchParams();
@@ -56,7 +56,7 @@ export function ClipsPage() {
       {error && <Alert>{error}</Alert>}
       {!error && <div aria-busy={loading}>
         {data?.results.length ? <ClipGallery items={data.results} backTo={'/clips?' + query} /> :
-          loading ? <><Loading label="กำลังโหลดคลิป" size="inline" /><SkeletonCards /></>
+          loading ? <SkeletonCards label="กำลังโหลดคลิป" />
             : <p className={emptyStyles} role="status">ไม่พบคลิปสำหรับตัวกรองนี้</p>}
         {data && <ClipPagination data={data} loading={loading} onPageChange={(value) => filter('page', String(value))} />}
       </div>}
