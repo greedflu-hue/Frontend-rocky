@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { ArrowUp, ChevronDown, LogOut } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { User } from '../api';
 import { glide } from '../lib/motion';
@@ -63,6 +63,15 @@ export function RetroLayout({ user, onLogout, error, children }: {
     return () => { document.title = base; };
   }, [pathname]);
 
+  const [farDown, setFarDown] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setFarDown(window.scrollY > 600);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+  const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+
   const home = pathname === '/';
   const initial = user.username.trim().charAt(0).toUpperCase() || '?';
   return <div className={`retro retro-home workspace-theme${home ? ' luxury-home' : ''}`}>
@@ -97,6 +106,8 @@ export function RetroLayout({ user, onLogout, error, children }: {
     <footer className="home-note">
       <div className="home-wrap">รายงาน AI ต้องตรวจตัวเลข หลักฐาน และข้อสันนิษฐานก่อนนำไปใช้ ยอดวิวไม่ใช่ยอดขาย และข้อมูลชุดนี้ยังพิสูจน์เหตุและผลไม่ได้</div>
     </footer>
+    {farDown && <button type="button" className="sv-to-top" aria-label="กลับขึ้นบนสุด" title="กลับขึ้นบนสุด" onClick={toTop}>
+      <ArrowUp size={18} aria-hidden="true" /></button>}
   </div>;
 }
 

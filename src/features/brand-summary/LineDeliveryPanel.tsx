@@ -121,7 +121,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
       <p className="cmp-note">การ์ดส่งจาก Rocky OA ถึงผู้รับที่เลือก ผู้รับส่งต่อการ์ดไปแชตอื่นได้จากเมนู Forward ของ LINE โดยไม่ต้องเปิดหน้า LIFF</p>
       {!ready && <Notice tone="warn">ตรวจรายงานและเปลี่ยนเป็นพร้อมแชร์ก่อนส่ง</Notice>}
       <div className="cmp-actions">
-        <button type="button" className="btn btn--primary" disabled={!canSend} onClick={() => setConfirmation(true)}>
+        <button type="button" className="btn btn--primary" disabled={!canSend} aria-busy={sending} onClick={() => setConfirmation(true)}>
           {sending ? 'กำลังส่ง LINE' : delivery?.status === 'accepted' ? 'LINE รับคำขอแล้ว'
             : delivery ? 'ลองคำขอเดิมซ้ำอย่างปลอดภัย' : 'ส่ง LINE ถึงผู้รับนี้'}
         </button>

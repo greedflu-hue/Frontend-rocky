@@ -9,14 +9,30 @@ const figureLabels: [keyof Product, string][] = [
 ];
 
 /** The product sold in the clip, from the newest run that read it. */
-/** Puts the open card under the product box, or above it when there is no room; phones keep it centred. */
+/** Puts the open card under or above the product box, or beside it when it is too tall; phones keep it centred. */
 function placeBeside(card: HTMLElement) {
-  if (window.innerWidth < 640) { card.style.margin = card.style.inset = ''; return; }
+  card.style.margin = card.style.inset = card.style.width = '';
+  if (window.innerWidth < 640) return;
+  const gap = 6, edge = 8;
   const box = card.parentElement!.getBoundingClientRect();
-  const below = box.bottom + 6;
-  const top = below + card.offsetHeight <= window.innerHeight - 8 ? below : Math.max(8, box.top - card.offsetHeight - 6);
-  const left = Math.max(8, Math.min(box.left, window.innerWidth - card.offsetWidth - 8));
-  Object.assign(card.style, { margin: '0', inset: 'auto', left: `${left}px`, top: `${top}px` });
+  let left = box.left;
+  let top = box.bottom + gap;
+  if (top + card.offsetHeight > window.innerHeight - edge) {
+    top = box.top - gap - card.offsetHeight;
+    if (top < edge) {
+      // Neither fits: take the roomier side, narrowed to it, so the box being pointed at stays visible.
+      const onLeft = box.left >= window.innerWidth - box.right;
+      const room = (onLeft ? box.left : window.innerWidth - box.right) - gap - edge;
+      if (room >= 280) card.style.width = `${Math.min(card.offsetWidth, room)}px`;
+      left = onLeft ? box.left - gap - card.offsetWidth : box.right + gap;
+      top = Math.min(box.top, window.innerHeight - card.offsetHeight - edge);
+    }
+  }
+  Object.assign(card.style, {
+    margin: '0', inset: 'auto',
+    left: `${Math.max(edge, Math.min(left, window.innerWidth - card.offsetWidth - edge))}px`,
+    top: `${Math.max(edge, top)}px`,
+  });
 }
 
 export function ProductPanel({ observations }: { observations: Observation[] }) {

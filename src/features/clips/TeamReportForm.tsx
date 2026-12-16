@@ -40,6 +40,6 @@ export function TeamReportForm({ clipId, onSave }: { clipId: number; onSave: (re
       onChange={(event) => setDraft(event.target.value)} />
     {error && <Alert id="report-error">{error}</Alert>}
     <p role="status" className="min-h-[1.45rem] text-link">{status}</p>
-    <Button type="submit" variant="primary" disabled={saving}>{saving ? 'กำลังบันทึก' : 'บันทึกรายงาน'}</Button>
+    <Button type="submit" variant="primary" disabled={saving} aria-busy={saving}>{saving ? 'กำลังบันทึก' : 'บันทึกรายงาน'}</Button>
   </form>;
 }

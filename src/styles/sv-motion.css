@@ -1,0 +1,25 @@
+/* Small feedback shared by every page. Uses `scale` and `translate`, which stack with existing transforms. */
+button:enabled:active, a.btn:active { scale: .98; }
+
+/* A button waiting on the server: set aria-busy and it spins. */
+button[aria-busy="true"] { cursor: progress; }
+button[aria-busy="true"]::before { content: ""; display: inline-block; flex: none; width: .9em; height: .9em; margin-right: .5em; vertical-align: -.1em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+
+.sv-toast { position: fixed; z-index: 60; left: 50%; bottom: 20px; translate: -50% 0; display: flex; align-items: center; gap: 12px;
+  width: max-content; max-width: calc(100vw - 32px); padding: 10px 10px 10px 16px; border-radius: 12px; background: #1d2130; color: #fff; box-shadow: 0 10px 30px rgb(29 33 48 / 30%); }
+.sv-toast button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit; }
+.sv-to-top { position: fixed; z-index: 30; right: 16px; bottom: 16px; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid #d7d9df; border-radius: 50%; background: #fff; color: #1d2130; box-shadow: 0 6px 18px rgb(29 33 48 / 18%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [popover]:popover-open, dialog[open], .sv-to-top { animation: sv-appear .16s ease-out; }
+  dialog.track-drawer[open] { animation: sv-slide-in .22s ease-out; }
+  details[open] > :not(summary) { animation: sv-appear .16s ease-out; }
+  .sv-toast { animation: sv-appear .2s ease-out; }
+  button[aria-busy="true"]::before { animation: sv-turn .7s linear infinite; }
+  @keyframes sv-appear { from { opacity: 0; translate: var(--sv-from-x, 0) 6px; } }
+  .sv-toast { --sv-from-x: -50%; }
+  @keyframes sv-slide-in { from { translate: 40px 0; opacity: 0; } }
+  @keyframes sv-turn { to { rotate: 360deg; } }
+}

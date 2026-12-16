@@ -5,6 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, post } from '../api';
 import { Alert } from '../components/Alert';
 import { Button } from '../components/Button';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Toast } from '../components/Toast';
 import { controlStyles, panelStyles } from '../components/uiStyles';
 import { errorMessage } from '../lib/presentation';
 import { AddTrackedPostForm } from '../features/tracking/AddTrackedPostForm';
@@ -29,7 +31,8 @@ function PreviewDrawer({ children, onClose, opener }: { children: ReactNode; onC
     if (!dialog) return;
     dialog.showModal();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      // A confirmation opened above the drawer takes Escape first.
+      if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         closeRef.current();
       }
@@ -58,6 +61,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const [showAdd, setShowAdd] = useState(() => params.has('report'));
   const [onlyDue, setOnlyDue] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [removing, setRemoving] = useState<TrackedPost | null>(null);
   const [sortMode, setSortMode] = useState<'default' | 'growth'>('default');
   const [metric, setMetric] = useState<Metric>('views');
   const [alignment, setAlignment] = useState<Alignment>('date');
@@ -113,15 +117,16 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     setBusy(true);
     setActionError('');
     setNotice('');
+    // Show the new state at once; reloading puts the real one back if the server refused.
+    setData((current) => current && { ...current, posts: current.posts.map((entry) => entry.id === item.id ? { ...entry, active: !item.active } : entry) });
     try {
       await post(`tracking/posts/${item.id}/active/`, { active: !item.active });
       await load();
-    } catch (failure) { setActionError(errorMessage(failure)); }
+    } catch (failure) { setActionError(errorMessage(failure)); await load(); }
     finally { setBusy(false); }
   }
 
   async function deletePost(item: TrackedPost) {
-    if (!window.confirm(`ลบ "${postTitle(item)}" ออกจากการติดตามและลบประวัติยอดทั้งหมดถาวรหรือไม่? การลบนี้ไม่ลบคลิปจาก TikTok`)) return;
     setBusy(true);
     setActionError('');
     setNotice('');
@@ -132,7 +137,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       setNotice('ลบคลิปและประวัติการติดตามแล้ว');
       await load();
     } catch (failure) { setActionError(errorMessage(failure)); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setRemoving(null); }
   }
 
   const posts = data?.posts ?? [];
@@ -173,7 +178,11 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     </header>
     {loadError && <Alert>โหลดข้อมูลติดตามไม่สำเร็จ: {loadError}{data && ' · กำลังแสดงข้อมูลเดิม'}</Alert>}
     {actionError && <Alert>{actionError}</Alert>}
-    {notice && <p role="status" className="track-notice">{notice}</p>}
+    <Toast message={notice} onClose={() => setNotice('')} />
+    <ConfirmDialog open={!!removing} title="ลบคลิปออกจากการติดตาม?"
+      description={removing ? `ลบ "${postTitle(removing)}" และประวัติยอดทั้งหมดถาวร กู้คืนไม่ได้ การลบนี้ไม่ลบคลิปจาก TikTok` : ''}
+      cancelLabel="ไม่ลบ" confirmLabel="ลบถาวร" pendingLabel="กำลังลบ" pending={busy}
+      onClose={() => setRemoving(null)} onConfirm={() => { if (removing) void deletePost(removing); }} />
     <TrackingStatus online={Boolean(data?.worker_online && !loadError)} unavailable={Boolean(loadError)} loading={!data && !loadError} />
     {gallery && data && <TrackingOverview posts={posts} />}
     {gallery && due.length > 0 && <div role="status" className="track-notice flex flex-wrap items-center justify-between gap-3">
@@ -240,7 +249,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       {preview ? <PostDetails item={preview} compact operator={operator} busy={busy} loadError={loadError}
         metric={metric} setMetric={setMetric} color={postColors.get(preview.id) ?? colors[0]}
         onFeedbackSaved={() => void load()}
-        onActive={(item) => void setActive(item)} onDelete={(item) => void deletePost(item)}
+        onActive={(item) => void setActive(item)} onDelete={setRemoving}
         onCompare={posts.length > 1 ? () => setParams({ compare: '1' }) : undefined} />
         : <div id="preview-title" className="p-5 text-sm text-muted" role="status">{!data ? 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 โพสต์ล่าสุด'}</div>}
     </PreviewDrawer>}
@@ -249,7 +258,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       <PostDetails item={detail} compact={false} operator={operator} busy={busy} loadError={loadError}
         metric={metric} setMetric={setMetric} color={postColors.get(detail.id) ?? colors[0]}
         onFeedbackSaved={() => void load()}
-        onActive={(item) => void setActive(item)} onDelete={(item) => void deletePost(item)}
+        onActive={(item) => void setActive(item)} onDelete={setRemoving}
         onCompare={posts.length > 1 ? () => setParams({ compare: '1' }) : undefined} />
     </section>}
 

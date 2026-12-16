@@ -20,7 +20,11 @@ export function LoginPage({ onLogin, registrationEnabled }: {
     setError('');
     setNotice('');
     setShowPassword(false);
+    setTyped({ password: '', confirmation: '' });
   }
+
+  // Read as the person types, only to say early what would be refused on submit.
+  const [typed, setTyped] = useState({ password: '', confirmation: '' });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,7 +110,8 @@ export function LoginPage({ onLogin, registrationEnabled }: {
           <label className="sv-auth__field" htmlFor="auth-password"><span>รหัสผ่าน</span>
             <span className="sv-auth__with-eye">
               <input id="auth-password" name="password" type={showPassword ? 'text' : 'password'}
-                autoComplete={registering ? 'new-password' : 'current-password'} maxLength={256} required />
+                autoComplete={registering ? 'new-password' : 'current-password'} maxLength={256} required
+                onChange={(event) => { const password = event.target.value; setTyped((value) => ({ ...value, password })); }} />
               <button type="button" className="sv-auth__eye" aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
                 aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>
                 {showPassword ? <Eye size={17} aria-hidden="true" /> : <EyeOff size={17} aria-hidden="true" />}
@@ -114,10 +119,15 @@ export function LoginPage({ onLogin, registrationEnabled }: {
             </span>
           </label>
           {registering && <>
+            {typed.password && <PasswordStrength password={typed.password} />}
             <label className="sv-auth__field" htmlFor="auth-confirm"><span>ยืนยันรหัสผ่าน</span>
               <input id="auth-confirm" name="password_confirmation" type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password" maxLength={256} required />
+                autoComplete="new-password" maxLength={256} required aria-describedby="auth-match"
+                onChange={(event) => { const confirmation = event.target.value; setTyped((value) => ({ ...value, confirmation })); }} />
             </label>
+            <p id="auth-match" className="sv-auth__hint" role="status">
+              {typed.confirmation && (typed.confirmation === typed.password ? '✓ รหัสผ่านตรงกัน' : 'รหัสผ่านยังไม่ตรงกัน')}
+            </p>
             <p className="sv-auth__hint">อย่างน้อย 8 ตัวอักษร · บัญชีใหม่ต้องได้รับการอนุมัติจากผู้ดูแลก่อนใช้งาน</p>
           </>}
           {!registering && ['localhost', '127.0.0.1'].includes(window.location.hostname) && <p className="sv-auth__hint">
@@ -137,4 +147,13 @@ export function LoginPage({ onLogin, registrationEnabled }: {
       <p className="sv-auth__foot">ShugarVibe Sight · พื้นที่สำหรับทีม ดูแลบัญชีโดยผู้ดูแลระบบ</p>
     </section>
   </main>;
+}
+
+function PasswordStrength({ password }: { password: string }) {
+  const short = password.length < 8;
+  const score = short ? 0 : 1 + [password.length >= 12, /\p{L}/u.test(password) && /\d/.test(password), /[^\p{L}\p{M}\p{N}]/u.test(password)].filter(Boolean).length;
+  return <div className="sv-auth__hint">
+    <meter className="w-full" min={0} max={4} low={2} high={3} optimum={4} value={score} aria-label="ความแข็งแรงของรหัสผ่าน" />
+    <span>{short ? 'ยังสั้นเกินไป' : `ความแข็งแรง: ${['อ่อน', 'พอใช้', 'ดี', 'แข็งแรง'][score - 1]}`}</span>
+  </div>;
 }

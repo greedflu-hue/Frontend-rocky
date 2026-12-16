@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { post } from '../../api';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
+import { CharCount } from '../../components/CharCount';
 import { controlStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { outcomes, type TrackedPost, type TrackingFeedback } from './tracking';
@@ -63,13 +64,15 @@ export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: ()
         สิ่งที่สังเกตหรือเรียนรู้
         <textarea value={observations} onChange={(event) => setObservations(event.target.value)}
           maxLength={10000} rows={3} className={controlStyles} />
+        <CharCount value={observations} max={10000} />
       </label>
       <label className="grid gap-1 text-sm font-bold">
         สิ่งที่จะทดลองต่อ
         <textarea value={nextAction} onChange={(event) => setNextAction(event.target.value)}
           maxLength={10000} rows={2} className={controlStyles} />
+        <CharCount value={nextAction} max={10000} />
       </label>
-      <div><Button type="submit" variant="primary" disabled={busy}>บันทึก feedback</Button></div>
+      <div><Button type="submit" variant="primary" disabled={busy} aria-busy={busy}>บันทึก feedback</Button></div>
     </form>
     <ol className="mt-5 grid gap-3" aria-label="ประวัติ feedback">
       {item.feedback.map((entry) => <li key={entry.id} className="rounded-xl border border-line bg-canvas p-4">

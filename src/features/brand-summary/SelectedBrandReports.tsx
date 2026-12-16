@@ -1,4 +1,5 @@
-import { Copy, FileText } from 'lucide-react';
+import { Check, Copy, FileText } from 'lucide-react';
+import { CharCount } from '../../components/CharCount';
 import { useEffect, useState } from 'react';
 import type { BrandSummaryBrand, BrandSummaryStatus } from '../../api';
 import { Notice } from '../../components/RetroNotice';
@@ -103,6 +104,7 @@ export function SelectedBrandReports({ runId, brands, loadStatus, onViewReport }
           <label htmlFor="selected-intro">ข้อความนำสำหรับทีม (ไม่บังคับ)</label>
           <textarea id="selected-intro" className="textarea" rows={2} maxLength={300} value={intro}
             onChange={(event) => { setIntro(event.target.value); setCopied(false); }} placeholder="เช่น ประเด็นที่อยากให้ทีมช่วยพิจารณา" />
+          <CharCount value={intro} max={300} />
         </div>
         <div className="field">
           <label htmlFor="selected-draft">ตัวอย่างข้อความที่จะคัดลอก</label>
@@ -115,7 +117,7 @@ export function SelectedBrandReports({ runId, brands, loadStatus, onViewReport }
           ร่างข้อความนำยังไม่บันทึกถาวรและยังไม่ส่งเข้า LINE · หากต้องการวิเคราะห์ข้ามแบรนด์ให้ใช้เมนูบทวิเคราะห์รวม ส่วน Flex Message ยังไม่เชื่อมต่อ
         </p>
         {copyError && <Notice>{copyError}</Notice>}
-        <div><button type="button" className="btn btn--primary" onClick={() => void copyDraft()}><Copy aria-hidden="true" size={16} />&nbsp;คัดลอกข้อความสรุป</button></div>
+        <div><button type="button" className="btn btn--primary" onClick={() => void copyDraft()}>{copied ? <Check aria-hidden="true" size={16} /> : <Copy aria-hidden="true" size={16} />}&nbsp;{copied ? 'คัดลอกแล้ว' : 'คัดลอกข้อความสรุป'}</button></div>
         {copied && <Notice tone="ok">คัดลอกข้อความแล้ว — ยังไม่ได้ส่งเข้า LINE</Notice>}
       </div>}
     </>}

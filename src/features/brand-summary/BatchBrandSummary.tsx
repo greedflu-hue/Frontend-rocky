@@ -233,7 +233,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
       })}
     </ul>}
     {model && <div className="cmp-actions" style={{ marginTop: 0 }}>
-      {(readyCount > 0 || checking > 0) && <button type="button" className="btn btn--primary" disabled={busy || checking > 0 || modelChanged || readyCount === 0 || brands.length > 50} onClick={() => void submit()}>
+      {(readyCount > 0 || checking > 0) && <button type="button" className="btn btn--primary" disabled={busy || checking > 0 || modelChanged || readyCount === 0 || brands.length > 50} aria-busy={busy} onClick={() => void submit()}>
         {busy ? 'กำลังส่งงาน' : `ยืนยันสรุป ${readyCount} แบรนด์`}
       </button>}
       <p className="sum-muted">{checking > 0 ? `กำลังตรวจ ${checking} แบรนด์ที่เหลือ`

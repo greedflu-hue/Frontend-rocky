@@ -93,7 +93,7 @@ export function HomeInsightManagement() {
       {ready.length > 50 && <p className="sum-muted">ส่งครั้งละไม่เกิน 50 แบรนด์ โปรดตรวจและยืนยันชุดถัดไปภายหลัง</p>}
       <div className="cmp-actions">
         <button className="btn" type="button" disabled={busy} onClick={() => setAttempt((value) => value + 1)}>ตรวจข้อมูลใหม่</button>
-        <button className="btn btn--primary" type="button" disabled={busy || !batch.length}
+        <button className="btn btn--primary" type="button" disabled={busy || !batch.length} aria-busy={busy}
           onClick={() => void submit()}>สร้างสรุปชุดถัดไป {batch.length} แบรนด์</button>
       </div>
       {active.map((brand) => <p key={brand.brand_id}>{brand.brand_name}: {homeInsightStatus(brand.status)} · {homeInsightSource(brand.highlight, brand.source_label)}{' '}

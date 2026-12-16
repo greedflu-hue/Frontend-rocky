@@ -3,6 +3,7 @@ import { Link2 } from 'lucide-react';
 import { api } from '../../api';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
+import { CharCount } from '../../components/CharCount';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { CompetitorClipPicker } from './CompetitorClipPicker';
@@ -136,6 +137,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
             <textarea id="tracking-recommendation" value={recommendation} required maxLength={10000}
               onChange={(event) => setRecommendation(event.target.value)} rows={3}
               className={`${controlStyles} w-full`} placeholder="คัดลอกข้อแนะนำที่ทีมเลือกนำไปทดลองจากรายงาน" />
+            <CharCount value={recommendation} max={10000} />
             <span className="font-normal leading-5 text-muted">ขณะนี้ยังต้องคัดลอกข้อความจากรายงานเอง; ระบบยังไม่มีรายการข้อแนะนำให้เลือกเป็นข้อ</span>
           </label>
           <label htmlFor="tracking-adaptation" className="grid gap-2 text-sm font-bold">
@@ -143,6 +145,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
             <textarea id="tracking-adaptation" value={adaptation} maxLength={10000}
               onChange={(event) => setAdaptation(event.target.value)} rows={2}
               className={`${controlStyles} w-full`} placeholder="เช่น ปรับช่วงเปิดคลิปให้สั้นลง" />
+            <CharCount value={adaptation} max={10000} />
           </label>
           <details className="text-sm" open={!!initialReportId}>
             <summary className="cursor-pointer font-bold text-link">ดูรายงานต้นฉบับ</summary>
@@ -155,7 +158,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
 
       <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
         <Button disabled={busy} onClick={onCancel}>ยกเลิก</Button>
-        <Button type="submit" variant="primary" disabled={busy || !canSubmit}>
+        <Button type="submit" variant="primary" disabled={busy || !canSubmit} aria-busy={busy}>
           <Link2 aria-hidden="true" className="h-4 w-4" /> เพิ่มและเริ่มติดตาม
         </Button>
       </div>

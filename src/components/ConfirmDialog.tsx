@@ -62,7 +62,7 @@ export function ConfirmDialog({
     </div>
     <div className="confirm-dialog__actions">
       <button type="button" className="confirm-dialog__button" data-cancel disabled={pending} onClick={onClose}>{cancelLabel}</button>
-      <button type="button" className="confirm-dialog__button" aria-disabled={pending}
+      <button type="button" className="confirm-dialog__button" aria-disabled={pending} aria-busy={pending}
         onClick={() => { if (!pending) onConfirm(); }}>
         {pending ? pendingLabel : confirmLabel}
       </button>
