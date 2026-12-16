@@ -5,9 +5,10 @@ import { ClipMeta } from '../clips/ClipMeta';
 import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { TikTokThumbnail } from './TikTokThumbnail';
-import { changeText, metrics, postStatus, postTitle, valueText } from './tracking';
+import { changeText, isCompetitorClip, metrics, postStatus, postTitle, valueText } from './tracking';
 import { LinkReport } from './LinkReport';
 import { TeamFeedback } from './TeamFeedback';
+import { WatchTime } from './WatchTime';
 import type { Metric, TrackedPost } from './tracking';
 
 function VideoPreview({ item }: { item: TrackedPost }) {
@@ -96,6 +97,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map((m) => <div key={m.key} className="rounded-xl border border-line bg-canvas p-4"><p className="text-xs font-bold text-muted">{m.label}</p><p className="mt-2 text-xl font-extrabold">{valueText(last?.[m.key])}</p></div>)}
         </div>
+        {!isCompetitorClip(item) && <WatchTime key={item.id} item={item} onSaved={onFeedbackSaved} />}
         <section className="mt-6 rounded-xl border border-line p-4" aria-label="checkpoint 48 ชั่วโมง">
           <h3 className="font-extrabold">Checkpoint 48 ชั่วโมง</h3>
           {!item.checkpoint.target_at ? <p className="mt-1 text-sm text-muted">ยังไม่ทราบเวลาเผยแพร่ จึงยังตั้งเวลา checkpoint ไม่ได้</p> : <>

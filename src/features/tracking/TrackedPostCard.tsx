@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { watchedText } from '../../lib/clipMetrics';
 import { formatDate } from '../../lib/presentation';
 import { changeText, checkpointProgress, feedbackDue, postStatus, postTitle, valueText, type TrackedPost } from './tracking';
 import { ClipMeta } from '../clips/ClipMeta';
@@ -30,6 +31,7 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
       </span>
       <h3>{postTitle(item)}</h3>
       <ClipMeta clip={item} />
+      {item.average_watch_seconds && <span className="tk-clip__meta">ดูเฉลี่ย {watchedText(item.average_watch_seconds, item.duration_seconds)}</span>}
       <span className="tk-clip__meta">{creator}</span>
       {origin && <span className="tk-clip__meta">{origin}</span>}
       <span className="tk-clip__meta">{last ? `เก็บล่าสุด ${formatDate(last.checked_at)}` : 'ยังไม่มีผลที่เก็บได้'}</span>

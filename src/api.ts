@@ -176,11 +176,15 @@ export interface ClipPage {
   results: Observation[];
 }
 
+/** A guess by Gemini, not a measurement. */
+export interface LazyViewerGuess { seconds: number; reason: string; buy: number; buy_reason: string }
+
 export interface Report {
   id: number;
   source: 'gemini' | 'team';
   observation_id: number | null;
   text: string;
+  lazy_viewer: LazyViewerGuess | null;
   model: string;
   author: string | null;
   created_at: string;

@@ -17,6 +17,11 @@ export function durationText(seconds: number): string {
   return [minutes && `${minutes} นาที`, (rest || !minutes) && `${rest} วินาที`].filter(Boolean).join(' ');
 }
 
+/** "12 จาก 47 วินาที (26%)"; replays can take it past 100%. */
+export function watchedText(seconds: number, length?: number | null): string {
+  return length ? `${seconds} จาก ${length} วินาที (${Math.round(seconds / length * 100)}%)` : `${seconds} วินาที`;
+}
+
 /** "17 วิ. – 2:34 นาที", or nothing when every clip is equally long. */
 export function durationRange(shortest?: number | null, longest?: number | null): string {
   return shortest && longest && shortest !== longest ? `${durationBadge(shortest)} – ${durationBadge(longest)}` : '';

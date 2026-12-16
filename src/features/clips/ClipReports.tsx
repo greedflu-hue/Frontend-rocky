@@ -2,11 +2,12 @@ import type { Observation, Report } from '../../api';
 import { formatDate } from '../../lib/presentation';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { Select } from '../../components/Select';
+import { LazyViewer } from './LazyViewer';
 
 type Choice = { value: string; label: string; report?: Report };
 
-export function ClipReports({ reports, observations, value, onChange }: {
-  reports: Report[]; observations: Observation[]; value: string | null; onChange: (value: string) => void;
+export function ClipReports({ reports, observations, length, value, onChange }: {
+  length: number | null; reports: Report[]; observations: Observation[]; value: string | null; onChange: (value: string) => void;
 }) {
   const observationsById = new Map(observations.map((item) => [item.id, item]));
   const runs = new Map<string, Choice>();
@@ -58,6 +59,7 @@ export function ClipReports({ reports, observations, value, onChange }: {
         <h3 className="font-[750]">{report.source === 'gemini' ? 'Gemini' : report.author || 'สมาชิกทีม'}</h3>
         <small className="text-muted">{formatDate(report.created_at)}{report.model && ' · ' + report.model}</small>
         <p className="mt-2 leading-[1.6] whitespace-pre-wrap wrap-anywhere">{report.text}</p>
+        <LazyViewer guess={report.lazy_viewer} length={length} />
       </article> : <p className="mt-4 text-muted" role="status">รอบนี้ยังไม่มีรายงาน Gemini</p>}
     </> : <p className="mt-3 text-muted">ยังไม่มีรายงานสำหรับคลิปนี้</p>}
   </section>;

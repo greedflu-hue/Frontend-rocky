@@ -20,7 +20,7 @@ export type TrackingFeedback = {
 };
 export type TrackedPost = {
   id: number; url: string; title: string; video_id: string; kol_name: string; thumbnail_url: string; created_at: string;
-  duration_seconds: number | null;
+  duration_seconds: number | null; average_watch_seconds: number | null;
   published_at: string | null; active: boolean; status: string; message: string;
   next_check_at: string; snapshots: Snapshot[]; recommendation: string; adaptation: string;
   source_report: SourceReport | null; competitor_baseline: CompetitorBaseline | null;
@@ -37,9 +37,12 @@ export const outcomes: { value: TrackingFeedback['outcome']; label: string }[] =
   { value: 'unclear', label: 'ข้อมูลยังไม่พอ' },
 ];
 
+/** A clip picked from a competitor only to follow it, not one the team made. */
+export const isCompetitorClip = (item: TrackedPost) => Boolean(item.competitor_baseline && !item.source_report);
+
 /** The team's own clip is past 48 hours and nobody wrote what happened. Competitor clips need no feedback. */
 export function feedbackDue(item: TrackedPost, now = Date.now()) {
-  if (item.feedback.length || (item.competitor_baseline && !item.source_report)) return false;
+  if (item.feedback.length || isCompetitorClip(item)) return false;
   return item.checkpoint.target_at ? item.checkpoint.status !== 'pending'
     : now - Date.parse(item.created_at) >= 48 * 3600000;
 }

@@ -28,11 +28,12 @@
   scrollbar-color: #b7b9c1 #f4f4f6;
 }
 .retro.workspace-theme .clip-report__comparison table {
-  width: 100%; min-width: 1100px; table-layout: fixed; border-collapse: separate; border-spacing: 0;
+  width: 100%; min-width: 1160px; table-layout: fixed; border-collapse: separate; border-spacing: 0;
 }
-.retro.workspace-theme .clip-report__comparison-name { width: 20%; }
-.retro.workspace-theme .clip-report__comparison-metric { width: 11%; }
-.retro.workspace-theme .clip-report__comparison-analysis { width: 23.5%; }
+.retro.workspace-theme .clip-report__comparison-name { width: 17%; }
+.retro.workspace-theme .clip-report__comparison-metric { width: 10.4%; }
+.retro.workspace-theme .clip-report__comparison-watch { width: 15.8%; }
+.retro.workspace-theme .clip-report__comparison-analysis { width: 18%; }
 .retro.workspace-theme .clip-report__comparison :is(th, td) {
   padding: 16px 14px; border-bottom: 1px solid #e6e8ec; text-align: left; vertical-align: top; font-size: 1rem;
   line-height: 1.65; overflow-wrap: anywhere;
@@ -42,7 +43,7 @@
   text-align: right; font-variant-numeric: tabular-nums;
 }
 .retro.workspace-theme .clip-report__comparison tbody td:is(:nth-child(2), :nth-child(3), :nth-child(4)) {
-  color: #1d2130; font-weight: 600;
+  padding-inline: 8px 14px; color: #1d2130; font-weight: 600; white-space: nowrap;
 }
 .retro.workspace-theme .clip-report__comparison tbody tr:hover :is(th, td) { background: #fdf8f8; }
 .retro.workspace-theme .clip-report__comparison tbody tr:last-child :is(th, td) { border-bottom: 0; }
@@ -167,9 +168,10 @@
   .retro.workspace-theme .clip-report__overview { padding: 18px; }
   .retro.workspace-theme .clip-report__section-head { align-items: start; flex-wrap: wrap; }
   .retro.workspace-theme .clip-report__comparison-heading .clip-report__scroll-hint { display: block; color: #a81c21; }
-  .retro.workspace-theme .clip-report__comparison table { min-width: 855px; }
+  .retro.workspace-theme .clip-report__comparison table { min-width: 1100px; }
   .retro.workspace-theme .clip-report__comparison-name { width: 125px; }
-  .retro.workspace-theme .clip-report__comparison-metric { width: 90px; }
+  .retro.workspace-theme .clip-report__comparison-metric { width: 112px; }
+  .retro.workspace-theme .clip-report__comparison-watch { width: 180px; }
   .retro.workspace-theme .clip-report__comparison-analysis { width: 230px; }
   .retro.workspace-theme .clip-report__row { grid-template-columns: minmax(0, 1fr) 90px; gap: 12px; padding: 16px; }
   .retro.workspace-theme .clip-report__row-cover { min-height: 140px; max-height: 180px; }

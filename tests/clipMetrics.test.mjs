@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/lib/clipMetrics.ts', import.meta.u
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { amount, durationBadge, durationRange, durationText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { amount, durationBadge, durationRange, durationText, watchedText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('figures get even spacing and a unit, whichever way Kalodata wrote them', () => {
   assert.equal(amount('1.72ล้าน', 'วิว'), '1.72 ล้านวิว');
@@ -33,4 +33,10 @@ test('clip length reads in minutes and seconds', () => {
   assert.equal(durationRange(null, null), '');
   assert.equal(durationBadge(59), '59 วิ.');
   assert.equal(durationBadge(65), '1:05 นาที');
+});
+
+test('watch time is read against the clip length, and replays may pass 100%', () => {
+  assert.equal(watchedText(12, 47), '12 จาก 47 วินาที (26%)');
+  assert.equal(watchedText(18.5, 16), '18.5 จาก 16 วินาที (116%)');
+  assert.equal(watchedText(12, null), '12 วินาที');
 });

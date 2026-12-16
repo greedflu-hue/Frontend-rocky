@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { api, type Observation } from '../api';
+import { api, type LazyViewerGuess, type Observation } from '../api';
 import { Alert } from '../components/Alert';
-import { amount } from '../lib/clipMetrics';
+import { amount, watchedText } from '../lib/clipMetrics';
 import { ClipMeta } from '../features/clips/ClipMeta';
+import { LazyViewer } from '../features/clips/LazyViewer';
 import { ClipCover } from '../features/clips/ClipCover';
 import { clipAnalysis } from '../features/clips/clipAnalysis';
 import { VideoPanel } from '../features/clips/VideoPanel';
@@ -15,7 +16,7 @@ import { Select } from '../components/Select';
 import { Loading } from '../components/Loading';
 
 type Brand = { id: number; name: string };
-type ReportClip = Observation & { has_video: boolean; analysis: { text: string; model: string } | null };
+type ReportClip = Observation & { has_video: boolean; analysis: { text: string; model: string; lazy_viewer: LazyViewerGuess | null } | null };
 type BrandReport = { brand: Brand; run_id: string | null; run_date: string | null; clips: ReportClip[] };
 
 function ProductDetails({ clip }: { clip: ReportClip }) {
@@ -97,6 +98,7 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
             <tbody><tr>{sections.map(([label, text]) => <td key={label}>{text || 'ไม่พบข้อมูลในรายงาน'}</td>)}</tr></tbody>
           </table>
         </div>
+        <LazyViewer guess={clip.analysis?.lazy_viewer} length={clip.duration_seconds} />
         {!clip.analysis && <p role="status">รอบนี้ยังไม่มีรายงาน Gemini สำหรับคลิปนี้</p>}
       </section>
     </div>
@@ -172,7 +174,7 @@ export function ClipReportPage() {
         <div className="clip-report__comparison">
           <div className="clip-report__comparison-heading">
             <h3>เปรียบเทียบคลิป</h3>
-            <p>ตัวเลขจากรอบเดียวกัน · Hook และจุดเด่นจากรายงาน AI ควรตรวจคลิปต้นฉบับก่อนนำไปใช้</p>
+            <p>ตัวเลขจากรอบเดียวกัน · เวลาดูต่อคลิป Hook และจุดเด่นเป็นการประเมินของ AI ไม่ใช่เวลาดูจริงจาก TikTok ควรตรวจคลิปต้นฉบับก่อนนำไปใช้</p>
             <p className="clip-report__scroll-hint">เลื่อนตารางซ้าย–ขวาเพื่อดูข้อมูลเพิ่มเติม</p>
           </div>
           <div className="clip-report__comparison-scroll" role="region"
@@ -181,11 +183,12 @@ export function ClipReportPage() {
               <caption className="sr-only">เปรียบเทียบคลิปของ {current.brand.name} จากรอบล่าสุด</caption>
               <colgroup><col className="clip-report__comparison-name" /><col className="clip-report__comparison-metric" />
                 <col className="clip-report__comparison-metric" /><col className="clip-report__comparison-metric" />
-                <col className="clip-report__comparison-analysis" /><col className="clip-report__comparison-analysis" /></colgroup>
+                <col className="clip-report__comparison-watch" /><col className="clip-report__comparison-analysis" /><col className="clip-report__comparison-analysis" /></colgroup>
               <thead><tr><th scope="col">คลิป</th><th scope="col">ยอดวิว</th><th scope="col">ยอดขาย (ชิ้น)</th>
-                <th scope="col">รายได้ (บาท)</th><th scope="col">Hook ต้นคลิป · AI</th><th scope="col">จุดเด่น · AI</th></tr></thead>
+                <th scope="col">รายได้ (บาท)</th><th scope="col">เวลาดูต่อคลิป · AI</th><th scope="col">Hook ต้นคลิป · AI</th><th scope="col">จุดเด่น · AI</th></tr></thead>
               <tbody>{current.clips.map((clip) => {
                 const analysis = clipAnalysis(clip.analysis?.text || '');
+                const guess = clip.analysis?.lazy_viewer;
                 const missing = clip.analysis ? 'ไม่พบส่วนนี้ในรายงาน' : 'ยังไม่มีบทวิเคราะห์';
                 return <tr key={clip.id}>
                   <th scope="row"><button type="button" className="clip-report__comparison-clip"
@@ -196,6 +199,9 @@ export function ClipReportPage() {
                     <small>ดูรายละเอียด ↗</small>
                   </button></th>
                   <td>{amount(clip.views, 'วิว')}</td><td>{amount(clip.sales, 'ชิ้น')}</td><td>{amount(clip.revenue)}</td>
+                  <td>{guess ? <><strong>{watchedText(guess.seconds, clip.duration_seconds)}</strong>
+                    <div className="clip-report__comparison-text">{guess.reason}</div>
+                    <span className="clip-meta">อยากซื้อ {guess.buy}/10</span></> : <div className="clip-report__comparison-text">ยังไม่มีการประเมิน</div>}</td>
                   <td><div className="clip-report__comparison-text">{analysis.hook || missing}</div></td>
                   <td><div className="clip-report__comparison-text">{analysis.highlights || missing}</div></td>
                 </tr>;

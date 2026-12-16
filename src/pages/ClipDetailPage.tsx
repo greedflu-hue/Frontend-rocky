@@ -88,7 +88,7 @@ function ClipDetail({ id, backTo, operator }: { id: string | undefined; backTo: 
         <ClipObservations observations={clip.observations} onRetryLink={operator ? retryTikTokLink : undefined} />
       </div>
       <div className="grid min-w-0 content-start gap-[18px]">
-        <ClipReports reports={clip.reports} observations={clip.observations} value={params.get('report')} onChange={selectReport} />
+        <ClipReports reports={clip.reports} length={clip.duration_seconds} observations={clip.observations} value={params.get('report')} onChange={selectReport} />
         <TeamReportForm clipId={clip.id} onSave={addReport} />
       </div>
     </div>
