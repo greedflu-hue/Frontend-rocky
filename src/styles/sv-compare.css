@@ -52,9 +52,6 @@
 .retro .sv-compare__trust::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
 .retro .sv-compare__trust[data-confidence="medium"]::before { background: #d97706; }
 .retro .sv-compare__trust[data-confidence="low"]::before { background: #dc2626; }
-.retro .sv-compare__try { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 0; }
-.retro .sv-compare__try dt { color: var(--c-red); font-weight: 600; font-size: .875rem; padding-top: 2px; }
-.retro .sv-compare__try dd { margin: 0; }
 .retro .sv-compare__error { color: var(--c-red); text-align: center; }
 
 /* Product cell: thumbnail and a two-line name. */

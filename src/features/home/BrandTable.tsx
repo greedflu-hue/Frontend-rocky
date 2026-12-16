@@ -20,6 +20,7 @@ export type HomeBrand = {
   clip_count: number; analyzed_count: number;
   analysis?: BrandAnalysis | null; job_created_at?: string | null; profile?: BrandProfile | null;
   products?: BrandProduct[];
+  all_clips?: { id: number; title: string }[];
 };
 
 /** A product the brand's clips sell; revenue, units and conversion are the product's own over date_label, not the clip's. */
@@ -204,10 +205,10 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                     : <p className="lux-muted">ยังไม่มีไอเดียจากรายงานของแบรนด์นี้</p>}
                 </section>
                 <section>
-                  <h3><PlayCircle size={15} aria-hidden="true" /> คลิปอ้างอิง</h3>
-                  {brand.clips.length ? <ol className="lux-clip-list">{brand.clips.map((clip) => <li key={clip.id}>
+                  <h3><PlayCircle size={15} aria-hidden="true" /> คลิปของแบรนด์</h3>
+                  {brand.all_clips?.length ? <ol className="lux-clip-list">{brand.all_clips.map((clip) => <li key={clip.id}>
                     <Link to={`/clips/${clip.id}?report=run:${brand.run_id}`}>{clip.title || 'คลิปไม่มีชื่อ'}</Link>
-                  </li>)}</ol> : <p className="lux-muted">ยังไม่มีคลิปอ้างอิง · วิเคราะห์แล้ว {brand.analyzed_count}/{brand.clip_count} คลิป</p>}
+                  </li>)}</ol> : <p className="lux-muted">ยังไม่มีคลิป · วิเคราะห์แล้ว {brand.analyzed_count}/{brand.clip_count} คลิป</p>}
                   {brand.source_url && <Link className="lux-link" to={brand.source_url}>ดูรายงานต้นทาง →</Link>}
                   {brand.run_id && <div><button type="button" className="lux-line-open" onClick={() => onLine(brand.brand_id)}>
                     <Send size={14} aria-hidden="true" /> ส่งการ์ดแบรนด์นี้ทาง LINE</button></div>}

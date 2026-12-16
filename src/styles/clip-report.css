@@ -146,6 +146,8 @@
 .retro.workspace-theme .clip-report-product img { width: 60px; height: 60px; flex-shrink: 0; border-radius: 5px; object-fit: cover; }
 .retro.workspace-theme .clip-report-product p { margin-top: 4px; color: #4a5061; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .retro.workspace-theme .clip-report-product small { display: block; margin-top: 4px; color: #a81c21; }
+.retro.workspace-theme [class^="clip-report-dialog"] #product-title { font-size: 1.0625rem; }
+.retro.workspace-theme [class^="clip-report-dialog"] section[aria-labelledby="product-title"] h3 { font-size: 1rem; }
 .retro.workspace-theme .clip-report-dialog__analysis { margin-top: 26px; padding-top: 22px; border-top: 1px solid #e6e8ec; }
 .retro.workspace-theme .clip-report-dialog__analysis-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .retro.workspace-theme .clip-report-dialog__analysis-head h3 { margin-top: 4px; font-size: 1.0625rem; }

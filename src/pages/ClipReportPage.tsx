@@ -5,6 +5,7 @@ import { api, type LazyViewerGuess, type Observation } from '../api';
 import { Alert } from '../components/Alert';
 import { amount, watchedText } from '../lib/clipMetrics';
 import { ClipMeta } from '../features/clips/ClipMeta';
+import { ProductPanel } from '../features/clips/ProductPanel';
 import { LazyViewer } from '../features/clips/LazyViewer';
 import { ClipCover } from '../features/clips/ClipCover';
 import { clipAnalysis } from '../features/clips/clipAnalysis';
@@ -20,10 +21,12 @@ type ReportClip = Observation & { has_video: boolean; analysis: { text: string; 
 type BrandReport = { brand: Brand; run_id: string | null; run_date: string | null; clips: ReportClip[] };
 
 function ProductDetails({ clip }: { clip: ReportClip }) {
+  // Same panel as the clip page; the text block below is for clips saved before products were collected.
   const field = clip.fields.find((item) => /สินค้า|product/i.test(item.label));
   const image = field?.image_urls[0];
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [image]);
+  if (clip.product) return <ProductPanel observations={[clip]} />;
   return <div className="clip-report-product">
     {image && !broken && <img src={image} alt="ภาพสินค้าจากข้อมูลที่เก็บ" referrerPolicy="no-referrer"
       onError={() => setBroken(true)} />}

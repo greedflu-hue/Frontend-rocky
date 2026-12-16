@@ -167,18 +167,6 @@ export function ComparePage() {
     </section>
 
     <section className="sv-compare__group">
-      <h2>กลยุทธ์คอนเทนต์ <small>จากการวิเคราะห์คลิป</small></h2>
-      {row('สรุปในประโยคเดียว', (brand) => brand.analysis?.headline ? <p className="sv-compare__lead sv-compare__clamp">{brand.analysis.headline}</p> : empty)}
-      {row('จุดขายที่พูดถึงบ่อย', (brand) => list(brand.analysis?.selling))}
-      {row('วิธีเปิดคลิป', (brand) => list(brand.analysis?.hooks?.slice(0, 3).map(([text, count]) => <>{text} <small>{count} คลิป</small></>)))}
-      {row('รูปแบบคลิป', (brand) => list(brand.analysis?.formats?.slice(0, 3).map(([text, count]) => <>{text} <small>{count} คลิป</small></>)))}
-      {row('ลองทำต่อ', (brand) => brand.analysis?.tryNext ? <dl className="sv-compare__try">
-        <dt>เปิด</dt><dd>{brand.analysis.tryNext.open}</dd>
-        <dt>โชว์</dt><dd>{brand.analysis.tryNext.show}</dd>
-        <dt>ปิด</dt><dd>{brand.analysis.tryNext.close}</dd></dl> : empty)}
-    </section>
-
-    <section className="sv-compare__group">
       <h2><Package size={18} aria-hidden="true" /> สินค้าที่ขายในคลิป <small>ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata</small></h2>
       {row('สินค้าหลัก', (brand) => top(brand) ? <a className="sv-compare__product" href={top(brand)!.url} target="_blank" rel="noreferrer" title={top(brand)!.name}>
         {top(brand)!.image_url && <img src={top(brand)!.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />}
