@@ -39,6 +39,8 @@
 .retro .run-disclosure > div { border-color: var(--ink); }
 .retro .run-form__action { padding: 20px 24px; border-top: var(--border); background: var(--sage); }
 .retro .run-form__action p + p { margin-top: 4px; }
+.retro .run-schedule { margin-bottom: 32px; padding: clamp(16px, 3vw, 28px); }
+.retro .run-form__heading .run-schedule__when { font-weight: 600; }
 
 .retro .run-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 36%); margin-bottom: 32px; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow); }
 .retro .run-overview__main { min-width: 0; padding: clamp(16px, 3vw, 28px); }

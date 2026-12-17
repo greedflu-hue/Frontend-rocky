@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, post, type Run, type Runs, type RunRequest } from '../api';
 import { Alert } from '../components/Alert';
+import { Toast } from '../components/Toast';
 import { RunHistory } from '../features/runs/RunHistory';
 import { RunOverview } from '../features/runs/RunOverview';
+import { RunSchedule } from '../features/runs/RunSchedule';
 import { StopRunDialog } from '../features/runs/StopRunDialog';
 import { errorMessage, formatDate } from '../lib/presentation';
 import { RunSelectionForm } from '../features/runs/RunSelectionForm';
@@ -13,6 +15,7 @@ export function RunsPage({ operator }: { operator: boolean }) {
   const [failure, setFailure] = useState('');
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState('');
+  const [notice, setNotice] = useState('');
   const [stopRun, setStopRun] = useState<Run | null>(null);
   const [deleteRun, setDeleteRun] = useState<Run | null>(null);
   const requestId = useRef<{ key: string; id: string } | undefined>(undefined);
@@ -91,6 +94,11 @@ export function RunsPage({ operator }: { operator: boolean }) {
         });
       }} />
     <RunOverview featured={featured} workerOnline={data?.worker_online} savedBrands={data?.saved_brands} />
+    <RunSchedule data={data} operator={operator} onSaved={(schedule) => {
+      requestVersion.current += 1;
+      setData((current) => current && { ...current, schedule });
+      setNotice(schedule.enabled ? 'บันทึกเวลาดึงข้อมูลแล้ว' : 'ปิดการดึงอัตโนมัติแล้ว');
+    }} />
     <RunHistory runs={data?.runs} operator={operator} busy={!!busy} hasActive={!!active}
       onStop={setStopRun} onRetry={(run) => void act('retry-sync', run)}
       onResume={(run) => void act('resume-missing', run)} onDelete={setDeleteRun} />
@@ -103,5 +111,6 @@ export function RunsPage({ operator }: { operator: boolean }) {
         setStopRun(null);
         setDeleteRun(null);
       }} />
+    <Toast message={notice} onClose={() => setNotice('')} />
   </div>;
 }

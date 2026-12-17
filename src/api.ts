@@ -33,6 +33,18 @@ export interface Runs {
   worker_online: boolean;
   saved_brands: SavedBrand[];
   runs: Run[];
+  schedule: Schedule | null;
+}
+
+/** The weekly round the bot starts by itself. No brand_ids means every saved brand. */
+export interface Schedule {
+  enabled: boolean;
+  time: string;
+  weekdays: number[];
+  brand_ids: string[] | null;
+  stages: Stage[];
+  message: string;
+  next_run_at: string | null;
 }
 
 export interface BrandSummaryRun {

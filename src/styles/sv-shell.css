@@ -74,12 +74,17 @@
 .retro.workspace-theme .confirm-dialog__titlebar:has(h2) { padding-left: 20px; }
 .sv-form { display: grid; gap: 16px; padding: 20px 20px 4px; }
 .sv-form__field { display: grid; gap: 4px; }
-.sv-form__field > label { color: var(--sv-ink); font-weight: 600; }
+.sv-form__field > :is(label, legend) { color: var(--sv-ink); font-weight: 600; }
 .sv-form__field .input { width: 100%; }
 .sv-form__field > p:empty { display: none; }
 .sv-form__field > p, .sv-form__strength { color: var(--sv-ink-3); font-size: .875rem; }
 .sv-form__field > p[data-error="true"] { color: var(--sv-red-700); }
 .sv-form__show { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; cursor: pointer; }
+.sv-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+.sv-days label { position: relative; display: grid; place-items: center; min-height: 44px; border: 1px solid var(--sv-line); border-radius: 8px; color: var(--sv-ink-2); cursor: pointer; }
+.sv-days label:has(:checked) { border-color: var(--sv-red); background: var(--sv-soft); color: var(--sv-red-700); font-weight: 600; }
+.sv-days label:has(:focus-visible) { outline: 2px solid var(--sv-red); outline-offset: 2px; }
+.sv-days input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
 .sv-nav { position: relative; display: flex; justify-content: safe center; gap: 2px; padding: 4px clamp(16px, 4vw, 40px) 12px; overflow-x: auto; scrollbar-width: none; }
 .sv-nav::-webkit-scrollbar { display: none; }
