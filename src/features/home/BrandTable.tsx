@@ -1,6 +1,7 @@
 import { ChevronDown, Globe, Lightbulb, Package, PlayCircle, Send, Sparkles } from 'lucide-react';
 import { Fragment, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { ScrollHint } from '../../components/ScrollHint';
 import { homeInsightSource } from '../brand-summary/homeInsightStatus';
 import { formatDate } from '../../lib/presentation';
 import { ProductList } from './ProductPreview';
@@ -36,10 +37,6 @@ export type BrandProfile = {
   checked: string; confidence: 'high' | 'medium' | 'low'; character: string;
   strengths: string[]; why: string; caveat: string; sources: [string, string][];
 };
-/** Thai has no spaces between words but does between phrases: keep each phrase whole so lines break at a space. */
-function phrases(text: string) {
-  return text.split(/(\s+)/).map((part, index) => /\s/.test(part) ? part : <span key={index} className="lux-phrase">{part}</span>);
-}
 
 const confidenceLabels = { high: 'แหล่งข้อมูลตรงกัน', medium: 'ข้อมูลบางส่วนไม่ตรงกัน', low: 'ยังยืนยันไม่ได้' };
 
@@ -87,7 +84,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
     { key: 'name', label: 'ชื่อแบรนด์', first: 'asc' }, { key: 'views', label: 'วิวเฉลี่ย/คลิป' }, { key: 'sales', label: 'ยอดขายรวม' },
     { key: 'revenue', label: 'รายได้รวม' }, { key: 'seconds', label: 'ความยาวคลิปเฉลี่ย' }, { key: 'coverage', label: 'วิเคราะห์แล้ว' },
   ]} />
-  <div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
+  <ScrollHint><div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
     <table className="lux-table lux-brand-table">
       <caption className="sr-only">สรุปแบรนด์: ยอดวิวเฉลี่ย ยอดขายรวม รายได้รวม ความยาวคลิปเฉลี่ย ความครอบคลุมของบทวิเคราะห์ และจุดเด่น กดแถวเพื่อดูไอเดียและคลิปอ้างอิง</caption>
       <colgroup><col className="c-rank" /><col className="c-brand" /><col className="c-num" /><col className="c-num" /><col className="c-num" /><col className="c-num" />
@@ -150,11 +147,11 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                 {coverage < 100 && <small>วิเคราะห์แล้ว {coverage}%</small>}
               </td>
               <td className="lux-text" data-label="จุดเด่นแบรนด์">
-                {profile?.character ? <><p className="lux-clamp">{phrases(profile.character)}</p>
+                {profile?.character ? <><p className="lux-clamp" title={profile.character}>{profile.character}</p>
                     <small className="lux-muted" data-confidence={profile.confidence}>ข้อมูลออนไลน์ · {confidenceLabels[profile.confidence]}</small></>
                   : trial ? <><ul className="lux-selling">{trial.selling.map((line) => <li key={line} title={line}>{line}</li>)}</ul>
                     <small className="lux-muted">จากคลิป · ข้อมูลทดลอง</small></>
-                  : brand.highlight ? <><p className="lux-clamp">{brand.highlight}</p><small className="lux-muted">จากคลิปตัวอย่าง</small></>
+                  : brand.highlight ? <><p className="lux-clamp" title={brand.highlight}>{brand.highlight}</p><small className="lux-muted">จากคลิปตัวอย่าง</small></>
                   : <span className="lux-muted">{brand.message || 'ยังไม่มีสรุปที่แสดง'}</span>}
               </td>
               <td className="lux-toggle-cell">
@@ -225,7 +222,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
         })}
       </tbody>
     </table>
-  </div></>;
+  </div></ScrollHint></>;
 }
 
 /** Items sold per 1,000 views, only when every clip has both numbers so the ratio is not skewed. */

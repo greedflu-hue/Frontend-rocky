@@ -71,7 +71,7 @@
 .retro .clip-card__cover img { width: 100%; height: 100%; object-fit: cover; }
 .retro .clip-card__identity { min-width: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .retro .clip-card__brand { max-width: 100%; padding: 3px 7px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--ink); color: var(--yellow); font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
-.retro .clip-card__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-weight: 600; line-height: 1.45; text-decoration: none; overflow-wrap: anywhere; }
+.retro .clip-card__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-weight: 600; line-height: 1.7; text-decoration: none; overflow-wrap: anywhere; }
 .retro .clip-card__title:hover { text-decoration: underline; }
 .retro .clip-card__title svg { display: inline; vertical-align: middle; }
 .retro .clip-card__creator { font-size: .875rem; overflow-wrap: anywhere; }

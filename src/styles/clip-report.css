@@ -60,7 +60,7 @@
 .retro.workspace-theme .clip-report__comparison-rank { color: #a81c21; font-size: .875rem; font-weight: 600; letter-spacing: .04em; }
 .retro.workspace-theme .clip-report__comparison-clip strong,
 .retro.workspace-theme .clip-report__comparison-text {
-  display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.7;
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .retro.workspace-theme .clip-report__comparison-clip strong { color: #1d2130; font-weight: 600; white-space: normal; }

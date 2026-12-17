@@ -21,7 +21,7 @@ export const stageLabels: Record<RecordedStage, string> = {
 // 'tiktok_url' is paused: the server drops it unless KALOSIGHT_TIKTOK_LINKS is set.
 const options: Stage[] = ['kalodata', 'products', 'video', 'gemini'];
 const optionalStages = options.filter((stage) => stage !== "kalodata");
-const choiceStyle = 'flex min-h-10 cursor-pointer items-start gap-3 py-2 text-sm has-disabled:cursor-default';
+const choiceStyle = 'flex min-h-11 cursor-pointer items-start gap-3 py-2 text-sm has-disabled:cursor-default';
 const checkStyle = 'size-4 shrink-0 translate-y-0.5 accent-primary';
 
 function SelectAll({ count, total, onChange }: { count: number; total: number; onChange: (checked: boolean) => void }) {

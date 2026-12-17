@@ -1,10 +1,22 @@
-/** A Kalodata figure with even spacing and its unit: "3.88พัน" → "3.88 พันชิ้น", "1131" → "1,131 ชิ้น". */
+const englishScales: Record<string, number> = { k: 1e3, m: 1e6, b: 1e9 };
+const thaiScales = [[1e6, 'ล้าน'], [1e5, 'แสน'], [1e4, 'หมื่น'], [1e3, 'พัน']] as const;
+
+/** Kalodata writes the same figure as "344.61k" or "3.45แสน" depending on the round, so English scales become Thai ones. */
+function thaiScaled(digits: string, scale: string): [string, string] {
+  const value = Number(digits.replaceAll(',', '')) * englishScales[scale.toLowerCase()];
+  // From 0.9995 of a unit the figure would round up to "10" of the smaller one.
+  const [size, name] = thaiScales.find(([unit]) => value >= unit * 0.9995) ?? [1, ''];
+  return [(value / size).toLocaleString('th-TH', { maximumFractionDigits: 2 }), name];
+}
+
+/** A Kalodata figure with even spacing and its unit: "3.88พัน" → "3.88 พันชิ้น", "1131" → "1,131 ชิ้น", "1.54m" → "1.54 ล้านวิว". */
 export function amount(raw: string | null | undefined, unit = ''): string {
   const value = raw?.trim();
   if (!value) return '—';
   const match = /^(฿?)\s*([\d,]+(?:\.\d+)?)\s*(\D*)$/.exec(value);
   if (!match) return value;
-  const [, baht, digits, scale] = match;
+  const baht = match[1];
+  const [digits, scale] = /^[kmb]$/i.test(match[3].trim()) ? thaiScaled(match[2], match[3].trim()) : [match[2], match[3]];
   const number = scale ? digits : Number(digits.replaceAll(',', '')).toLocaleString('th-TH');
   if (/^[A-Za-z]+$/.test(scale)) return `${baht}${digits}${scale}${unit && ` ${unit}`}`;
   return `${baht}${number}${(scale && scale.trim() !== '%') || unit ? ' ' : ''}${scale.trim()}${unit}`;

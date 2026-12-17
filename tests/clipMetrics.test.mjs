@@ -13,11 +13,22 @@ test('figures get even spacing and a unit, whichever way Kalodata wrote them', (
   assert.equal(amount('1.72ล้าน', 'วิว'), '1.72 ล้านวิว');
   assert.equal(amount('6.1พัน', 'ชิ้น'), '6.1 พันชิ้น');
   assert.equal(amount('1131', 'ชิ้น'), '1,131 ชิ้น');
-  assert.equal(amount('853.1K', 'วิว'), '853.1K วิว');
   assert.equal(amount('0', 'ชิ้น'), '0 ชิ้น');
   assert.equal(amount('฿2.55ล้าน'), '฿2.55 ล้าน');
   assert.equal(amount('฿3.58 แสน'), '฿3.58 แสน');
   assert.equal(amount('23.5%'), '23.5%');
+});
+
+test('English scales read the same as Thai ones', () => {
+  assert.equal(amount('1.54m', 'วิว'), '1.54 ล้านวิว');
+  assert.equal(amount('853.1K', 'วิว'), '8.53 แสนวิว');
+  assert.equal(amount('฿344.61k'), '฿3.45 แสน');
+  assert.equal(amount('54.1K', 'วิว'), '5.41 หมื่นวิว');
+  assert.equal(amount('1.2K', 'ชิ้น'), '1.2 พันชิ้น');
+  assert.equal(amount('999.99K', 'วิว'), '1 ล้านวิว');
+  assert.equal(amount('฿1.5B'), '฿1,500 ล้าน');
+  assert.equal(amount('0.5K', 'วิว'), '500 วิว');
+  assert.equal(amount('0K', 'วิว'), '0 วิว');
 });
 
 test('missing figures stay a dash and unknown text is left alone', () => {

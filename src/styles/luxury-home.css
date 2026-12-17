@@ -147,7 +147,7 @@
 .retro.workspace-theme.luxury-home .lux-cover { text-align: center !important; }
 
 .retro.workspace-theme.luxury-home .lux-text p { color: var(--body-ink, #3b2b28); line-height: 1.7; }
-.retro.workspace-theme.luxury-home .lux-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.retro.workspace-theme.luxury-home .lux-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 .retro.workspace-theme.luxury-home .lux-idea-line { padding-left: 12px; border-left: 2px solid var(--wine); }
 .retro.workspace-theme.luxury-home .lux-muted { color: var(--lux-muted); font-size: .875rem; }
 
@@ -158,7 +158,8 @@
 .retro.workspace-theme.luxury-home .lux-reach__nums strong { font-family: var(--serif); font-size: 1.625rem; font-weight: 400; color: var(--lux-ink); }
 
 .retro.workspace-theme.luxury-home .lux-toggle-cell { text-align: center !important; padding-inline: 8px !important; }
-.retro.workspace-theme.luxury-home .lux-toggle { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto; border: 1px solid var(--lux-line); border-radius: 50%; background: transparent; color: var(--wine); cursor: pointer; transition: transform .35s var(--ease), background .2s, border-color .2s; }
+.retro.workspace-theme.luxury-home .lux-toggle { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto; border: 1px solid var(--lux-line); border-radius: 50%; background: transparent; color: var(--wine); cursor: pointer; transition: transform .35s var(--ease), background .2s, border-color .2s; }
+.retro.workspace-theme.luxury-home .lux-toggle::before { content: ""; position: absolute; inset: -6px; }
 .retro.workspace-theme.luxury-home .lux-row:hover .lux-toggle { border-color: var(--wine); }
 .retro.workspace-theme.luxury-home .lux-toggle[aria-expanded="true"] { transform: rotate(180deg); background: var(--wine); border-color: var(--wine); color: var(--cream); }
 
@@ -380,7 +381,6 @@
    looser lines, softer ink, and a quieter source line with some air above it. */
 .retro.workspace-theme.luxury-home .lux-text :is(p, li) {
   font-family: "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; font-size: 1rem; line-height: 1.7; color: #2b3040; letter-spacing: 0; text-wrap: pretty; }
-.retro.workspace-theme.luxury-home .lux-text .lux-phrase { display: inline-block; max-width: 100%; }
 .retro.workspace-theme.luxury-home .lux-text .lux-clamp { overflow-wrap: break-word; }
 .retro.workspace-theme.luxury-home .lux-text small {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .875rem; line-height: 1.4; color: var(--lux-faint); }
@@ -417,7 +417,7 @@
 .lux-product-dialog header { display: flex; gap: 12px; padding-right: 32px; }
 .lux-product-dialog header img { width: 84px; height: 84px; flex: none; border-radius: 12px; border: 1px solid #eceef1; object-fit: cover; }
 .lux-product-dialog__cat { color: #6b7182; font-size: .875rem; }
-.lux-product-dialog h4 { margin: 2px 0 6px; font-size: 1rem; font-weight: 600; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.lux-product-dialog h4 { margin: 2px 0 6px; font-size: 1rem; font-weight: 600; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .lux-product-dialog__facts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; color: #6b7182; font-size: .875rem; }
 .lux-product-dialog__facts b { color: #1d2130; font-weight: 600; }
 .lux-product-dialog h5 { margin: 0 0 8px; font-size: .875rem; font-weight: 600; color: #474d5e; }
@@ -431,7 +431,7 @@
 .lux-product-dialog__attrs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; font-size: .875rem; }
 .lux-product-dialog__attrs div { min-width: 0; }
 .lux-product-dialog__attrs dt { color: #8a8f9c; }
-.lux-product-dialog__attrs dd { margin: 0; color: #1d2130; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lux-product-dialog__attrs dd { margin: 0; line-height: 1.7; color: #1d2130; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .retro.workspace-theme.luxury-home .lux-product-dialog__link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px;
   background: #c22127 !important; color: #fff; font-size: .875rem; font-weight: 600; text-decoration: none; }
 .retro.workspace-theme.luxury-home .lux-product-dialog__link:hover { background: #a51b21 !important; color: #fff; text-decoration: none; }

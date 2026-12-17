@@ -62,7 +62,7 @@ export function ProductPanel({ observations }: { observations: Observation[] }) 
       alt="" loading="lazy" referrerPolicy="no-referrer" />}
     <div className="grid min-w-0 justify-items-start gap-1">
       <h2 id="product-title" className="text-[1.15rem] font-semibold">สินค้าในคลิป</h2>
-      <p className="line-clamp-2 font-semibold" title={product.name}>{product.name}</p>
+      <p className="line-clamp-2 font-semibold leading-[1.7]" title={product.name}>{product.name}</p>
       {product.price && <p className="text-sm text-muted">{amount(product.price)}</p>}
       <button type="button" className={`${textLinkStyles} text-sm`} onClick={() => show(true)}>ดูรายละเอียดสินค้า</button>
     </div>

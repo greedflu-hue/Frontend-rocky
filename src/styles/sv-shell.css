@@ -60,7 +60,7 @@
 .retro .sv-logout svg { transition: transform .3s var(--sv-ease); }
 .retro .sv-logout:hover svg { transform: translateX(3px); }
 
-.sv-nav { position: relative; display: flex; justify-content: center; gap: 2px; padding: 4px clamp(16px, 4vw, 40px) 12px; overflow-x: auto; scrollbar-width: none; }
+.sv-nav { position: relative; display: flex; justify-content: safe center; gap: 2px; padding: 4px clamp(16px, 4vw, 40px) 12px; overflow-x: auto; scrollbar-width: none; }
 .sv-nav::-webkit-scrollbar { display: none; }
 .sv-nav__pill { position: absolute; top: 4px; left: 0; height: 36px; border-radius: 999px; background: var(--sv-soft); opacity: 0; pointer-events: none;
   transform-origin: left; transition: opacity .2s; }
@@ -90,10 +90,34 @@
   .sv-header__top > .sv-header__side:first-child { display: none; }
   .sv-brand { transform-origin: left; }
   .sv-brand__name { font-size: 1.1rem; }
-  .sv-user__name, .retro .sv-logout span { display: none; }
-  .retro .sv-logout { width: 36px; padding: 0; justify-content: center; }
   .sv-nav { justify-content: flex-start; }
 }
+
+/* The name and logout label only fit beside the centred wordmark on wide screens. */
+@media (max-width: 900px) {
+  .sv-user__name, .retro .sv-logout span { display: none; }
+  .retro .sv-logout { width: 36px; padding: 0; justify-content: center; }
+}
+
+/* 44px hit areas without making the header taller */
+.retro .sv-nav a::before, .retro .sv-nav__more::before, .retro .sv-logout::before { content: ""; position: absolute; inset: -4px 0; }
+.retro .sv-logout { position: relative; white-space: nowrap; }
+.retro .sv-logout::before { inset: -5px; } /* sits inside the 1px border */
+.retro .sv-nav .sv-tools a::before { content: none; }
+
+.scroll-hint { position: relative; min-width: 0; }
+.scroll-hint::before, .scroll-hint::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 4; width: 24px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.scroll-hint::before { left: 0; background: linear-gradient(to right, rgba(29, 33, 48, .14), transparent); }
+.scroll-hint::after { right: 0; background: linear-gradient(to left, rgba(29, 33, 48, .14), transparent); }
+.scroll-hint[data-left="true"]::before, .scroll-hint[data-right="true"]::after { opacity: 1; }
+.scroll-hint:has(> .lux-table-wrap)::before { display: none; } /* tables pin their first columns there */
+.scroll-hint:has(> .lux-table-wrap)::after { border-radius: 0 10px 10px 0; }
+
+/* Cut-off text: Thai tone marks of the first hidden line reach up into the last visible one.
+   At line-height 1.7 they stay within this strip, below the vowels of the visible line. */
+:is(.lux-clamp, .clip-card__title, .clip-report__comparison-text, .clip-report__comparison-clip strong, .clip-report__summary p,
+  .tk-clip h3, .sv-compare__clamp, .sv-compare__clamp1, .sv-compare__product b, .lux-product-dialog h4, .lux-product-dialog__attrs dd,
+  .line-clamp-2, .line-clamp-3):not(:focus-visible) { clip-path: inset(0 0 .14em); }
 
 /* ---------- shared motion ---------- */
 @keyframes sv-pop { from { opacity: 0; transform: scale(.4); } }

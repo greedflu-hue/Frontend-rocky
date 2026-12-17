@@ -35,7 +35,7 @@ export function TeamLessons({ posts }: { posts: TrackedPost[] }) {
       {(showAll ? lessons : lessons.slice(0, 3)).map(({ post, entry }) => <li key={entry.id} className="rounded-xl border border-line bg-canvas p-4 text-sm">
         <p className="font-semibold">{outcomes.find(({ value }) => value === entry.outcome)?.label}
           {post.source_report && ` · ${post.source_report.brand_name}`}</p>
-        {post.recommendation && <p className="mt-2 line-clamp-3 whitespace-pre-wrap"><strong>ลองทำ:</strong> {post.recommendation}</p>}
+        {post.recommendation && <p className="mt-2 line-clamp-3 whitespace-pre-wrap leading-[1.7]"><strong>ลองทำ:</strong> {post.recommendation}</p>}
         {entry.observations && <p className="mt-2 whitespace-pre-wrap"><strong>เรียนรู้:</strong> {entry.observations}</p>}
         {entry.next_action && <p className="mt-2 whitespace-pre-wrap"><strong>ทดลองต่อ:</strong> {entry.next_action}</p>}
         <p className="mt-2 text-xs text-muted">{entry.author} · {formatDate(entry.created_at)} · <Link to={`?post=${post.id}`}

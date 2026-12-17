@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ScrollHint } from './ScrollHint';
 import { ArrowUp, ChevronDown, LogOut } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { User } from '../api';
@@ -91,13 +92,13 @@ export function RetroLayout({ user, onLogout, error, children }: {
           </button>
         </div>
       </div>
-      <nav ref={nav} className="sv-nav" aria-label="เมนูหลัก" onMouseLeave={() => settle()}>
+      <ScrollHint><nav ref={nav} className="sv-nav" aria-label="เมนูหลัก" onMouseLeave={() => settle()}>
         <span ref={pill} className="sv-nav__pill" aria-hidden="true" />
         {navigation.map(([path, label]) => <NavLink key={path} to={path} end={path === '/'}
           onMouseEnter={(event) => moveTo(event.currentTarget)} onFocus={(event) => moveTo(event.currentTarget)}
           onBlur={() => settle()}>{label}</NavLink>)}
         <ToolsMenu pathname={pathname} onHover={moveTo} onLeave={() => settle()} />
-      </nav>
+      </nav></ScrollHint>
     </header>
     <main id="home-main" key={pathname} className="page-enter">
       {error && <div className="home-wrap home-alert"><div className="alert alert--error" role="alert">{error}</div></div>}

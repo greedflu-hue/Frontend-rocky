@@ -96,7 +96,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
             </label>
             <span className="rounded-full bg-canvas px-2 py-1 text-xs font-semibold text-muted">{clip.brand}</span>
           </div>
-          <p className="mt-2 line-clamp-2 text-sm font-semibold">{clip.title || `คลิป ${clip.video_id}`}</p>
+          <p className="mt-2 line-clamp-2 text-sm font-semibold leading-[1.7]">{clip.title || `คลิป ${clip.video_id}`}</p>
           <ClipMeta clip={clip} />
           <p className="mt-1 text-xs text-muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'} · เก็บข้อมูล {formatDate(clip.taken_at)}</p>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
