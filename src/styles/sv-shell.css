@@ -50,15 +50,36 @@
 .sv-brand__name { font: 600 1.45rem/1 "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; letter-spacing: .06em; }
 .sv-brand__name em { font-style: normal; color: var(--sv-red); }
 
-.sv-user { display: inline-flex; align-items: center; gap: 8px; min-width: 0; height: 36px; padding: 0 12px 0 4px; border: 1px solid var(--sv-line);
-  border-radius: 999px; background: #fff; color: var(--sv-ink-2); font-size: .875rem; }
-.sv-user__avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-soft); color: var(--sv-red-700); font-weight: 600; font-size: .875rem; }
+.sv-account { position: relative; min-width: 0; }
+.retro .sv-user { position: relative; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; height: 36px; padding: 0 12px 0 4px; border: 1px solid var(--sv-line);
+  border-radius: 999px; background: #fff; color: var(--sv-ink-2); font: 500 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; cursor: pointer; box-shadow: none; }
+.retro .sv-user::before { content: ""; position: absolute; inset: -5px; } /* 44px hit area, sits inside the 1px border */
+.retro .sv-user:is(:hover, [aria-expanded="true"]) { border-color: var(--sv-ring); background: var(--sv-hover); color: var(--sv-red-700); }
+.sv-user svg { flex: none; transition: transform .2s var(--sv-ease); }
+.sv-user[aria-expanded="true"] svg { transform: rotate(180deg); }
+.sv-user__avatar { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sv-soft); color: var(--sv-red-700); font-weight: 600; font-size: .875rem; }
 .sv-user__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
-.retro .sv-logout { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--sv-line); border-radius: 999px;
-  background: #fff; color: var(--sv-ink-2); font: 500 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; cursor: pointer; box-shadow: none; }
-.retro .sv-logout:hover { border-color: var(--sv-ring); color: var(--sv-red); background: var(--sv-hover); }
-.retro .sv-logout svg { transition: transform .3s var(--sv-ease); }
-.retro .sv-logout:hover svg { transform: translateX(3px); }
+.sv-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 240px; padding: 8px; border: 1px solid var(--sv-line); border-radius: 14px;
+  background: #fff; box-shadow: 0 16px 40px rgba(29, 33, 48, .14); transform-origin: top right; animation: sv-menu-in .2s var(--sv-ease) both; }
+.sv-account__who { display: grid; padding: 8px 12px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--sv-line); overflow-wrap: anywhere; }
+.sv-account__who b { color: var(--sv-ink); font-size: 1rem; font-weight: 600; }
+.sv-account__who small { color: var(--sv-ink-3); font-size: .875rem; }
+.retro .sv-menu [role="menuitem"] { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--sv-ink); font: 500 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; text-align: left; text-decoration: none; cursor: pointer; box-shadow: none; }
+.retro .sv-menu [role="menuitem"]:is(:hover, :focus-visible) { background: var(--sv-soft); color: var(--sv-red-700); }
+.retro .sv-menu [role="menuitem"]:focus-visible { outline-offset: -2px; }
+.sv-menu [role="menuitem"] svg { flex: none; }
+
+.retro.workspace-theme #password-title { margin: 0; font-size: 1.125rem; font-weight: 600; line-height: 1.5; }
+.retro.workspace-theme .confirm-dialog__titlebar:has(#password-title) { padding-left: 20px; }
+.sv-password { display: grid; gap: 16px; padding: 20px 20px 4px; }
+.sv-password__field { display: grid; gap: 4px; }
+.sv-password__field > label { color: var(--sv-ink); font-weight: 600; }
+.sv-password__field .input { width: 100%; }
+.sv-password__field > p:empty { display: none; }
+.sv-password__field > p, .sv-password__strength { color: var(--sv-ink-3); font-size: .875rem; }
+.sv-password__field > p[data-error="true"] { color: var(--sv-red-700); }
+.sv-password__show { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; cursor: pointer; }
 
 .sv-nav { position: relative; display: flex; justify-content: safe center; gap: 2px; padding: 4px clamp(16px, 4vw, 40px) 12px; overflow-x: auto; scrollbar-width: none; }
 .sv-nav::-webkit-scrollbar { display: none; }
@@ -93,16 +114,14 @@
   .sv-nav { justify-content: flex-start; }
 }
 
-/* The name and logout label only fit beside the centred wordmark on wide screens. */
+/* The name only fits beside the centred wordmark on wide screens. */
 @media (max-width: 900px) {
-  .sv-user__name, .retro .sv-logout span { display: none; }
-  .retro .sv-logout { width: 36px; padding: 0; justify-content: center; }
+  .sv-user__name { display: none; }
+  .retro .sv-user { gap: 4px; padding-right: 8px; }
 }
 
 /* 44px hit areas without making the header taller */
-.retro .sv-nav a::before, .retro .sv-nav__more::before, .retro .sv-logout::before { content: ""; position: absolute; inset: -4px 0; }
-.retro .sv-logout { position: relative; white-space: nowrap; }
-.retro .sv-logout::before { inset: -5px; } /* sits inside the 1px border */
+.retro .sv-nav a::before, .retro .sv-nav__more::before { content: ""; position: absolute; inset: -4px 0; }
 .retro .sv-nav .sv-tools a::before { content: none; }
 
 .scroll-hint { position: relative; min-width: 0; }

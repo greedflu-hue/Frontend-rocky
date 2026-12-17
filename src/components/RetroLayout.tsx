@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { AccountMenu } from './AccountMenu';
 import { ScrollHint } from './ScrollHint';
-import { ArrowUp, ChevronDown, LogOut } from 'lucide-react';
+import { ArrowUp, ChevronDown } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { User } from '../api';
 import { glide } from '../lib/motion';
+import { useMenu } from '../lib/useMenu';
 import '../styles/retro-theme.css';
 import '../styles/retro-home.css';
 import '../styles/retro-comparison.css';
@@ -59,7 +61,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
 
   useEffect(() => {
     const base = document.title;
-    const page = [...navigation, ...tools].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
+    const page = [...navigation, ...tools, ['/members', 'จัดการสมาชิก']].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
     if (page) document.title = `${page[1]} · ShugarVibe Sight`;
     return () => { document.title = base; };
   }, [pathname]);
@@ -74,7 +76,6 @@ export function RetroLayout({ user, onLogout, error, children }: {
   const toTop = () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 
   const home = pathname === '/';
-  const initial = user.username.trim().charAt(0).toUpperCase() || '?';
   return <div className={`retro retro-home workspace-theme${home ? ' luxury-home' : ''}`}>
     <a className="skip" href="#home-main">ข้ามไปที่เนื้อหา</a>
     <header className="sv-header" data-scrolled={scrolled}>
@@ -85,11 +86,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
           <span className="sv-brand__name">ShugarVibe <em>Sight</em></span>
         </Link>
         <div className="sv-header__side sv-header__user">
-          <span className="sv-user" title={user.username}><span className="sv-user__avatar" aria-hidden="true">{initial}</span>
-            <span className="sv-user__name">{user.username}</span></span>
-          <button type="button" className="sv-logout" onClick={onLogout} aria-label={`ออกจากระบบ ${user.username}`} title="ออกจากระบบ">
-            <LogOut size={16} aria-hidden="true" /><span>ออกจากระบบ</span>
-          </button>
+          <AccountMenu user={user} onLogout={onLogout} />
         </div>
       </div>
       <ScrollHint><nav ref={nav} className="sv-nav" aria-label="เมนูหลัก" onMouseLeave={() => settle()}>
@@ -124,25 +121,17 @@ function ToolsMenu({ pathname, onHover, onLeave }: {
   const current = tools.find(([path]) => pathname.startsWith(path));
 
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
+  useMenu(open, () => setOpen(false), button, menu);
+  useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
       const rect = button.current!.getBoundingClientRect();
       setPlace({ top: rect.bottom + 6, left: Math.min(Math.max(8, rect.left + rect.width / 2 - 140), window.innerWidth - 288) });
     };
     place();
-    const outside = (event: PointerEvent) => {
-      if (!menu.current?.contains(event.target as Node) && !button.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); button.current?.focus(); } };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', key);
     window.addEventListener('resize', place);
     window.addEventListener('scroll', place, { passive: true });
-    menu.current?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
     return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', key);
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place);
     };

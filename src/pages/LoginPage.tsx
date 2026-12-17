@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { post, type User } from '../api';
+import { PasswordStrength } from '../components/PasswordStrength';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-theme.css';
 import '../styles/sv-auth.css';
@@ -119,7 +120,7 @@ export function LoginPage({ onLogin, registrationEnabled }: {
             </span>
           </label>
           {registering && <>
-            {typed.password && <PasswordStrength password={typed.password} />}
+            {typed.password && <PasswordStrength password={typed.password} className="sv-auth__hint" />}
             <label className="sv-auth__field" htmlFor="auth-confirm"><span>ยืนยันรหัสผ่าน</span>
               <input id="auth-confirm" name="password_confirmation" type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password" maxLength={256} required aria-describedby="auth-match"
@@ -147,13 +148,4 @@ export function LoginPage({ onLogin, registrationEnabled }: {
       <p className="sv-auth__foot">ShugarVibe Sight · พื้นที่สำหรับทีม ดูแลบัญชีโดยผู้ดูแลระบบ</p>
     </section>
   </main>;
-}
-
-function PasswordStrength({ password }: { password: string }) {
-  const short = password.length < 8;
-  const score = short ? 0 : 1 + [password.length >= 12, /\p{L}/u.test(password) && /\d/.test(password), /[^\p{L}\p{M}\p{N}]/u.test(password)].filter(Boolean).length;
-  return <div className="sv-auth__hint">
-    <meter className="w-full" min={0} max={4} low={2} high={3} optimum={4} value={score} aria-label="ความแข็งแรงของรหัสผ่าน" />
-    <span>{short ? 'ยังสั้นเกินไป' : `ความแข็งแรง: ${['อ่อน', 'พอใช้', 'ดี', 'แข็งแรง'][score - 1]}`}</span>
-  </div>;
 }

@@ -1,0 +1,28 @@
+.members section + section { margin-top: 40px; }
+.retro.workspace-theme .members h2 { margin-bottom: 12px; font-size: 1.25rem; font-weight: 600; }
+.members h2 span { color: var(--sv-ink-2); font-weight: 500; }
+.members__list { margin: 0; padding: 0; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff; list-style: none; }
+.members__list[data-tone="waiting"] { border-color: var(--sv-ring); }
+.members__list li { display: grid; grid-template-columns: auto minmax(0, 1fr) 120px 132px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 16px; }
+.members__list[data-tone="waiting"] li { grid-template-columns: auto minmax(0, 1fr) auto; }
+.members__list li + li { border-top: 1px solid var(--sv-line); }
+.members__list .sv-user__avatar { width: 36px; height: 36px; }
+.members__who { overflow-wrap: anywhere; }
+.members__who b { color: var(--sv-ink); font-weight: 600; }
+.members__who small { display: block; color: var(--sv-ink-2); font-size: .875rem; }
+.members__you { margin-left: 8px; padding: 0 8px; border-radius: 999px; background: #f1f2f5; color: var(--sv-ink-2); font-size: .875rem; }
+.members__role { color: var(--sv-ink-2); font-size: .875rem; }
+.members__role:not([data-role="member"]) { color: var(--sv-red-700); font-weight: 600; }
+.members__actions { grid-column: -2; display: flex; justify-content: flex-end; gap: 8px; }
+.retro.workspace-theme .members .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.members__failure { display: grid; justify-items: start; gap: 12px; }
+.members__empty { padding: 32px 16px; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff; text-align: center; }
+.members__password { display: block; padding: 12px 16px; border-radius: 6px; background: #f6f7f9; color: var(--sv-ink); font-size: 1.25rem; font-weight: 600; letter-spacing: .04em; user-select: all; }
+.members__copied { display: block; min-height: 24px; margin-top: 8px; color: var(--sv-ink-2); font-size: .875rem; }
+@media (max-width: 640px) {
+  .members__list li, .members__list[data-tone="waiting"] li { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; }
+  .members__list li > .members__role { grid-row: 2; grid-column: 2; }
+  .members__list li > .members__actions { grid-row: 1; grid-column: 3; }
+  .members__list[data-tone="waiting"] li > .members__actions { grid-row: 2; grid-column: 1 / -1; margin-top: 8px; }
+  .members__list[data-tone="waiting"] .btn { flex: 1; }
+}

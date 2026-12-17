@@ -21,6 +21,7 @@ const ClipDetailPage = lazy(() => import('./pages/ClipDetailPage').then((module)
 const BrandSummaryPage = lazy(() => import('./pages/BrandSummaryPage').then((module) => ({ default: module.BrandSummaryPage })));
 const ComparisonPage = lazy(() => import('./pages/ComparisonPage').then((module) => ({ default: module.ComparisonPage })));
 const TrackingPage = lazy(() => import('./pages/TrackingPage').then((module) => ({ default: module.TrackingPage })));
+const MembersPage = lazy(() => import('./pages/MembersPage').then((module) => ({ default: module.MembersPage })));
 const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) => ({ default: module.LineSharePage })));
 
 export function App() {
@@ -87,6 +88,7 @@ function AuthenticatedApp() {
       <Route path="/brand-summary" element={<BrandSummaryPage operator={user.operator} />} />
       <Route path="/tracking" element={<TrackingPage operator={user.operator} />} />
       <Route path="/runs" element={<RunsPage operator={user.operator} />} />
+      <Route path="/members" element={<MembersPage operator={user.operator} />} />
       <Route path="/clips" element={<ClipsPage />} />
       <Route path="/clips/:id" element={<ClipDetailPage operator={user.operator} />} />
       <Route path="*" element={<section className="home-wrap system-missing">
