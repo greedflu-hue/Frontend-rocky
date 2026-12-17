@@ -6,7 +6,7 @@ import { Select } from '../components/Select';
 import { Loading } from '../components/Loading';
 import type { BrandProduct, HomeBrand } from '../features/home/BrandTable';
 import type { HomeTheme } from '../features/home/ThemeTable';
-import { amount, durationRange, durationText } from '../lib/clipMetrics';
+import { amount, durationRange, durationText, price } from '../lib/clipMetrics';
 import { shortNumber } from '../features/home/homeTable';
 import { featuredBrands } from '../lib/featuredBrands';
 import { errorMessage, formatDate } from '../lib/presentation';
@@ -169,7 +169,7 @@ export function ComparePage() {
       <h2>สินค้าที่ขายในคลิป <small>ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata</small></h2>
       {row('สินค้าหลัก', (brand) => top(brand) ? <a className="sv-compare__product" href={top(brand)!.url} target="_blank" rel="noreferrer" title={top(brand)!.name}>
         {top(brand)!.image_url && <img src={top(brand)!.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" />}
-        <span><b>{top(brand)!.name}</b><small>{top(brand)!.category} · {amount(top(brand)!.price)} · ใช้ใน {top(brand)!.clip_count} คลิป</small></span>
+        <span><b>{top(brand)!.name}</b><small>{top(brand)!.category} · {price(top(brand)!.price)} · ใช้ใน {top(brand)!.clip_count} คลิป</small></span>
       </a> : empty)}
       {productMetrics.map((metric) => {
         const values = chosen.map((brand) => top(brand) ? metric.value(top(brand)!) : null);

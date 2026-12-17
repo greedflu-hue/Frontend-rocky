@@ -178,7 +178,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         <p>{gallery ? 'ดูว่าคลิปไหนไปได้ดี คลิปไหนถึงเวลาบันทึกผล' : comparing ? `เลือกได้ครั้งละไม่เกิน ${colors.length} คลิป` : 'ดูยอดของคลิปและบันทึกสิ่งที่ทีมเรียนรู้'}</p></div>
       <div className="track-head__actions">
         {!gallery && <Button onClick={() => setParams({})}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> กลับไปคลิปที่ติดตาม</Button>}
-        {gallery && posts.length > 0 && <Button onClick={() => compareFrom()}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
+        {gallery && posts.length > 1 && <Button onClick={() => compareFrom()}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
         {gallery && operator && <Button variant="primary" onClick={() => setShowAdd(true)}>เพิ่มคลิป</Button>}
       </div>
     </header>

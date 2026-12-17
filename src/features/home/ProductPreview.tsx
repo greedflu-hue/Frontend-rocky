@@ -1,6 +1,6 @@
 import { ExternalLink, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { amount } from '../../lib/clipMetrics';
+import { amount, price } from '../../lib/clipMetrics';
 import type { BrandProduct } from './BrandTable';
 
 /** Compact list of the products a brand's clips sell; each one opens a preview with its full details. */
@@ -11,7 +11,7 @@ export function ProductList({ products }: { products: BrandProduct[] }) {
       <button type="button" onClick={() => setOpen(product)} aria-haspopup="dialog">
         {product.image_url ? <img src={product.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span className="lux-product-thumb" />}
         <span><b title={product.name}>{product.name}</b>
-          <small>{product.price && amount(product.price)}{product.revenue_label && ` · รายได้ ${amount(product.revenue_label)}`}</small></span>
+          <small>{product.price && price(product.price)}{product.revenue_label && ` · รายได้ ${amount(product.revenue_label)}`}</small></span>
       </button>
     </li>)}</ul>
     <ProductPreview product={open} onClose={() => setOpen(null)} />
@@ -36,7 +36,7 @@ function ProductPreview({ product, onClose }: { product: BrandProduct | null; on
     ['จากวิดีโอ', item.video_share != null ? `${item.video_share}%` : ''],
     ['คอนเวอร์ชัน', item.creator_conversion != null ? `${item.creator_conversion.toLocaleString('th-TH', { maximumFractionDigits: 1 })}%` : ''],
   ].filter(([, value]) => value) : [];
-  const facts = item ? [['ราคา', item.price && amount(item.price)], ['ราคาเฉลี่ย', item.avg_price_label && amount(item.avg_price_label)], ['คะแนน', item.rating], ['ค่าคอมมิชชัน', item.commission]]
+  const facts = item ? [['ราคา', item.price && price(item.price)], ['ราคาเฉลี่ย', item.avg_price_label && price(item.avg_price_label)], ['คะแนน', item.rating], ['ค่าคอมมิชชัน', item.commission]]
     .filter(([, value]) => value) : [];
 
   return <dialog ref={dialog} className="lux-product-dialog" aria-label={item?.name ?? 'สินค้า'}

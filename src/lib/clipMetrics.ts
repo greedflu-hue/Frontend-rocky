@@ -22,6 +22,14 @@ export function amount(raw: string | null | undefined, unit = ''): string {
   return `${baht}${number}${(scale && scale.trim() !== '%') || unit ? ' ' : ''}${scale.trim()}${unit}`;
 }
 
+/** What one item costs, written out in full: "฿3.00พัน" → "฿3,000". Anything that is not a single price stays as `amount` shows it. */
+export function price(raw: string | null | undefined): string {
+  const match = /^฿?\s*([\d,]+(?:\.\d+)?)\s*(k|m|พัน|หมื่น|แสน|ล้าน)$/i.exec(raw?.trim() ?? '');
+  if (!match) return amount(raw);
+  const scale = englishScales[match[2].toLowerCase()] ?? thaiScales.find(([, name]) => name === match[2])![0];
+  return `฿${(Number(match[1].replaceAll(',', '')) * scale).toLocaleString('th-TH', { maximumFractionDigits: 0 })}`;
+}
+
 /** "17 วินาที", "2 นาที 34 วินาที" */
 export function durationText(seconds: number): string {
   const minutes = Math.floor(seconds / 60);

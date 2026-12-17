@@ -144,7 +144,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         <SnapshotHistory key={`history-${item.id}`} item={item} />
       </div>
       {!compact && <aside className="min-w-0 border-t border-line p-5 xl:border-t-0 xl:border-l" aria-label="ดูคลิป">
-        <h3 className="mb-3 font-semibold">ดูคลิปที่ติดตาม</h3><VideoPreview key={item.id} item={item} />
+        <h3 className="font-semibold">ดูคลิปที่ติดตาม</h3><div className="mt-3"><VideoPreview key={item.id} item={item} /></div>
         <div className="mt-6 border-t border-line pt-4 text-sm"><h3 className="font-semibold">เกี่ยวกับคลิปนี้</h3>
           <p className="mt-2 text-muted">โพสต์เมื่อ: {item.published_at ? formatDate(item.published_at) : 'ไม่ทราบเวลา'}</p></div>
       </aside>}
