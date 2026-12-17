@@ -112,6 +112,8 @@
 .retro.workspace-theme :is(.input, .select, .textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]), select, textarea) {
   min-height: 44px; border: 1px solid #dcdfe5; border-radius: 6px; background: #fff; color: var(--ink);
 }
+/* Wins over the long :not() list above. */
+.retro.workspace-theme :is(input, textarea)[aria-invalid="true"] { border-color: #a81c21 !important; }
 .retro.workspace-theme :is(.input, .select, .textarea):focus { background: #fff; box-shadow: 0 0 0 3px rgb(181 30 43 / 12%); }
 .retro.workspace-theme :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--brick); }
 

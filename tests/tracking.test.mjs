@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/tracking/tracking.ts', im
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { checkpointProgress, colors, feedbackDue, postTitle, startingClips, toggleClip } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { checkpointProgress, colors, feedbackDue, linkProblem, postTitle, startingClips, toggleClip } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 const now = Date.parse('2026-12-15T12:00:00Z');
 const post = (changes = {}) => ({
@@ -62,4 +62,18 @@ test('keeps the colours of the other clips when one is taken off or added', () =
   assert.deepEqual(toggleClip([1, 2, 3, null, null], 2), [1, null, 3, null, null]);
   assert.deepEqual(toggleClip([1, null, 3, null, null], 9), [1, 9, 3, null, null]);
   assert.deepEqual(toggleClip([1, 2, 3, 4, 5], 9), [1, 2, 3, 4, 5]);
+});
+
+test('says what is wrong with a clip link before it is sent', () => {
+  const link = 'https://www.tiktok.com/@some.one/video/7512345678901234567';
+  for (const good of [link, ` ${link} `, `${link}/`, `${link}?is_from_webapp=1`, link.replace('www.', 'm.'), link.replace('www.', '')]) {
+    assert.equal(linkProblem(good), '', good);
+  }
+  assert.match(linkProblem('  '), /^วางลิงก์/);
+  assert.match(linkProblem('https://vt.tiktok.com/ZSabc/'), /^ลิงก์ย่อ/);
+  for (const bad of ['https://www.tiktok.com/@some.one', link.replace('https', 'http'), link.replace('tiktok.com', 'tiktok.com.evil.co'), link.replace('/video/', '/photo/')]) {
+    assert.match(linkProblem(bad), /^ลิงก์ต้องเป็นแบบ/, bad);
+  }
+  assert.equal(linkProblem(link, '7512345678901234567'), '');
+  assert.match(linkProblem(link, '123456'), /ไม่ใช่คลิปที่เลือกไว้/);
 });

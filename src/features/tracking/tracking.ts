@@ -30,6 +30,16 @@ export type TrackedPost = {
 export type TrackingData = { worker_online: boolean; posts: TrackedPost[] };
 export type Alignment = 'age' | 'date';
 
+/** What is wrong with a pasted clip link, or ''. Same rule as `parse_post_url` on the server, which still has the last word. */
+export function linkProblem(value: string, videoId = ''): string {
+  const link = value.trim();
+  if (!link) return 'วางลิงก์คลิป TikTok ก่อน';
+  if (/^(https?:\/\/)?(vt|vm)\.tiktok\.com\//i.test(link)) return 'ลิงก์ย่อใช้ไม่ได้ เปิดลิงก์นี้ในเบราว์เซอร์แล้วคัดลอกลิงก์เต็มมาวาง';
+  const match = /^https:\/\/(?:www\.|m\.)?tiktok\.com\/@[A-Za-z0-9._-]{1,100}\/video\/(\d{6,30})\/?(?:[?#].*)?$/i.exec(link);
+  if (!match) return 'ลิงก์ต้องเป็นแบบ https://www.tiktok.com/@ชื่อ/video/รหัส';
+  return videoId && match[1] !== videoId ? `ลิงก์นี้ไม่ใช่คลิปที่เลือกไว้ (รหัส ${videoId})` : '';
+}
+
 export const outcomes: { value: TrackingFeedback['outcome']; label: string }[] = [
   { value: 'positive', label: 'ได้ผลดี' },
   { value: 'mixed', label: 'ได้ผลบางส่วน' },

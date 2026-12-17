@@ -9,6 +9,7 @@ import { LinePreview } from '../features/brand-summary/LinePreview';
 import { LineDeliveryPanel } from '../features/brand-summary/LineDeliveryPanel';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
 import { comparisonShareUrl, lineCopyText, lineDraft, lineFlexMessage, selectedReportIds } from '../features/brand-summary/reportText';
+import { reducedMotion } from '../lib/motion';
 import { errorMessage, formatDate, formatDay } from '../lib/presentation';
 import { Select } from '../components/Select';
 import { Loading } from '../components/Loading';
@@ -57,6 +58,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
   const reportCache = useRef(new Map<string, ComparisonJob>());
   const reportSection = useRef<HTMLElement>(null);
   const scrollToReport = useRef(false);
+  const starring = useRef(false);
   const validSelection = !!runId && selection.ids.length >= 2 && !selection.error;
   const current = detail?.id === reportId ? detail : undefined;
   const currentPreview = preview?.run_id === runId && preview.model === model
@@ -168,13 +170,33 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
     } finally { setBusy(false); }
   }
 
-  async function review(field: 'favorite' | 'ready_to_share') {
+  function showFavorite(id: string, favorite: boolean) {
+    const apply = (job: ComparisonJob) => job.id === id ? { ...job, favorite } : job;
+    const cached = reportCache.current.get(id);
+    if (cached) reportCache.current.set(id, apply(cached));
+    setDetail((job) => job && apply(job));
+    setListing((list) => list && { ...list, jobs: list.jobs.map(apply) });
+  }
+
+  /** The star changes at once and goes back if the server refuses. */
+  async function toggleFavorite(star: SVGElement | null) {
+    if (!current || starring.current) return;
+    const { id, favorite } = current;
+    starring.current = true; setReviewError(''); setCopyMessage('');
+    showFavorite(id, !favorite);
+    if (!favorite && !reducedMotion()) star?.animate([{ scale: 1 }, { scale: 1.4 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
+    try { await post<ComparisonJob>(`brand-comparisons/jobs/${id}/review/`, { favorite: !favorite }); }
+    catch (error) { showFavorite(id, favorite); setReviewError(`บันทึกรายการโปรดไม่สำเร็จ: ${errorMessage(error)}`); }
+    finally { starring.current = false; }
+  }
+
+  async function markReady() {
     if (!current) return;
     setBusy(true); setReviewError(''); setCopyMessage('');
     try {
-      const job = await post<ComparisonJob>(`brand-comparisons/jobs/${current.id}/review/`, { [field]: !current[field] });
+      const job = await post<ComparisonJob>(`brand-comparisons/jobs/${current.id}/review/`, { ready_to_share: !current.ready_to_share });
       if (job.report) reportCache.current.set(job.id, job);
-      setDetail(job); setListVersion((value) => value + 1);
+      setDetail((existing) => existing?.id === job.id ? job : existing); setListVersion((value) => value + 1);
     } catch (error) { setReviewError(errorMessage(error)); }
     finally { setBusy(false); }
   }
@@ -399,10 +421,11 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
           <Notice tone="warn">รายงาน AI ต้องตรวจตัวเลข หลักฐาน และข้อสันนิษฐานก่อนใช้ การมีผลรวมนี้ไม่ได้หมายความว่าแบรนด์ที่ขาดมีรายงานเดี่ยวแล้ว</Notice>
           <div className="cmp-actions">
             {operator && <>
-              <button type="button" className="btn" disabled={busy} aria-pressed={current.favorite} onClick={() => void review('favorite')}>
-                <Star size={16} aria-hidden="true" fill={current.favorite ? 'currentColor' : 'none'} />&nbsp;{current.favorite ? 'เอาออกจากรายการโปรด' : 'เก็บเป็นรายการโปรด'}
+              <button type="button" className="btn" disabled={busy} aria-pressed={current.favorite}
+                onClick={(event) => void toggleFavorite(event.currentTarget.querySelector('svg'))}>
+                <Star size={16} aria-hidden="true" fill={current.favorite ? 'currentColor' : 'none'} />&nbsp;รายการโปรด
               </button>
-              <button type="button" className="btn" disabled={busy} onClick={() => void review('ready_to_share')}>{current.ready_to_share ? 'เปลี่ยนเป็นรอตรวจ' : 'ตรวจแล้ว · พร้อมแชร์'}</button>
+              <button type="button" className="btn" disabled={busy} onClick={() => void markReady()}>{current.ready_to_share ? 'เปลี่ยนเป็นรอตรวจ' : 'ตรวจแล้ว · พร้อมแชร์'}</button>
             </>}
             <button type="button" className="btn btn--primary" disabled={!current.ready_to_share || busy} onClick={() => void copy()}>คัดลอกข้อความสำหรับ LINE</button>
             <button type="button" className="btn" disabled={!current.ready_to_share || busy} onClick={() => void copyFlex()}>คัดลอก Flex JSON สำหรับตรวจ</button>

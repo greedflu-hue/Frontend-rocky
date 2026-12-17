@@ -7,7 +7,7 @@ import { CharCount } from '../../components/CharCount';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { CompetitorClipPicker } from './CompetitorClipPicker';
-import type { CompetitorClip, SourceReport } from './tracking';
+import { linkProblem, type CompetitorClip, type SourceReport } from './tracking';
 import { Select } from '../../components/Select';
 
 type NewPost = {
@@ -32,7 +32,14 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
   const [detailLoading, setDetailLoading] = useState(false);
   const [recommendation, setRecommendation] = useState('');
   const [adaptation, setAdaptation] = useState('');
+  const [linkChecked, setLinkChecked] = useState(false);
+  const [adviceChecked, setAdviceChecked] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const adviceRef = useRef<HTMLTextAreaElement>(null);
+  const linkError = linkProblem(url, selectedClip?.video_id);
+  const adviceError = sourceReportId && !recommendation.trim() ? 'วางข้อแนะนำที่จะทดลองก่อน' : '';
+  const showLinkError = linkChecked && !!linkError;
+  const showAdviceError = adviceChecked && !!adviceError;
 
   useEffect(() => { inputRef.current?.focus(); }, []);
 
@@ -62,6 +69,10 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setLinkChecked(true);
+    setAdviceChecked(true);
+    if (linkError) { inputRef.current?.focus(); return; }
+    if (adviceError) { adviceRef.current?.focus(); return; }
     void onSubmit({ url, kolName, sourceClipId, baselineObservationId, sourceReportId, recommendation, adaptation });
   }
 
@@ -70,7 +81,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
       <h2 id="add-post" className="text-xl font-semibold">เพิ่มคลิปที่ต้องการติดตาม</h2>
       <p className="mt-1 text-sm leading-6 text-muted">ใช้ได้กับคลิปที่เปิดเป็นสาธารณะ ระบบเริ่มเก็บยอดให้เองหลังเพิ่มลิงก์</p>
     </div>
-    <form onSubmit={submit} className="grid gap-5">
+    <form noValidate onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="tracking-link" className="text-sm font-semibold">1. ลิงก์คลิป TikTok</label>
@@ -80,8 +91,12 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
         </div>
         <input ref={inputRef} id="tracking-link" type="url" required maxLength={500} value={url}
           onChange={(event) => setUrl(event.target.value)} placeholder="https://www.tiktok.com/@creator/video/..."
+          onBlur={() => { if (url.trim()) setLinkChecked(true); }} aria-invalid={showLinkError}
           aria-describedby="tracking-link-help" className={`${controlStyles} w-full`} />
-        <p id="tracking-link-help" className="text-sm text-muted">ใช้ลิงก์เต็มจากหน้าคลิป ลิงก์ย่อ vt.tiktok.com ใช้ไม่ได้</p>
+        {/* The error takes the hint's place, so the buttons below do not move under a click. */}
+        <p id="tracking-link-help" aria-live="polite"
+          className={`text-sm ${showLinkError ? 'font-semibold text-error-ink' : 'text-muted'}`}>
+          {showLinkError ? linkError : 'ใช้ลิงก์เต็มจากหน้าคลิป ลิงก์ย่อ vt.tiktok.com ใช้ไม่ได้'}</p>
         <label htmlFor="tracking-kol-name" className="grid gap-2 text-sm font-semibold">
           <span>ชื่อ KOL หรือช่อง <span className="font-normal text-muted">(ไม่บังคับ)</span></span>
           <input id="tracking-kol-name" value={kolName} maxLength={250}
@@ -117,7 +132,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
         <label htmlFor="tracking-source-report" className="grid gap-2 text-sm font-semibold">
           รายงานอ้างอิง
           <Select id="tracking-source-report" value={sourceReportId}
-            onChange={(event) => { setSourceReportId(event.target.value); setReportsError(''); setRecommendation(''); setAdaptation(''); }}
+            onChange={(event) => { setSourceReportId(event.target.value); setReportsError(''); setRecommendation(''); setAdaptation(''); setAdviceChecked(false); }}
             className={controlStyles} disabled={reportsLoading}>
             <option value="">{reportsLoading ? 'กำลังโหลดรายงาน…' : 'ไม่เชื่อมรายงาน'}</option>
             {reports.map((report) => <option key={report.id} value={report.id}>
@@ -131,11 +146,13 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
         {sourceReportId && <>
           <label htmlFor="tracking-recommendation" className="grid gap-2 text-sm font-semibold">
             3. ข้อแนะนำที่จะทดลอง
-            <textarea id="tracking-recommendation" value={recommendation} required maxLength={10000}
+            <textarea ref={adviceRef} id="tracking-recommendation" aria-invalid={showAdviceError} aria-describedby="tracking-recommendation-help" value={recommendation} required maxLength={10000}
               onChange={(event) => setRecommendation(event.target.value)} rows={3}
               className={`${controlStyles} w-full`} placeholder="คัดลอกข้อแนะนำที่ทีมเลือกนำไปทดลองจากรายงาน" />
             <CharCount value={recommendation} max={10000} />
-            <span className="font-normal leading-5 text-muted">คัดลอกข้อความจากรายงานด้านล่างมาวาง</span>
+            <span id="tracking-recommendation-help" aria-live="polite"
+              className={`leading-5 ${showAdviceError ? 'text-error-ink' : 'font-normal text-muted'}`}>
+              {showAdviceError ? adviceError : 'คัดลอกข้อความจากรายงานด้านล่างมาวาง'}</span>
           </label>
           <label htmlFor="tracking-adaptation" className="grid gap-2 text-sm font-semibold">
             <span>สิ่งที่ทีมปรับหรือทดลอง <span className="font-normal text-muted">(ไม่บังคับ)</span></span>
