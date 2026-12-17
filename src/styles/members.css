@@ -1,6 +1,6 @@
 .members section + section { margin-top: 40px; }
-.retro.workspace-theme .members h2 { margin-bottom: 12px; font-size: 1.25rem; font-weight: 600; }
-.members h2 span { color: var(--sv-ink-2); font-weight: 500; }
+.retro.workspace-theme .members section > h2 { margin-bottom: 12px; font-size: 1.25rem; font-weight: 600; }
+.members section > h2 span { color: var(--sv-ink-2); font-weight: 500; }
 .members__list { margin: 0; padding: 0; border: 1px solid var(--sv-line); border-radius: 10px; background: #fff; list-style: none; }
 .members__list[data-tone="waiting"] { border-color: var(--sv-ring); }
 .members__list li { display: grid; grid-template-columns: auto minmax(0, 1fr) 120px 132px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 16px; }

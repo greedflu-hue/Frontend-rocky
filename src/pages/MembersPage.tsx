@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
 import { api, post } from '../api';
+import { AddMemberDialog } from '../components/AddMemberDialog';
 import { Alert } from '../components/Alert';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Loading } from '../components/Loading';
@@ -42,6 +43,8 @@ export function MembersPage({ operator }: { operator: boolean }) {
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<Pending | null>(null);
   const [issued, setIssued] = useState<{ username: string; password: string } | null>(null);
+  const [adding, setAdding] = useState(false);
+  const addButton = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -54,6 +57,10 @@ export function MembersPage({ operator }: { operator: boolean }) {
       .catch((reason) => { if (!controller.signal.aborted) setFailure(errorMessage(reason)); });
     return () => controller.abort();
   }, [operator, attempt]);
+
+  // After adding someone, the field that had focus is gone: go back to the button instead of the top of the page.
+  const inWindow = adding || !!issued;
+  useEffect(() => inWindow ? () => { if (document.activeElement?.matches('body, dialog *')) addButton.current?.focus(); } : undefined, [inWindow]);
 
   async function run({ change, member }: Pending) {
     setBusy(true);
@@ -93,8 +100,10 @@ export function MembersPage({ operator }: { operator: boolean }) {
     <header className="library-head">
       <div className="library-head__copy">
         <h1>จัดการสมาชิก</h1>
-        <p>อนุมัติคนใหม่ กำหนดสิทธิ์ และดูแลบัญชีของทีม</p>
+        <p>เพิ่มคน กำหนดสิทธิ์ และดูแลบัญชีของทีม</p>
       </div>
+      {operator && <button ref={addButton} type="button" className="btn btn--primary" disabled={!members || busy} onClick={() => setAdding(true)}>
+        <Plus size={16} aria-hidden="true" />เพิ่มสมาชิก</button>}
     </header>
     {!operator ? <p className="members__empty">หน้านี้ใช้ได้เฉพาะผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลของทีม</p> : <>
       {failure && <div className="members__failure"><Alert className="mb-0">โหลดรายชื่อไม่สำเร็จ: {failure}</Alert>
@@ -126,11 +135,17 @@ export function MembersPage({ operator }: { operator: boolean }) {
         </section>}
       </>}
     </>}
+    {adding && <AddMemberDialog<{ members: Member[]; username: string; password: string }> onClose={() => setAdding(false)} onAdded={(added) => {
+      setAdding(false);
+      setMembers(added.members);
+      setCopied('');
+      setIssued({ username: added.username, password: added.password });
+    }} />}
     <ConfirmDialog open={!!ask} title={ask ? `${ask.title} ${asking.member.username}?` : ''} description={ask?.text ?? ''}
       cancelLabel="ยกเลิก" confirmLabel={asking ? changes[asking.change].label : ''} pendingLabel="กำลังบันทึก" pending={busy} error={error}
       onClose={() => { setAsking(null); setError(''); }} onConfirm={() => { if (asking) void run(asking); }} />
     <ConfirmDialog open={!!issued} title={`รหัสผ่านชั่วคราวของ ${issued?.username ?? ''}`}
-      description="รหัสนี้แสดงครั้งเดียว ส่งให้เจ้าของบัญชีโดยตรง แล้วบอกให้เปลี่ยนเองจากเมนูบัญชีมุมขวาบน"
+      description="รหัสนี้แสดงครั้งเดียว ส่งให้เจ้าของบัญชีพร้อมชื่อผู้ใช้ แล้วบอกให้เปลี่ยนรหัสเองจากเมนูบัญชีมุมขวาบน"
       cancelLabel="ปิด" confirmLabel="คัดลอกรหัส" onClose={() => setIssued(null)} onConfirm={() => void copy()}>
       <code className="members__password">{issued?.password}</code>
       <span className="members__copied" role="status">{copied}</span>
