@@ -66,38 +66,35 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
   }
 
   return <section className={`${panelStyles} track-panel mb-6 p-5 shadow-sm sm:p-6`} aria-labelledby="add-post">
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <p className="text-xs font-semibold tracking-[.12em] text-link">เริ่มติดตามคลิปใหม่</p>
-        <h2 id="add-post" className="mt-1 text-xl font-semibold">เพิ่มโพสต์ที่ต้องการติดตาม</h2>
-        <p className="mt-1 text-sm leading-6 text-muted">เพิ่มลิงก์โพสต์สาธารณะที่คุณมีสิทธิ์ติดตาม แล้วเลือกเชื่อมรายงานได้</p>
-      </div>
-      <span className="rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-muted">ใช้ลิงก์เต็ม · ไม่รองรับลิงก์ย่อ</span>
+    <div className="mb-5">
+      <h2 id="add-post" className="text-xl font-semibold">เพิ่มคลิปที่ต้องการติดตาม</h2>
+      <p className="mt-1 text-sm leading-6 text-muted">ใช้ได้กับคลิปที่เปิดเป็นสาธารณะ ระบบเริ่มเก็บยอดให้เองหลังเพิ่มลิงก์</p>
     </div>
     <form onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="tracking-link" className="text-sm font-semibold">1. ลิงก์โพสต์ TikTok</label>
+          <label htmlFor="tracking-link" className="text-sm font-semibold">1. ลิงก์คลิป TikTok</label>
           <Button onClick={() => setShowClipPicker((open) => !open)}>
             {showClipPicker ? 'ซ่อนคลังคลิป' : 'เลือกจากข้อมูลแบรนด์'}
           </Button>
         </div>
         <input ref={inputRef} id="tracking-link" type="url" required maxLength={500} value={url}
           onChange={(event) => setUrl(event.target.value)} placeholder="https://www.tiktok.com/@creator/video/..."
-          className={`${controlStyles} w-full`} />
+          aria-describedby="tracking-link-help" className={`${controlStyles} w-full`} />
+        <p id="tracking-link-help" className="text-sm text-muted">ใช้ลิงก์เต็มจากหน้าคลิป ลิงก์ย่อ vt.tiktok.com ใช้ไม่ได้</p>
         <label htmlFor="tracking-kol-name" className="grid gap-2 text-sm font-semibold">
-          ชื่อ KOL / ช่องที่เผยแพร่ <span className="font-normal text-muted">ไม่บังคับ</span>
+          <span>ชื่อ KOL หรือช่อง <span className="font-normal text-muted">(ไม่บังคับ)</span></span>
           <input id="tracking-kol-name" value={kolName} maxLength={250}
             onChange={(event) => setKolName(event.target.value)} className={controlStyles}
-            placeholder="เช่น ชื่อ KOL หรือช่องแบรนด์ที่ต้องการจัดกลุ่ม" />
-          <span className="font-normal leading-5 text-muted">ใช้ค้นหาและเปรียบเทียบ performance; ตัวเลขจะเก็บอัตโนมัติเมื่อ worker ทำงาน</span>
+            placeholder="เช่น มิ้นท์ รีวิว" />
+          <span className="font-normal leading-5 text-muted">ใช้ชื่อเดิมทุกครั้ง เพื่อให้ระบบรวมยอดเฉลี่ยของคนเดียวกัน</span>
         </label>
         {selectedClip && <div className="rounded-lg bg-canvas p-3 text-xs leading-5">
           <p className="font-semibold">เลือกแล้ว: {selectedClip.brand} · {selectedClip.title || `คลิป ${selectedClip.video_id}`}</p>
-          <p className="text-muted">ยอดที่เก็บ {formatDate(selectedClip.taken_at)} จะถูกบันทึกเป็น baseline คงที่ ไม่เปลี่ยนตามรอบเก็บใหม่</p>
+          <p className="text-muted">ยอดที่เก็บ {formatDate(selectedClip.taken_at)} จะถูกเก็บไว้เทียบกับคลิปนี้ และไม่เปลี่ยนตามรอบเก็บใหม่</p>
           {selectedClip.tiktok_url
             ? <p className="text-muted">เติมลิงก์เต็มจากข้อมูลเดิมแล้ว</p>
-            : <p className="text-muted">ข้อมูลเดิมมีเฉพาะรหัสคลิป {selectedClip.video_id}; วางลิงก์ TikTok แบบเต็มที่ตรงกับรหัสนี้</p>}
+            : <p className="text-muted">ข้อมูลเดิมมีเฉพาะรหัสคลิป {selectedClip.video_id} ให้วางลิงก์ TikTok แบบเต็มที่ตรงกับรหัสนี้</p>}
           <button type="button" className="mt-1 font-semibold text-link hover:underline"
             onClick={() => { setSelectedClip(null); setSourceClipId(''); setBaselineObservationId(''); }}>ยกเลิกการเลือก</button>
         </div>}
@@ -114,7 +111,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
 
       <div className="grid gap-4 rounded-xl border border-line bg-canvas/70 p-4">
         <div>
-          <p className="text-sm font-semibold">2. เชื่อมรายงานแบรนด์ <span className="font-normal text-muted">ไม่บังคับ</span></p>
+          <p className="text-sm font-semibold">2. เชื่อมรายงานแบรนด์ <span className="font-normal text-muted">(ไม่บังคับ)</span></p>
           <p className="mt-1 text-xs leading-5 text-muted">เชื่อมรายงานเพื่อบันทึกว่าคลิปนี้ทดลองข้อแนะนำข้อใด</p>
         </div>
         <label htmlFor="tracking-source-report" className="grid gap-2 text-sm font-semibold">
@@ -138,10 +135,10 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
               onChange={(event) => setRecommendation(event.target.value)} rows={3}
               className={`${controlStyles} w-full`} placeholder="คัดลอกข้อแนะนำที่ทีมเลือกนำไปทดลองจากรายงาน" />
             <CharCount value={recommendation} max={10000} />
-            <span className="font-normal leading-5 text-muted">ขณะนี้ยังต้องคัดลอกข้อความจากรายงานเอง; ระบบยังไม่มีรายการข้อแนะนำให้เลือกเป็นข้อ</span>
+            <span className="font-normal leading-5 text-muted">คัดลอกข้อความจากรายงานด้านล่างมาวาง</span>
           </label>
           <label htmlFor="tracking-adaptation" className="grid gap-2 text-sm font-semibold">
-            สิ่งที่ทีมปรับหรือทดลอง <span className="font-normal text-muted">ไม่บังคับ</span>
+            <span>สิ่งที่ทีมปรับหรือทดลอง <span className="font-normal text-muted">(ไม่บังคับ)</span></span>
             <textarea id="tracking-adaptation" value={adaptation} maxLength={10000}
               onChange={(event) => setAdaptation(event.target.value)} rows={2}
               className={`${controlStyles} w-full`} placeholder="เช่น ปรับช่วงเปิดคลิปให้สั้นลง" />

@@ -11,7 +11,8 @@ export function TrackingStatus({ online, unavailable, loading }: { online: boole
         <div>
           <p className="track-status__title">{status}</p>
           <p className="track-status__description">
-            {loading ? 'กำลังตรวจสอบการทำงานของ worker' : `เก็บข้อมูลทุก 30 นาทีตามเวลาไทย · ${online ? 'แสดงเวลาที่เก็บจริงในแต่ละคลิป' : 'การเปิดหน้าเว็บหรือ API อย่างเดียวไม่เริ่มเก็บข้อมูล'}`}
+            {loading ? 'กำลังตรวจสอบการทำงาน' : online ? 'เก็บยอดให้ทุก 30 นาที' : unavailable ? 'ลองโหลดหน้านี้ใหม่'
+              : 'ยอดจะยังไม่เพิ่ม แจ้งผู้ดูแลระบบให้เปิดเครื่องติดตาม'}
           </p>
         </div>
       </div>
@@ -20,16 +21,9 @@ export function TrackingStatus({ online, unavailable, loading }: { online: boole
           <CircleHelp aria-hidden="true" className="h-4 w-4" /> วิธีเก็บข้อมูล
         </summary>
         <div className="mt-3 max-w-2xl space-y-2 leading-6">
-          <p>เก็บครั้งแรกหลังเพิ่มลิงก์ และเมื่อครบ 48 ชั่วโมงหากทราบเวลาโพสต์ หากเครื่องหยุดหรือดึงไม่สำเร็จจะแสดงเวลาที่เก็บจริง โดยไม่สร้างข้อมูลย้อนหลัง</p>
-          <p>ใช้ yt-dlp ไม่ใช่ TikTok API ทางการ และไม่ยืนยันเจ้าของช่อง</p>
-          {!online && !loading && !unavailable && <div>
-            <p>ถ้าติดตั้งตัวเฝ้าดู Windows แล้ว ให้รอประมาณ 15 วินาทีและตรวจ log ก่อนเปิด worker เอง เพื่อป้องกัน process ซ้ำ</p>
-            <p className="mt-2 font-semibold text-ink">ติดตั้งหรือเริ่มตัวเฝ้าดู:</p>
-            <code className="mt-1 block overflow-x-auto rounded-lg bg-rail px-3 py-2 text-xs text-rail-ink">.\scripts\install_tracking_worker_supervisor.ps1</code>
-            <p className="mt-2 font-semibold text-ink">หากไม่ใช้ตัวเฝ้าดู จึงเปิด worker ใน Terminal แยกจาก API:</p>
-            <code className="mt-1 block overflow-x-auto rounded-lg bg-rail px-3 py-2 text-xs text-rail-ink">uv run --project backend --locked python backend/manage.py track_posts</code>
-            <p className="mt-1 text-xs">เครื่องที่ sleep, ปิด หรือออกจากระบบจะหยุดเก็บ และไม่มี snapshot ย้อนหลัง</p>
-          </div>}
+          <p>เก็บครั้งแรกหลังเพิ่มลิงก์ แล้วเก็บซ้ำทุก 30 นาที และเก็บอีกครั้งเมื่อคลิปครบ 48 ชั่วโมง ถ้าทราบเวลาโพสต์</p>
+          <p>ช่วงที่เครื่องติดตามปิดอยู่จะไม่มียอด และเก็บย้อนหลังไม่ได้</p>
+          <p>ใช้ตัวเลขที่ TikTok แสดงต่อสาธารณะ ไม่ใช่ TikTok API ทางการ และไม่ยืนยันเจ้าของช่อง</p>
         </div>
       </details>
     </div>

@@ -61,11 +61,27 @@ export const metrics: { key: Metric; label: string }[] = [
   { key: 'views', label: 'ยอดวิว' }, { key: 'likes', label: 'ไลก์' },
   { key: 'comments', label: 'คอมเมนต์' }, { key: 'shares', label: 'แชร์' },
 ];
-export const colors = ['var(--brand-a)', 'var(--brand-b)', 'var(--brand-c)', 'var(--slate)', 'var(--ink)'];
+/** One easily told apart colour per line, so the chart compares at most this many clips. */
+export const colors = ['var(--brick)', 'var(--ink)', '#2f6fb0', '#c77700', '#0f8a6a'];
 export const number = new Intl.NumberFormat('th-TH');
 export const valueText = (value: number | null | undefined) => value == null ? '—' : number.format(value);
 export const changeText = (value: number | null) => value == null ? '—' : `${value > 0 ? '+' : ''}${number.format(value)}`;
-export const postTitle = (item: TrackedPost) => item.title || `โพสต์ ${item.video_id}`;
+export const creatorHandle = (item: Pick<TrackedPost, 'url'>) => item.url.match(/tiktok\.com\/(@[^/]+)/i)?.[1] ?? '';
+export const postTitle = (item: TrackedPost) => item.title || `คลิป ${creatorHandle(item) || 'TikTok'} (…${item.video_id.slice(-4)})`;
+
+/** The clips drawn first: the one the user came from, then the newest with figures. Each place in the list keeps its colour. */
+export function startingClips(posts: TrackedPost[], first?: number): (number | null)[] {
+  const ids = posts.filter((item) => item.id !== first && item.snapshots.some((snapshot) => snapshot.views != null)).map((item) => item.id);
+  const picked = first == null ? ids : [first, ...ids];
+  return colors.map((_, index) => picked[index] ?? null);
+}
+
+/** Takes a clip off the chart, or gives it the first free colour. A full chart stays as it is. */
+export function toggleClip(slots: (number | null)[], id: number): (number | null)[] {
+  if (slots.includes(id)) return slots.map((entry) => entry === id ? null : entry);
+  const free = slots.indexOf(null);
+  return slots.map((entry, index) => index === free ? id : entry);
+}
 export const postStatus = (item: TrackedPost) => !item.active ? 'หยุดติดตาม' : item.status === 'failed'
-  ? `ดึงไม่สำเร็จ: ${item.message}` : item.status === 'checking' ? 'กำลังดึงข้อมูล'
+  ? 'ดึงยอดไม่สำเร็จ' : item.status === 'checking' ? 'กำลังดึงข้อมูล'
     : item.status === 'ready' ? 'ติดตามอยู่' : 'รอเก็บข้อมูล';

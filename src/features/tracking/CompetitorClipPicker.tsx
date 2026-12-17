@@ -55,7 +55,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
       <div>
         <h3 id="competitor-picker-title" className="font-semibold">เลือกจากคลิปที่เก็บจากแบรนด์</h3>
         <p className="mt-1 text-xs leading-5 text-muted">
-          เลือกคลิปเพื่อบันทึกยอด ณ เวลาที่เก็บเป็น baseline ของโพสต์ใหม่; เลือกได้สูงสุด {MAX_COMPARE} คลิปเพื่อเปรียบเทียบข้อมูลล่าสุด
+          เลือกคลิปที่จะใช้ยอดเป็นตัวเทียบกับคลิปใหม่ ติ๊ก “เทียบ” เพื่อดูพร้อมกันได้สูงสุด {MAX_COMPARE} คลิปเพื่อเปรียบเทียบข้อมูลล่าสุด
         </p>
       </div>
       <Button onClick={onClose}>ปิด</Button>
@@ -107,7 +107,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {clip.already_tracked
               ? <span className="text-xs font-semibold text-muted">ติดตามอยู่แล้ว</span>
-              : <Button variant="primary" onClick={() => onChoose(clip)}>ใช้เป็น baseline</Button>}
+              : <Button variant="primary" onClick={() => onChoose(clip)}>ใช้เป็นตัวเทียบ</Button>}
             {!clip.tiktok_url && <span className="text-xs text-muted">ไม่มีลิงก์เต็มในข้อมูลเดิม</span>}
           </div>
         </li>;

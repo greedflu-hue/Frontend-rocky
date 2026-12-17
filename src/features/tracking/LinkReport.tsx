@@ -21,6 +21,13 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
     catch (failure) { setError(errorMessage(failure)); }
   }
 
+  function cancel() {
+    setReports(undefined);
+    setReportId(item.source_report?.id ?? '');
+    setRecommendation(item.recommendation);
+    setError('');
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -35,13 +42,19 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
     finally { setBusy(false); }
   }
 
+  // A linked clip rarely needs this, so the correction stays one quiet line until it is opened.
+  if (item.source_report && !reports) return <div className="mt-2">
+    <button type="button" onClick={() => void load()} className="min-h-11 text-sm font-semibold text-link hover:underline">เชื่อมรายงานผิด? เปลี่ยนรายงาน</button>
+    {error && <Alert>{error}</Alert>}
+  </div>;
+
   return <section className="mt-4 rounded-xl border border-line bg-canvas p-4" aria-labelledby={`link-report-${item.id}`}>
-    <h3 id={`link-report-${item.id}`} className="text-sm font-semibold">{item.source_report ? 'เชื่อมรายงานผิด?' : 'ยังไม่เชื่อมกับรายงานแบรนด์'}</h3>
+    <h3 id={`link-report-${item.id}`} className="text-sm font-semibold">{item.source_report ? 'เปลี่ยนรายงานที่เชื่อม' : 'ยังไม่เชื่อมกับรายงานแบรนด์'}</h3>
     <p className="mt-1 text-xs leading-5 text-muted">{item.source_report
       ? 'เปลี่ยนรายงานหรือแก้ข้อแนะนำได้ มีผลกับรายงานที่สร้างใหม่เท่านั้น'
       : 'AI จะยังไม่อ่าน feedback ของคลิปนี้ ถ้าเป็นคลิปที่ทีมลองทำ ให้เชื่อมกับรายงานของแบรนด์นั้น'}</p>
     {error && <div className="mt-3"><Alert>{error}</Alert></div>}
-    {!reports ? <div className="mt-3"><Button onClick={() => void load()}>{item.source_report ? 'เปลี่ยนรายงาน' : 'เชื่อมรายงาน'}</Button></div>
+    {!reports ? <div className="mt-3"><Button onClick={() => void load()}>เชื่อมรายงาน</Button></div>
       : reports.length === 0 ? <p className="mt-3 text-sm">ยังไม่มีรายงานแบรนด์ที่เสร็จสมบูรณ์</p>
         : <form onSubmit={submit} className="mt-3 grid gap-3">
           <label className="grid gap-1 text-sm font-semibold">
@@ -56,7 +69,8 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
             <textarea value={recommendation} required maxLength={10000} rows={2}
               onChange={(event) => setRecommendation(event.target.value)} className={controlStyles} />
           </label>
-          <div><Button type="submit" variant="primary" disabled={busy || !reportId}>บันทึกการเชื่อม</Button></div>
+          <div className="flex flex-wrap gap-2"><Button type="submit" variant="primary" disabled={busy || !reportId}>บันทึกการเชื่อม</Button>
+            <Button disabled={busy} onClick={cancel}>ยกเลิก</Button></div>
         </form>}
   </section>;
 }

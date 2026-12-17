@@ -31,7 +31,7 @@ export function TeamLessons({ posts }: { posts: TrackedPost[] }) {
         </Select>
       </label>}
     </div>
-    <ul className="mt-4 grid gap-3">
+    <ul className="mt-4 grid gap-3 lg:grid-cols-3">
       {(showAll ? lessons : lessons.slice(0, 3)).map(({ post, entry }) => <li key={entry.id} className="rounded-xl border border-line bg-canvas p-4 text-sm">
         <p className="font-semibold">{outcomes.find(({ value }) => value === entry.outcome)?.label}
           {post.source_report && ` · ${post.source_report.brand_name}`}</p>

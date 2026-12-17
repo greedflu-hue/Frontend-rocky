@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { watchedText } from '../../lib/clipMetrics';
 import { formatDate } from '../../lib/presentation';
-import { changeText, checkpointProgress, feedbackDue, postStatus, postTitle, valueText, type TrackedPost } from './tracking';
+import { changeText, checkpointProgress, creatorHandle, feedbackDue, postStatus, postTitle, valueText, type TrackedPost } from './tracking';
 import { ClipMeta } from '../clips/ClipMeta';
 import { TikTokThumbnail } from './TikTokThumbnail';
 
@@ -11,7 +11,9 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
   const last = item.snapshots.at(-1);
   const before = item.snapshots.at(-2);
   const delta = last?.views != null && before?.views != null ? last.views - before.views : null;
-  const creator = item.kol_name || (item.url.match(/tiktok\.com\/(@[^/]+)/i)?.[1] ?? `TikTok ${item.video_id}`);
+  const creator = item.kol_name || creatorHandle(item);
+  // The page already says when figures were last collected; a card repeats it only when its own are older.
+  const stale = last && Date.now() - Date.parse(last.checked_at) > 2 * 3600000;
   const progress = checkpointProgress(item);
   const origin = item.source_report ? `ลองตามรายงาน ${item.source_report.brand_name}`
     : item.competitor_baseline ? `คลิปคู่แข่ง ${item.competitor_baseline.brand}` : '';
@@ -21,7 +23,7 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
         <TikTokThumbnail src={item.thumbnail_url} alt="" className="tk-clip__image" />
         {postStatus(item) !== 'ติดตามอยู่' && <span className="tk-clip__status">{postStatus(item)}</span>}
         <span className="tk-clip__views">
-          <strong>{valueText(last?.views)}</strong> วิว
+          {last?.views == null ? 'ยังไม่มียอดวิว' : <><strong>{valueText(last.views)}</strong> วิว</>}
           {delta != null && delta !== 0 && <span>{changeText(delta)} จากรอบก่อน</span>}
         </span>
       </span>
@@ -32,9 +34,9 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
       <h3>{postTitle(item)}</h3>
       <ClipMeta clip={item} />
       {item.average_watch_seconds && <span className="tk-clip__meta">ดูเฉลี่ย {watchedText(item.average_watch_seconds, item.duration_seconds)}</span>}
-      <span className="tk-clip__meta">{creator}</span>
+      {creator && <span className="tk-clip__meta">{creator}</span>}
       {origin && <span className="tk-clip__meta">{origin}</span>}
-      <span className="tk-clip__meta">{last ? `เก็บล่าสุด ${formatDate(last.checked_at)}` : 'ยังไม่มีผลที่เก็บได้'}</span>
+      {stale && <span className="tk-clip__meta">ยอดเมื่อ {formatDate(last.checked_at)}</span>}
     </Link>
     <a href={item.url} target="_blank" rel="noreferrer" aria-label={`เปิด ${postTitle(item)} บน TikTok`} className="tk-clip__external">
       เปิดบน TikTok <ExternalLink aria-hidden="true" size={14} /></a>

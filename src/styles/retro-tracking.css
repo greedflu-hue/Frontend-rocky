@@ -16,7 +16,6 @@
 .retro .track-status[data-state="online"] .track-status__dot { background: var(--moss); }
 .retro .track-status__title { color: var(--ink); font-weight: 600; }
 .retro .track-status__help summary { display: flex; align-items: center; gap: 6px; cursor: pointer; text-decoration: underline; }
-.retro .track-status__help code { background: var(--ink); color: var(--paper); }
 .retro .track-status__help p + p { margin-top: 8px; }
 .retro .tk-facts { margin-bottom: 28px; color: #474d5e; }
 .retro .tk-facts strong { color: var(--ink); font-weight: 600; }
@@ -48,12 +47,18 @@
 .retro .track-panel h2, .retro .track-list h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
 .retro .track-panel h3, .retro .track-drawer h3 { font-size: 1.25rem; }
 .retro .track-panel p[class*="mt-"], .retro .track-drawer p[class*="mt-"] { margin-top: .5rem; }
+.retro.workspace-theme :is(.track-panel, .track-drawer) h3[class*="mt-"] { margin-top: .25rem; }
+.retro .track-panel p[class*="mb-"] { margin-bottom: .5rem; }
 .retro .track-list { margin-block: 24px 40px; }
 .retro .track-list__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
 .retro .track-list__head p { margin-top: 6px; }
+.retro .track-list__tools { display: grid; grid-template-columns: 176px 288px; align-items: end; gap: 12px; }
+.retro .track-list__tools label { min-width: 0; }
+.retro.workspace-theme .track-list__tools .sv-select { min-width: 0; }
+.retro.workspace-theme .track-list__tools :is(input, .sv-select__trigger) { height: 44px; padding-block: 0; }
 .retro .track-footnote { margin-top: 28px; font-size: 1rem; }
 .retro .track-footnote a { font-weight: 600; text-decoration: underline; }
-.retro .track-notice { margin-bottom: 20px; padding: 12px 16px; border: var(--border); background: var(--sage); box-shadow: var(--shadow-sm); }
+.retro .track-notice { margin-bottom: 28px; padding: 12px 16px; border: var(--border); border-radius: 8px; background: var(--paper-light); }
 
 /* Existing tracking controls are scoped to the tracking page. */
 .retro .track-page button[class~="rounded-[7px]"] { min-height: 44px; border: var(--border); border-radius: 0; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sm); }
@@ -76,7 +81,8 @@
 
 .retro .track-drawer { border-left: var(--border); background: var(--paper-light); color: var(--ink); box-shadow: -8px 0 0 var(--ink); }
 .retro .track-drawer::backdrop { background: rgba(43, 33, 24, .72); }
-.retro .track-drawer h2 { font-size: clamp(1.5rem, 4vw, 2rem); overflow-wrap: anywhere; }
+.retro.workspace-theme .track-drawer h2 { font-size: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
+.retro.workspace-theme .track-page button.track-delete.track-delete.track-delete { color: #a81c21; }
 .retro .track-drawer__head { border-bottom: var(--border); background: var(--paper); }
 .retro .track-chart { border: var(--border); background: var(--paper-light); color: var(--ink); box-shadow: var(--shadow-sm); }
 .retro .track-chart__grid { opacity: .2; }
@@ -84,5 +90,9 @@
 
 @media (max-width: 520px) {
   .retro .track-page { padding-block: 28px 48px; }
-  .retro .track-head__actions, .retro .track-head__actions button { width: 100%; }
+  .retro .track-head { margin-bottom: 20px; }
+  .retro .track-head__actions { width: 100%; }
+  .retro .track-head__actions button { flex: 1 1 auto; white-space: nowrap; }
+  .retro .track-list__head > div { width: 100%; }
+  .retro .track-list__tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }

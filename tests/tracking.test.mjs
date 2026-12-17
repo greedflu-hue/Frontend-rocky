@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/tracking/tracking.ts', im
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { checkpointProgress, feedbackDue } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { checkpointProgress, colors, feedbackDue, postTitle, startingClips, toggleClip } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 const now = Date.parse('2026-12-15T12:00:00Z');
 const post = (changes = {}) => ({
@@ -42,4 +42,24 @@ test('shows the way to the 48-hour checkpoint', () => {
   assert.deepEqual(at(null), { share: 0, text: 'ไม่ทราบเวลาโพสต์' });
   assert.equal(checkpointProgress(post(), now).text, 'ครบ 48 ชั่วโมง รอ feedback');
   assert.equal(checkpointProgress(post({ feedback: [{}] }), now).text, 'บันทึก feedback แล้ว');
+});
+
+test('names a clip without a title by its creator and the end of its id', () => {
+  const clip = { title: '', url: 'https://www.tiktok.com/@mint/video/7500000000000000012', video_id: '7500000000000000012' };
+  assert.equal(postTitle(clip), 'คลิป @mint (…0012)');
+  assert.equal(postTitle({ ...clip, title: 'รีวิว' }), 'รีวิว');
+});
+
+test('compares the clip the user came from first, then only clips with figures', () => {
+  const clips = [1, 2, 3, 4, 5, 6, 7].map((id) => ({ id, snapshots: id === 2 ? [] : [{ views: id }] }));
+  assert.deepEqual(startingClips(clips), [1, 3, 4, 5, 6]);
+  assert.deepEqual(startingClips(clips, 2), [2, 1, 3, 4, 5]);
+  assert.deepEqual(startingClips(clips.slice(0, 1)), [1, null, null, null, null]);
+});
+
+test('keeps the colours of the other clips when one is taken off or added', () => {
+  assert.equal(new Set(colors).size, colors.length);
+  assert.deepEqual(toggleClip([1, 2, 3, null, null], 2), [1, null, 3, null, null]);
+  assert.deepEqual(toggleClip([1, null, 3, null, null], 9), [1, 9, 3, null, null]);
+  assert.deepEqual(toggleClip([1, 2, 3, 4, 5], 9), [1, 2, 3, 4, 5]);
 });

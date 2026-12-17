@@ -17,7 +17,7 @@ import { TeamLessons } from '../features/tracking/TeamLessons';
 import { TrackedPostCard } from '../features/tracking/TrackedPostCard';
 import { TrackingOverview } from '../features/tracking/TrackingOverview';
 import { TrackingStatus } from '../features/tracking/TrackingStatus';
-import { colors, feedbackDue, metrics, postTitle } from '../features/tracking/tracking';
+import { colors, feedbackDue, metrics, postTitle, startingClips, toggleClip } from '../features/tracking/tracking';
 import type { Alignment, Metric, TrackedPost, TrackingData } from '../features/tracking/tracking';
 import '../styles/retro-tracking.css';
 import { Select } from '../components/Select';
@@ -65,7 +65,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const [sortMode, setSortMode] = useState<'default' | 'growth'>('default');
   const [metric, setMetric] = useState<Metric>('views');
   const [alignment, setAlignment] = useState<Alignment>('date');
-  const [hidden, setHidden] = useState<number[]>([]);
+  const [slots, setSlots] = useState<(number | null)[] | null>(null);
   const previewOpener = useRef<HTMLAnchorElement | null>(null);
   const loadSequence = useRef(0);
 
@@ -107,7 +107,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         recommendation: input.recommendation, adaptation: input.adaptation,
       });
       closeAdd();
-      setNotice('เพิ่มโพสต์แล้ว ระบบจะเริ่มเก็บข้อมูลเมื่อเครื่องติดตามพร้อม');
+      setNotice('เพิ่มคลิปแล้ว ระบบจะเก็บยอดรอบแรกให้เอง');
       await load();
     } catch (failure) { setActionError(errorMessage(failure)); }
     finally { setBusy(false); }
@@ -147,9 +147,15 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const preview = posts.find((item) => String(item.id) === previewParam);
   const comparing = !postParam && params.get('compare') === '1';
   const gallery = !postParam && !comparing;
-  const selected = comparing ? posts.filter((item) => !hidden.includes(item.id)) : detail ? [detail] : [];
-  const postColors = new Map(posts.map((item, index) => [item.id, colors[index % colors.length]]));
+  // A clip deleted by a teammate gives its place back.
+  const comparedIds = (slots ?? startingClips(posts)).map((id) => posts.some((item) => item.id === id) ? id : null);
+  const compared = posts.filter((item) => comparedIds.includes(item.id));
+  const compareColors = new Map(compared.map((item) => [item.id, colors[comparedIds.indexOf(item.id)]]));
+  const compareFrom = (id?: number) => { setSlots(startingClips(posts, id)); setParams({ compare: '1' }); };
   const label = metrics.find((item) => item.key === metric)?.label;
+  // Opened by its address: fix the starting clips once, or each refresh could swap clips and colours.
+  useEffect(() => { if (comparing && data && !slots) setSlots(startingClips(data.posts)); }, [comparing, data, slots]);
+  const undated = alignment === 'age' ? compared.filter((item) => !item.published_at).length : 0;
   const query = search.trim().toLocaleLowerCase();
   const due = posts.filter((item) => feedbackDue(item));
   const filtered = (onlyDue && due.length ? due : posts).filter((item) => `${item.title} ${item.url} ${item.video_id} ${item.kol_name}`.toLocaleLowerCase().includes(query));
@@ -169,11 +175,11 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   return <div className="track-page home-wrap">
     <header className="track-head">
       <div className="track-head__copy"><h1>{gallery ? 'คลิปที่ติดตาม' : comparing ? 'เปรียบเทียบคลิป' : 'รายละเอียดคลิป'}</h1>
-        <p>{gallery ? 'ดูว่าคลิปไหนไปได้ดี คลิปไหนถึงเวลาบันทึกผล' : comparing ? 'เปรียบเทียบยอดที่เก็บได้จริงของหลายคลิป' : 'ดูคลิปและผลในแต่ละช่วงที่เก็บได้จริง'}</p></div>
+        <p>{gallery ? 'ดูว่าคลิปไหนไปได้ดี คลิปไหนถึงเวลาบันทึกผล' : comparing ? `เลือกได้ครั้งละไม่เกิน ${colors.length} คลิป` : 'ดูยอดของคลิปและบันทึกสิ่งที่ทีมเรียนรู้'}</p></div>
       <div className="track-head__actions">
-        {!gallery && <Button onClick={() => setParams({})}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> กลับไปคลังคลิป</Button>}
-        {gallery && posts.length > 0 && <Button onClick={() => setParams({ compare: '1' })}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
-        {gallery && operator && <Button variant="primary" onClick={() => setShowAdd(true)}>เพิ่มลิงก์โพสต์</Button>}
+        {!gallery && <Button onClick={() => setParams({})}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> กลับไปคลิปที่ติดตาม</Button>}
+        {gallery && posts.length > 0 && <Button onClick={() => compareFrom()}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
+        {gallery && operator && <Button variant="primary" onClick={() => setShowAdd(true)}>เพิ่มคลิป</Button>}
       </div>
     </header>
     {loadError && <Alert>โหลดข้อมูลติดตามไม่สำเร็จ: {loadError}{data && ' · กำลังแสดงข้อมูลเดิม'}</Alert>}
@@ -195,42 +201,41 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     {gallery && <section className="track-list" aria-labelledby="tracking-list">
       <div className="track-list__head">
         <div><h2 id="tracking-list">คลิปทั้งหมด <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
-          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดงสูงสุด 100 โพสต์ล่าสุด</p></div>
-        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
-          <label className="block w-full sm:w-44">
+          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดง 100 คลิปล่าสุด</p></div>
+        <div className="track-list__tools">
+          <label className="block">
             <span className="mb-1 block text-xs font-semibold text-muted">เรียงตาม</span>
             <Select value={sortMode} onChange={(event) => setSortMode(event.target.value === 'growth' ? 'growth' : 'default')}
               className={`${controlStyles} w-full text-sm`}>
-              <option value="default">ลำดับเดิม</option>
+              <option value="default">เพิ่มล่าสุด</option>
               <option value="growth">วิวเพิ่มรอบล่าสุด</option>
             </Select>
           </label>
-          <label className="relative block w-full sm:w-72">
+          <label className="relative block">
             <span className="sr-only">ค้นหาคลิปหรือลิงก์</span>
-            <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-muted" />
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted" />
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-              placeholder="ค้นหาคลิปหรือลิงก์" className={`${controlStyles} w-full pl-9 text-sm`} />
+              placeholder="ค้นหาคลิป" className={`${controlStyles} w-full pl-9 text-sm`} />
           </label>
         </div>
       </div>
       {!data ? <p className="text-sm text-muted">{loadError ? 'ไม่สามารถโหลดข้อมูลได้' : 'กำลังโหลด…'}</p>
         : posts.length === 0 ? <div className={`${panelStyles} border-dashed p-8 text-center text-sm text-muted`}>
           <Video aria-hidden="true" className="mx-auto mb-2 h-7 w-7" />
-          <p className="font-semibold text-ink">ยังไม่มีโพสต์ที่ติดตาม</p>
-          <p className="mt-1">{operator ? 'เพิ่มลิงก์ TikTok เพื่อเริ่มติดตาม' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
-        </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับคำค้นหา</p>
+          <p className="font-semibold text-ink">ยังไม่มีคลิปที่ติดตาม</p>
+          <p className="mt-1">{operator ? 'กด “เพิ่มคลิป” แล้ววางลิงก์ TikTok เพื่อเริ่มติดตาม' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
+        </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับ “{search.trim()}” ลองใช้ชื่อคลิป ชื่อ KOL หรือลิงก์</p>
           : <ul className="tk-wall" aria-label="คลิปที่ติดตาม">
             {orderedPosts.map((item) => <TrackedPostCard key={item.id} item={item}
               onOpen={(element) => { previewOpener.current = element; }} />)}
           </ul>}
-      {posts.length > 0 && <p className="mt-3 text-xs leading-5 text-muted">ยอดวิวคือยอดล่าสุดที่ระบบเก็บได้จริง หากภาพไม่แสดงให้กด “เปิดบน TikTok”</p>}
     </section>}
 
     {gallery && <TeamLessons posts={posts} />}
     {gallery && data && <KolPerformanceSummary posts={posts} />}
 
     {postParam && !detail && <div className={`${panelStyles} p-6 text-sm text-muted`} role="status">
-      {!data ? loadError ? 'ไม่สามารถโหลดรายละเอียดคลิปได้' : 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 โพสต์ล่าสุด'}
+      {!data ? loadError ? 'ไม่สามารถโหลดรายละเอียดคลิปได้' : 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 คลิปล่าสุด'}
     </div>}
 
     {previewParam && gallery && <PreviewDrawer onClose={() => setParams({})} opener={previewOpener.current}>
@@ -239,55 +244,52 @@ export function TrackingPage({ operator }: { operator: boolean }) {
           <Button aria-label="ปิดหน้าตัวอย่าง" onClick={() => setParams({})}><X aria-hidden="true" className="h-4 w-4" /></Button>
           {preview && <><Button aria-label="คลิปก่อนหน้า" disabled={previewIndex <= 0} onClick={() => setParams({ preview: String(previewPosts[previewIndex - 1].id) })}><ChevronUp aria-hidden="true" className="h-4 w-4" /></Button>
             <Button aria-label="คลิปถัดไป" disabled={previewIndex < 0 || previewIndex >= previewPosts.length - 1} onClick={() => setParams({ preview: String(previewPosts[previewIndex + 1].id) })}><ChevronDown aria-hidden="true" className="h-4 w-4" /></Button>
-            <span className="ml-1 text-xs text-muted">{previewIndex + 1} จาก {previewPosts.length}</span></>}
+            <span className="ml-1 whitespace-nowrap text-xs text-muted">{previewIndex + 1} จาก {previewPosts.length}</span></>}
         </div>
-        {preview && <Link to={`?post=${preview.id}`} className="inline-flex items-center gap-2 text-sm font-semibold text-link hover:underline">
+        {preview && <Link to={`?post=${preview.id}`} className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-sm font-semibold text-link hover:underline">
           <Maximize2 aria-hidden="true" className="h-4 w-4" /> เปิดหน้าเต็ม</Link>}
       </div>
       {actionError && <div className="px-5 pt-4"><Alert>{actionError}</Alert></div>}
       {loadError && <div className="px-5 pt-4"><Alert>โหลดข้อมูลติดตามไม่สำเร็จ: {loadError} · กำลังแสดงข้อมูลเดิม</Alert></div>}
       {preview ? <PostDetails item={preview} compact operator={operator} busy={busy} loadError={loadError}
-        metric={metric} setMetric={setMetric} color={postColors.get(preview.id) ?? colors[0]}
+        metric={metric} setMetric={setMetric} color={colors[0]}
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}
-        onCompare={posts.length > 1 ? () => setParams({ compare: '1' }) : undefined} />
-        : <div id="preview-title" className="p-5 text-sm text-muted" role="status">{!data ? 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 โพสต์ล่าสุด'}</div>}
+        onCompare={posts.length > 1 ? () => compareFrom(preview.id) : undefined} />
+        : <div id="preview-title" className="p-5 text-sm text-muted" role="status">{!data ? 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 คลิปล่าสุด'}</div>}
     </PreviewDrawer>}
 
     {detail && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="detail-heading">
       <PostDetails item={detail} compact={false} operator={operator} busy={busy} loadError={loadError}
-        metric={metric} setMetric={setMetric} color={postColors.get(detail.id) ?? colors[0]}
+        metric={metric} setMetric={setMetric} color={colors[0]}
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}
-        onCompare={posts.length > 1 ? () => setParams({ compare: '1' }) : undefined} />
+        onCompare={posts.length > 1 ? () => compareFrom(detail.id) : undefined} />
     </section>}
 
     {comparing && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="growth-heading">
-      <div className="border-b border-line p-5 sm:p-6">
-        <h2 id="growth-heading" className="mt-1 text-lg font-semibold">เปรียบเทียบการเติบโต</h2>
-        <p className="mt-1 text-sm text-muted">เลือกคลิปและตัวชี้วัด เพื่อดูการเติบโตจากจุดที่เก็บได้จริง</p>
-      </div>
+      <h2 id="growth-heading" className="sr-only">กราฟเปรียบเทียบการเติบโต</h2>
       <div className="flex flex-wrap gap-5 border-b border-line bg-canvas/70 px-5 py-4">
         <div><p className="mb-2 text-xs font-semibold text-muted">ตัวชี้วัด</p><MetricPicker metric={metric} onChange={setMetric} name="tracking-metric" /></div>
-        <fieldset><legend className="mb-2 text-xs font-semibold text-muted">เรียงตาม</legend><div className="flex flex-wrap gap-1">
-          {([{ key: 'date', label: 'วันที่เก็บผล' }, { key: 'age', label: 'อายุคลิป' }] as const).map((item) =>
+        <fieldset><legend className="mb-2 text-xs font-semibold text-muted">แกนเวลา</legend><div className="flex flex-wrap gap-1">
+          {([{ key: 'date', label: 'วันที่' }, { key: 'age', label: 'ชั่วโมงหลังโพสต์' }] as const).map((item) =>
             <label key={item.key} className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-semibold has-[:focus-visible]:outline-2 ${alignment === item.key ? 'bg-rail text-rail-ink' : 'bg-paper text-muted'}`}>
               <input type="radio" name="tracking-alignment" checked={alignment === item.key} onChange={() => setAlignment(item.key)} className="sr-only" />{item.label}</label>)}
         </div></fieldset>
       </div>
         <div className="grid gap-6 p-5 sm:p-6">
          <div className="min-w-0">
-          {comparing && <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="เลือกโพสต์บนกราฟ">
+          {comparing && <div className="mb-4 flex flex-wrap items-center gap-2" aria-label="เลือกคลิปบนกราฟ">
             {posts.map((item) => <label key={item.id} className="flex max-w-full cursor-pointer items-center gap-2 rounded-full border border-line bg-canvas px-3 py-1.5 text-sm font-semibold">
-            <input type="checkbox" checked={!hidden.includes(item.id)} onChange={(event) => setHidden((current) =>
-              event.target.checked ? current.filter((id) => id !== item.id) : [...current, item.id])} />
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: postColors.get(item.id) }} aria-hidden="true" />
-              <span className="max-w-48 truncate">{item.title || item.video_id}</span>
+            <input type="checkbox" checked={comparedIds.includes(item.id)} disabled={!comparedIds.includes(item.id) && !comparedIds.includes(null)}
+              onChange={() => setSlots(toggleClip(comparedIds, item.id))} />
+              {compareColors.has(item.id) && <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: compareColors.get(item.id) }} aria-hidden="true" />}
+              <span className="max-w-48 truncate">{postTitle(item)}</span>
           </label>)}
         </div>}
-        <p className="mb-3 text-sm font-semibold">{label} · {alignment === 'date' ? 'ตามเวลาที่เก็บผล' : 'นับจากเวลาเผยแพร่'}</p>
-          <GrowthChart posts={selected} metric={metric} alignment={alignment} postColors={postColors} />
-          <p className="mt-3 text-xs leading-5 text-muted">แต่ละจุดคือเวลาที่เก็บจริง ข้อมูลที่ขาดไม่ใช่ศูนย์ · แสดงประวัติล่าสุดไม่เกิน 500 ครั้งต่อโพสต์ ตัวเลขจาก TikTok อาจถูกปัดเศษ</p>
+        <p className="mb-2 text-sm font-semibold">{label}{alignment === 'date' ? ' ตามวันที่' : ' นับจากเวลาโพสต์'}</p>
+          <GrowthChart posts={compared} metric={metric} alignment={alignment} postColors={compareColors} />
+          <p className="mt-3 text-xs leading-5 text-muted">แสดง 500 ครั้งล่าสุดของแต่ละคลิป ช่วงที่เส้นขาดคือเก็บยอดไม่ได้ ไม่ใช่ศูนย์ ตัวเลขจาก TikTok อาจถูกปัดเศษ{undated > 0 && ` มี ${undated} คลิปที่ไม่แสดง เพราะไม่ทราบเวลาโพสต์`}</p>
          </div>
       </div>
     </section>}
