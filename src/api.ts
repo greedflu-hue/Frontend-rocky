@@ -219,6 +219,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     if (response.status === 404 && typeof result.detail !== 'string') {
       throw new Error('ไม่พบข้อมูลหรือ API ที่ร้องขอ ตรวจสอบว่า API อัปเดตแล้ว');
     }
+    // Django's own 404 text is English and names the model ("No Clip matches the given query.").
+    if (response.status === 404 && !/[ก-๙]/.test(result.detail)) throw new Error('ไม่พบข้อมูลนี้ อาจถูกลบไปแล้ว');
     if (response.status >= 500 && typeof result.detail !== 'string') throw new Error(unreachable);
     throw new Error(typeof result.detail === 'string' && !/credentials|csrf/i.test(result.detail)
       ? result.detail : 'ดำเนินการไม่สำเร็จ ลองเข้าสู่ระบบใหม่หรือตรวจการเชื่อมต่อ');

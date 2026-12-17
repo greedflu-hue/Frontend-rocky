@@ -40,10 +40,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
   const rate = delta != null && hours > 0 ? delta / hours : null;
   const label = metrics.find((m) => m.key === metric)?.label ?? '';
   const postColors = new Map([[item.id, color]]);
-  const checkpointCheckedAt = item.checkpoint.checked_at;
-  const checkpointSnapshot = checkpointCheckedAt
-    ? item.snapshots.find((snapshot) => Date.parse(snapshot.checked_at) === Date.parse(checkpointCheckedAt))
-    : undefined;
+  const checkpointSnapshot = item.checkpoint.snapshot;
   const windows = [{ label: '6 ชั่วโมง', hours: 6 }, { label: '24 ชั่วโมง', hours: 24 }, { label: '7 วัน', hours: 168 }];
   return <div>
     <div className="p-5 sm:p-6">
@@ -116,7 +113,7 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
                 <dd className="mt-1 font-semibold">{valueText(checkpointSnapshot[metricItem.key])}</dd>
               </div>)}
             </dl> : item.checkpoint.checked_at
-              ? <p className="mt-2 text-xs text-muted">ยอดตอนนั้นเก่ากว่าประวัติที่แสดงได้</p> : null}
+              ? <p className="mt-2 text-xs text-muted">ไม่พบยอดที่เก็บไว้ตอนนั้น</p> : null}
           </>}
         </section>
         <section className="mt-7" aria-label="ผลต่างตามช่วงเวลา">

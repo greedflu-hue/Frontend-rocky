@@ -24,7 +24,7 @@ export type TrackedPost = {
   published_at: string | null; active: boolean; status: string; message: string;
   next_check_at: string; snapshots: Snapshot[]; recommendation: string; adaptation: string;
   source_report: SourceReport | null; competitor_baseline: CompetitorBaseline | null;
-  checkpoint: { target_at: string | null; status: 'pending' | 'captured' | 'late' | 'missed' | 'overdue'; checked_at: string | null };
+  checkpoint: { target_at: string | null; status: 'pending' | 'captured' | 'late' | 'missed' | 'overdue'; checked_at: string | null; snapshot: Snapshot | null };
   feedback: TrackingFeedback[];
 };
 export type TrackingData = { worker_online: boolean; posts: TrackedPost[] };

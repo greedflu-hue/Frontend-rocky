@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { AccountMenu } from './AccountMenu';
 import { ScrollHint } from './ScrollHint';
 import { ArrowUp, ChevronDown } from 'lucide-react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom';
 import type { User } from '../api';
 import { glide } from '../lib/motion';
 import { useMenu } from '../lib/useMenu';
@@ -29,9 +29,13 @@ export function RetroLayout({ user, onLogout, error, children }: {
   children: ReactNode;
 }) {
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
   const [scrolled, setScrolled] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
+
+  // A page opened from a link starts at the top; back and forward keep the browser's own position.
+  useLayoutEffect(() => { if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
 
   // The brand shrinks and the header gains a soft shadow once the page moves under it.
   useEffect(() => {

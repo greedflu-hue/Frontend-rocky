@@ -6,11 +6,7 @@ import type { TrackedPost } from './tracking';
 type KolSummary = { name: string; posts: number; checkpointViews: number[] };
 
 function viewsAtCheckpoint(post: TrackedPost) {
-  const checkedAt = post.checkpoint.checked_at;
-  if (!checkedAt || post.checkpoint.status !== 'captured') return null;
-  const targetTime = Date.parse(checkedAt);
-  const snapshot = post.snapshots.find((item) => Date.parse(item.checked_at) === targetTime);
-  return snapshot?.views ?? null;
+  return post.checkpoint.status === 'captured' ? post.checkpoint.snapshot?.views ?? null : null;
 }
 
 export function KolPerformanceSummary({ posts }: { posts: TrackedPost[] }) {
