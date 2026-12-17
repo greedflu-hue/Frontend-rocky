@@ -2,7 +2,7 @@ import { ArrowLeft, RefreshCw, Star } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, post, type ComparisonJob, type ComparisonPreview, type ComparisonQuota, type ComparisonSource } from '../api';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useConfirm } from '../components/useConfirm';
 import { Notice } from '../components/RetroNotice';
 import { ComparisonProgress } from '../features/brand-summary/ComparisonProgress';
 import { LinePreview } from '../features/brand-summary/LinePreview';
@@ -50,9 +50,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
   const [search, setSearch] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
   const [reviewError, setReviewError] = useState('');
-  const [confirmation, setConfirmation] = useState<{
-    title: string; description: string; confirmLabel: string; onConfirm: () => void;
-  }>();
+  const [ask, confirmDialog] = useConfirm();
   const requestId = useRef<string | undefined>(undefined);
   const preparation = useRef<AbortController | undefined>(undefined);
   const reportCache = useRef(new Map<string, ComparisonJob>());
@@ -234,7 +232,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
 
   function confirmStart() {
     if (!currentPreview || !operator || busy) return;
-    setConfirmation({
+    ask({
       title: 'ยืนยันสร้างบทวิเคราะห์รวม',
       description: `ยืนยันส่งข้อมูล ${selection.ids.length} แบรนด์ไป Gemini รุ่น ${model} ในงานเดียว ใช้โควตางานรวม 1 หน่วย ไม่คิดตามจำนวนแบรนด์ (output รวม thinking สูงสุด ${currentPreview.max_output_tokens.toLocaleString()} tokens) ซึ่งมีค่าใช้จ่าย? จะไม่สร้างรายงานเดี่ยวให้แบรนด์ที่ขาด${currentPreview.quota.remaining === 1 ? ' · นี่คือโควตางานรวมหน่วยสุดท้ายของทีมวันนี้' : ''}`,
       confirmLabel: 'ยืนยันสร้าง',
@@ -244,7 +242,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
 
   function confirmCancel() {
     if (!current || busy) return;
-    setConfirmation({
+    ask({
       title: 'ยกเลิกงานนี้?',
       description: 'ถ้า worker ส่ง AI ไปแล้วอาจมีค่าใช้จ่าย โควตาจะไม่คืนอัตโนมัติ',
       confirmLabel: 'ยืนยันยกเลิก',
@@ -254,7 +252,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
 
   function confirmRemove(job: ComparisonJob) {
     if (busy) return;
-    setConfirmation({
+    ask({
       title: 'ลบรายงานนี้?',
       description: `ลบรายงาน ${brandList(job.sources)} หรือไม่? เนื้อหาจะถูกลบ กู้คืนไม่ได้ และโควตาไม่คืน ไม่ลบข้อความที่ส่ง LINE แล้วหรือประวัติการส่ง`,
       confirmLabel: 'ยืนยันลบ',
@@ -486,12 +484,6 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
         </div>
       </>}
     </section>
-    <ConfirmDialog open={!!confirmation} title={confirmation?.title ?? ''} description={confirmation?.description ?? ''}
-      cancelLabel="กลับไปก่อน" confirmLabel={confirmation?.confirmLabel ?? 'ยืนยัน'}
-      onClose={() => setConfirmation(undefined)} onConfirm={() => {
-        const action = confirmation?.onConfirm;
-        setConfirmation(undefined);
-        action?.();
-      }} />
+    {confirmDialog}
   </div>;
 }

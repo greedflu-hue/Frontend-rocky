@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle2, Clock3, FileText, LoaderCircle, RefreshCw, X
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, post, type BrandSummaryBrand, type BrandSummaryPreview, type BrandSummaryStatus } from '../../api';
 import { Notice } from '../../components/RetroNotice';
+import { useConfirm } from '../../components/useConfirm';
 import { isActiveJob } from '../../lib/jobStatus';
 import { errorMessage } from '../../lib/presentation';
 import { RockIllustration } from './RockIllustration';
@@ -103,6 +104,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
   const [checks, setChecks] = useState<Check[]>(() => brands.map((brand) => ({ brand, phase: 'checking', message: 'กำลังตรวจข้อมูล' })));
   const [attempt, setAttempt] = useState(0);
   const [actionError, setActionError] = useState('');
+  const [ask, confirmDialog] = useConfirm();
   useEffect(() => {
     if (!model || brands.length > 50) return;
     const controller = new AbortController();
@@ -135,11 +137,18 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
     return () => controller.abort();
   }, [runId, model, attempt]);
 
-  async function submit() {
+  function askSubmit() {
     const ready = checks.filter((item): item is ReadyCheck => item.phase === 'ready' && !!item.preview && !!item.requestId);
     if (!ready.length || checks.some((item) => item.phase === 'checking') || ready.some((item) => item.preview.model !== model)) return;
     const names = ready.map((item) => item.brand.name).join(', ');
-    if (!window.confirm(`ยืนยันส่งข้อมูล ${ready.length} แบรนด์ (${names}) ไปยัง Gemini รุ่น ${model} สูงสุด ${ready.length} คำขอ (output รวม thinking สูงสุด ${ready[0].preview.max_output_tokens.toLocaleString()} tokens ต่อคำขอ) ซึ่งอาจมีค่าใช้จ่าย?`)) return;
+    ask({
+      title: `สร้างสรุป ${ready.length} แบรนด์?`,
+      description: `ส่งข้อมูล ${names} ไปยัง Gemini รุ่น ${model} สูงสุด ${ready.length} คำขอ (output รวม thinking สูงสุด ${ready[0].preview.max_output_tokens.toLocaleString()} tokens ต่อคำขอ) อาจมีค่าใช้จ่าย`,
+      confirmLabel: 'ยืนยันสร้าง', onConfirm: () => void submit(ready),
+    });
+  }
+
+  async function submit(ready: ReadyCheck[]) {
     setBusy(true);
     setActionError('');
     try {
@@ -172,6 +181,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
   const finished = completed + failed;
   const active = tracked.filter((item) => item.job && isActiveJob(item.job.status)).length;
   return <section className="sum-embed" aria-labelledby="batch-heading">
+    {confirmDialog}
     {checks.map((item) => item.job && isActiveJob(item.job.status) &&
       <JobWatcher key={`${item.brand.id}:${item.job.id}`} runId={runId} brandId={item.brand.id}
         job={item.job} setChecks={setChecks} onAvailable={onAvailable} />)}
@@ -233,7 +243,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
       })}
     </ul>}
     {model && <div className="cmp-actions" style={{ marginTop: 0 }}>
-      {(readyCount > 0 || checking > 0) && <button type="button" className="btn btn--primary" disabled={busy || checking > 0 || modelChanged || readyCount === 0 || brands.length > 50} aria-busy={busy} onClick={() => void submit()}>
+      {(readyCount > 0 || checking > 0) && <button type="button" className="btn btn--primary" disabled={busy || checking > 0 || modelChanged || readyCount === 0 || brands.length > 50} aria-busy={busy} onClick={askSubmit}>
         {busy ? 'กำลังส่งงาน' : `ยืนยันสรุป ${readyCount} แบรนด์`}
       </button>}
       <p className="sum-muted">{checking > 0 ? `กำลังตรวจ ${checking} แบรนด์ที่เหลือ`

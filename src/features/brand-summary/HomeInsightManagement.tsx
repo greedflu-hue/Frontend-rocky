@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, post } from '../../api';
 import { errorMessage } from '../../lib/presentation';
 import { homeInsightSource, homeInsightStatus } from './homeInsightStatus';
+import { useConfirm } from '../../components/useConfirm';
 import { Select } from '../../components/Select';
 import { byFeatured, featuredRank } from '../../lib/featuredBrands';
 import { isActiveJob } from '../../lib/jobStatus';
@@ -18,6 +19,7 @@ export function HomeInsightManagement() {
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ask, confirmDialog] = useConfirm();
   const [scope, setScope] = useState<'featured' | 'all'>('featured');
 
   useEffect(() => {
@@ -44,13 +46,20 @@ export function HomeInsightManagement() {
   const missing = overview?.brands.filter((brand) => brand.status === 'needs_analysis'
     && (scope === 'all' || featuredRank(brand.brand_name) >= 0)) || [];
 
-  async function submit() {
+  function askSubmit() {
     if (!overview || !batch.length) return;
-    if (!window.confirm(`สร้างสรุป ${batch.length} แบรนด์ (${batch.map((brand) => brand.brand_name).join(', ')}) ด้วย Gemini รุ่น ${overview.model} สูงสุด ${batch.length} คำขอ (output รวม thinking สูงสุด ${overview.max_output_tokens.toLocaleString()} tokens ต่อคำขอ) อาจมีค่าใช้จ่าย ยืนยันหรือไม่?`)) return;
+    ask({
+      title: `สร้างสรุป ${batch.length} แบรนด์?`,
+      description: `ส่งข้อมูล ${batch.map((brand) => brand.brand_name).join(', ')} ไปยัง Gemini รุ่น ${overview.model} สูงสุด ${batch.length} คำขอ (output รวม thinking สูงสุด ${overview.max_output_tokens.toLocaleString()} tokens ต่อคำขอ) อาจมีค่าใช้จ่าย`,
+      confirmLabel: 'ยืนยันสร้าง', onConfirm: () => void submit(batch),
+    });
+  }
+
+  async function submit(items: Brand[]) {
     setBusy(true);
     setError('');
     try {
-      await post('home/brand-insights/start/', { confirm: true, items: batch.map((brand) => ({
+      await post('home/brand-insights/start/', { confirm: true, items: items.map((brand) => ({
         brand_id: brand.brand_id, fingerprint: brand.fingerprint,
       })) });
       setAttempt((value) => value + 1);
@@ -59,7 +68,6 @@ export function HomeInsightManagement() {
   }
 
   async function cancel(brand: Brand) {
-    if (!brand.job_id || !window.confirm(`ยกเลิกงานของ ${brand.brand_name}? งานที่เริ่มแล้วอาจมีค่าใช้จ่าย`)) return;
     setBusy(true);
     setError('');
     try {
@@ -71,6 +79,7 @@ export function HomeInsightManagement() {
 
   return <details className="sum-panel" onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>จัดการสรุปสั้นหน้าแรก</summary>
+    {confirmDialog}
     <p className="sum-muted">ตรวจแบรนด์ทั้งหมดโดยไม่เรียก AI แล้วส่งเฉพาะแบรนด์ที่ข้อมูลใหม่หรือสรุปไม่สำเร็จเมื่อยืนยัน
       แบรนด์หลัก 10 แบรนด์เรียงก่อน · แบรนด์ที่ยังไม่มีบทวิเคราะห์คลิปต้องเก็บและวิเคราะห์คลิปก่อน
       งานใหม่ต้องใช้ worker ที่อัปเดตแล้ว</p>
@@ -90,10 +99,13 @@ export function HomeInsightManagement() {
       <div className="cmp-actions">
         <button className="btn" type="button" disabled={busy} onClick={() => setAttempt((value) => value + 1)}>ตรวจข้อมูลใหม่</button>
         <button className="btn btn--primary" type="button" disabled={busy || !batch.length} aria-busy={busy}
-          onClick={() => void submit()}>สร้างสรุปชุดถัดไป {batch.length} แบรนด์</button>
+          onClick={askSubmit}>สร้างสรุปชุดถัดไป {batch.length} แบรนด์</button>
       </div>
       {active.map((brand) => <p key={brand.brand_id}>{brand.brand_name}: {homeInsightStatus(brand.status)} · {homeInsightSource(brand.highlight, brand.source_label)}{' '}
-        <button className="btn" type="button" disabled={busy} onClick={() => void cancel(brand)}>ยกเลิกงาน</button></p>)}
+        <button className="btn" type="button" disabled={busy} onClick={() => ask({
+          title: `ยกเลิกงานของ ${brand.brand_name}?`, description: 'งานที่เริ่มแล้วอาจมีค่าใช้จ่าย',
+          confirmLabel: 'ยืนยันยกเลิก', onConfirm: () => void cancel(brand),
+        })}>ยกเลิกงาน</button></p>)}
       {failed.map((brand) =>
         <p key={brand.brand_id} role="status">{brand.brand_name}: {homeInsightStatus(brand.status)} · {homeInsightSource(brand.highlight, brand.source_label)}
           {brand.message && <> · {brand.message}</>}</p>)}

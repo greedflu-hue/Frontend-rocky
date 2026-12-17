@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { api, post, type BrandSummaryBrand, type BrandSummaryPreview, type BrandSummaryRun, type BrandSummaryStatus } from '../api';
 import { Notice } from '../components/RetroNotice';
 import { BatchBrandSummary } from '../features/brand-summary/BatchBrandSummary';
+import { useConfirm } from '../components/useConfirm';
 import { PageErrorBoundary } from '../components/PageErrorBoundary';
 import { FeedbackRoadmap } from '../features/brand-summary/FeedbackRoadmap';
 import { HomeInsightManagement } from '../features/brand-summary/HomeInsightManagement';
@@ -205,16 +206,25 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [runId, brandId, statusVersion]);
 
-  async function startSummary() {
+  const [ask, confirmDialog] = useConfirm();
+
+  function askStart() {
     if (!preview || preview.model !== model || !status || !operator) return;
     const existing = !!status.saved_report;
-    if (!window.confirm(`ยืนยันส่งข้อมูลแบรนด์ ${preview.brand_name} ไปยัง Gemini รุ่น ${preview.model} สูงสุด 1 คำขอ (output รวม thinking สูงสุด ${preview.max_output_tokens.toLocaleString()} tokens) ซึ่งอาจมีค่าใช้จ่าย${existing ? ' โดยรายงานเดิมจะยังเก็บไว้' : ''}?`)) return;
+    ask({
+      title: `สร้างสรุปของ ${preview.brand_name}?`,
+      description: `ส่งข้อมูลไปยัง Gemini รุ่น ${preview.model} สูงสุด 1 คำขอ (output รวม thinking สูงสุด ${preview.max_output_tokens.toLocaleString()} tokens) อาจมีค่าใช้จ่าย${existing ? ' รายงานเดิมจะยังเก็บไว้' : ''}`,
+      confirmLabel: 'ยืนยันสร้าง', onConfirm: () => void startSummary(preview, existing),
+    });
+  }
+
+  async function startSummary(checked: BrandSummaryPreview, existing: boolean) {
     setBusy(true);
     setActionError('');
     try {
       requestId.current ??= crypto.randomUUID();
-      await post('brand-summary/runs/' + runId + '/brands/' + brandId + '/start/', {
-        request_id: requestId.current, fingerprint: preview.fingerprint, model: preview.model, confirm: true,
+      await post('brand-summary/runs/' + checked.run_id + '/brands/' + checked.brand_id + '/start/', {
+        request_id: requestId.current, fingerprint: checked.fingerprint, model: checked.model, confirm: true,
         confirm_new_report: existing,
       });
       requestId.current = undefined;
@@ -223,17 +233,22 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
     finally { setBusy(false); }
   }
 
-  async function cancelSummary() {
-    if (!status?.job || !operator) return;
-    const running = status.job.status === 'running';
-    const message = running
-      ? 'ยกเลิกงานที่สถานะไม่แน่นอน? คำขอ Gemini อาจทำงานไปแล้วและมีค่าใช้จ่าย การเริ่มใหม่อาจเสียค่าใช้จ่ายซ้ำ ควรตรวจสอบ worker ก่อน'
-      : 'ยืนยันยกเลิกงานที่รอ worker?';
-    if (!window.confirm(message)) return;
+  function askCancel() {
+    const job = status?.job;
+    if (!job || !operator) return;
+    ask({
+      ...(job.status === 'running'
+        ? { title: 'ยกเลิกงานที่สถานะไม่แน่นอน?', description: 'คำขอ Gemini อาจทำงานไปแล้วและมีค่าใช้จ่าย การเริ่มใหม่อาจเสียค่าใช้จ่ายซ้ำ ควรตรวจสอบ worker ก่อน' }
+        : { title: 'ยกเลิกงานที่รอ worker?', description: 'งานนี้จะถูกนำออกจากคิว ถ้า worker เพิ่งเริ่มทำอาจมีค่าใช้จ่าย' }),
+      confirmLabel: 'ยืนยันยกเลิก', onConfirm: () => void cancelSummary(job.id),
+    });
+  }
+
+  async function cancelSummary(jobId: string) {
     setBusy(true);
     setActionError('');
     try {
-      await post('brand-summary/jobs/' + status.job.id + '/cancel/', { confirm: true });
+      await post('brand-summary/jobs/' + jobId + '/cancel/', { confirm: true });
       setStatusVersion((value) => value + 1);
     } catch (error) { setActionError(errorMessage(error)); }
     finally { setBusy(false); }
@@ -327,6 +342,7 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
   }
 
   return <div className="home-wrap">
+    {confirmDialog}
     <header className="sum-head">
       <div className="sum-head__copy">
         <h1>สรุปแบรนด์</h1>
@@ -493,11 +509,11 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
               {status?.saved_report && <button type="button" className="btn btn--primary" disabled={busy} onClick={() => viewReport(Number(brandId))}>
                 <FileText aria-hidden="true" size={16} />&nbsp;ดูรายงานที่บันทึกไว้
               </button>}
-              {operator && <button type="button" className={status?.saved_report ? 'btn' : 'btn btn--primary'} onClick={() => void startSummary()}
+              {operator && <button type="button" className={status?.saved_report ? 'btn' : 'btn btn--primary'} onClick={askStart}
                 disabled={!currentPreview || !status || !!statusError || busy || !!activeJob || currentPreview.run_active || status.saved_report?.fingerprint === currentPreview.fingerprint}>
                 {busy ? 'กำลังส่งงาน' : status?.saved_report ? 'สร้างรายงานใหม่' : 'สร้างสรุปแบรนด์'}
               </button>}
-              {operator && activeJob && <button type="button" className="btn" disabled={busy} onClick={() => void cancelSummary()}>ยกเลิกงาน</button>}
+              {operator && activeJob && <button type="button" className="btn" disabled={busy} onClick={askCancel}>ยกเลิกงาน</button>}
             </div>
             {currentPreview && status?.saved_report?.fingerprint === currentPreview.fingerprint && <p className="sum-muted">มีรายงานตรงกับข้อมูลนี้แล้ว ระบบจะไม่ส่งคำขอซ้ำ</p>}
             {!operator && <p className="sum-muted">เฉพาะผู้ดูแลที่เริ่มสร้างรายงานได้</p>}
