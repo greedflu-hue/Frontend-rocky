@@ -1,3 +1,5 @@
+import type { ClipMoney } from './clipMoney';
+
 export type Metric = 'views' | 'likes' | 'comments' | 'shares';
 export type Snapshot = { checked_at: string } & Record<Metric, number | null>;
 export type SourceReport = { id: string; brand_name: string; run_id: string; created_at: string };
@@ -19,13 +21,15 @@ export type TrackingFeedback = {
   observations: string; next_action: string; author: string; created_at: string;
 };
 export type TrackedPost = {
-  id: number; url: string; title: string; video_id: string; kol_name: string; thumbnail_url: string; created_at: string;
+  id: number; url: string; title: string; video_id: string; kol_name: string; campaign: string; thumbnail_url: string; created_at: string;
   duration_seconds: number | null; average_watch_seconds: number | null;
   published_at: string | null; active: boolean; status: string; message: string;
   next_check_at: string; snapshots: Snapshot[]; recommendation: string; adaptation: string;
   source_report: SourceReport | null; competitor_baseline: CompetitorBaseline | null;
   checkpoint: { target_at: string | null; status: 'pending' | 'captured' | 'late' | 'missed' | 'overdue'; checked_at: string | null; snapshot: Snapshot | null };
   feedback: TrackingFeedback[];
+  /** Costs and sales; the server sends them to operators only. */
+  money: ClipMoney | null;
 };
 export type TrackingData = { worker_online: boolean; posts: TrackedPost[] };
 export type Alignment = 'age' | 'date';
@@ -76,6 +80,8 @@ export const colors = ['var(--brick)', 'var(--ink)', '#2f6fb0', '#c77700', '#0f8
 export const number = new Intl.NumberFormat('th-TH');
 export const valueText = (value: number | null | undefined) => value == null ? '—' : number.format(value);
 export const changeText = (value: number | null) => value == null ? '—' : `${value > 0 ? '+' : ''}${number.format(value)}`;
+export const baht = (value: number | null) => value == null ? '—' : `฿${number.format(value)}`;
+export const perBahtText = (value: number | null) => value == null ? '—' : `${value.toLocaleString('th-TH', { maximumFractionDigits: 2 })} บาท`;
 export const creatorHandle = (item: Pick<TrackedPost, 'url'>) => item.url.match(/tiktok\.com\/(@[^/]+)/i)?.[1] ?? '';
 export const postTitle = (item: TrackedPost) => item.title || `คลิป ${creatorHandle(item) || 'TikTok'} (…${item.video_id.slice(-4)})`;
 

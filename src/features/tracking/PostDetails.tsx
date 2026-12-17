@@ -6,6 +6,7 @@ import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { TikTokThumbnail } from './TikTokThumbnail';
 import { changeText, creatorHandle, feedbackDue, isCompetitorClip, metrics, postStatus, postTitle, valueText } from './tracking';
+import { ClipMoneyForm } from './ClipMoneyForm';
 import { LinkReport } from './LinkReport';
 import { SnapshotHistory } from './SnapshotHistory';
 import { TeamFeedback } from './TeamFeedback';
@@ -25,8 +26,8 @@ function VideoPreview({ item }: { item: TrackedPost }) {
     </a>
   </div>;
 }
-export function PostDetails({ item, compact, operator, busy, loadError, metric, setMetric, color, onFeedbackSaved, onActive, onDelete, onCompare }: {
-  item: TrackedPost; compact: boolean; operator: boolean; busy: boolean; loadError: string;
+export function PostDetails({ item, compact, campaigns, operator, busy, loadError, metric, setMetric, color, onFeedbackSaved, onActive, onDelete, onCompare }: {
+  item: TrackedPost; compact: boolean; campaigns: string[]; operator: boolean; busy: boolean; loadError: string;
   metric: Metric; setMetric: (metric: Metric) => void; color: string;
   onFeedbackSaved: () => void;
   onActive: (item: TrackedPost) => void; onDelete: (item: TrackedPost) => void;
@@ -138,6 +139,8 @@ export function PostDetails({ item, compact, operator, busy, loadError, metric, 
         </section>
         <TeamFeedback key={`feedback-${item.id}`} item={item} onSaved={onFeedbackSaved} />
         {!isCompetitorClip(item) && <WatchTime key={`watch-${item.id}`} item={item} onSaved={onFeedbackSaved} />}
+        {item.money && !isCompetitorClip(item) && <ClipMoneyForm key={`money-${item.id}`} item={item} money={item.money}
+          campaigns={campaigns} onSaved={onFeedbackSaved} />}
         <SnapshotHistory key={`history-${item.id}`} item={item} />
       </div>
       {!compact && <aside className="min-w-0 border-t border-line p-5 xl:border-t-0 xl:border-l" aria-label="ดูคลิป">

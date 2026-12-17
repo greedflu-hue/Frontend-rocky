@@ -12,6 +12,7 @@ import { errorMessage } from '../lib/presentation';
 import { AddTrackedPostForm } from '../features/tracking/AddTrackedPostForm';
 import { GrowthChart, MetricPicker } from '../features/tracking/GrowthChart';
 import { KolPerformanceSummary } from '../features/tracking/KolPerformanceSummary';
+import { MoneySummary } from '../features/tracking/MoneySummary';
 import { PostDetails } from '../features/tracking/PostDetails';
 import { TeamLessons } from '../features/tracking/TeamLessons';
 import { TrackedPostCard } from '../features/tracking/TrackedPostCard';
@@ -141,6 +142,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   }
 
   const posts = data?.posts ?? [];
+  const campaigns = [...new Set(posts.map((item) => item.campaign).filter(Boolean))].sort();
   const postParam = params.get('post');
   const previewParam = params.get('preview');
   const detail = posts.find((item) => String(item.id) === postParam);
@@ -158,7 +160,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const undated = alignment === 'age' ? compared.filter((item) => !item.published_at).length : 0;
   const query = search.trim().toLocaleLowerCase();
   const due = posts.filter((item) => feedbackDue(item));
-  const filtered = (onlyDue && due.length ? due : posts).filter((item) => `${item.title} ${item.url} ${item.video_id} ${item.kol_name}`.toLocaleLowerCase().includes(query));
+  const filtered = (onlyDue && due.length ? due : posts).filter((item) => `${item.title} ${item.url} ${item.video_id} ${item.kol_name} ${item.campaign}`.toLocaleLowerCase().includes(query));
   const orderedPosts = sortMode === 'growth'
     ? filtered.map((item, index) => {
       const current = item.snapshots.at(-1)?.views;
@@ -224,7 +226,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
           <Video aria-hidden="true" className="mx-auto mb-2 h-7 w-7" />
           <p className="font-semibold text-ink">ยังไม่มีคลิปที่ติดตาม</p>
           <p className="mt-1">{operator ? 'กด “เพิ่มคลิป” แล้ววางลิงก์ TikTok เพื่อเริ่มติดตาม' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
-        </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับ “{search.trim()}” ลองใช้ชื่อคลิป ชื่อ KOL หรือลิงก์</p>
+        </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับ “{search.trim()}” ลองใช้ชื่อคลิป ชื่อ KOL แคมเปญ หรือลิงก์</p>
           : <ul className="tk-wall" aria-label="คลิปที่ติดตาม">
             {orderedPosts.map((item) => <TrackedPostCard key={item.id} item={item}
               onOpen={(element) => { previewOpener.current = element; }} />)}
@@ -232,6 +234,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     </section>}
 
     {gallery && <TeamLessons posts={posts} />}
+    {gallery && data && <MoneySummary posts={posts} />}
     {gallery && data && <KolPerformanceSummary posts={posts} />}
 
     {postParam && !detail && <div className={`${panelStyles} p-6 text-sm text-muted`} role="status">
@@ -251,7 +254,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       </div>
       {actionError && <div className="px-5 pt-4"><Alert>{actionError}</Alert></div>}
       {loadError && <div className="px-5 pt-4"><Alert>โหลดข้อมูลติดตามไม่สำเร็จ: {loadError} · กำลังแสดงข้อมูลเดิม</Alert></div>}
-      {preview ? <PostDetails item={preview} compact operator={operator} busy={busy} loadError={loadError}
+      {preview ? <PostDetails item={preview} compact campaigns={campaigns} operator={operator} busy={busy} loadError={loadError}
         metric={metric} setMetric={setMetric} color={colors[0]}
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}
@@ -260,7 +263,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     </PreviewDrawer>}
 
     {detail && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="detail-heading">
-      <PostDetails item={detail} compact={false} operator={operator} busy={busy} loadError={loadError}
+      <PostDetails item={detail} compact={false} campaigns={campaigns} operator={operator} busy={busy} loadError={loadError}
         metric={metric} setMetric={setMetric} color={colors[0]}
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}

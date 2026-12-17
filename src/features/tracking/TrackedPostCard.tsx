@@ -35,6 +35,7 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
       <ClipMeta clip={item} />
       {item.average_watch_seconds && <span className="tk-clip__meta">ดูเฉลี่ย {watchedText(item.average_watch_seconds, item.duration_seconds)}</span>}
       {creator && <span className="tk-clip__meta">{creator}</span>}
+      {item.campaign && <span className="tk-clip__meta">แคมเปญ {item.campaign}</span>}
       {origin && <span className="tk-clip__meta">{origin}</span>}
       {stale && <span className="tk-clip__meta">ยอดเมื่อ {formatDate(last.checked_at)}</span>}
     </Link>
