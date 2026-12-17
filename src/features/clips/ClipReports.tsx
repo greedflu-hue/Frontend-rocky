@@ -1,7 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { Observation, Report } from '../../api';
-import { reportContent } from '../brand-summary/reportText';
+import { readableReport } from '../brand-summary/reportText';
 import { formatDate } from '../../lib/presentation';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { Select } from '../../components/Select';
@@ -10,7 +10,7 @@ import { LazyViewer } from './LazyViewer';
 type Choice = { value: string; label: string; report?: Report };
 
 /** Gemini often opens with "here is the analysis you asked for", which says nothing. */
-const withoutPreamble = (text: string) => reportContent(text).replace(/^\s*(?:นี่คือ|ต่อไปนี้)[^\n]*(?:ครับ|ค่ะ)[^\n]*\n+/, '');
+const withoutPreamble = (text: string) => readableReport(text).replace(/^\s*(?:นี่คือ|ต่อไปนี้)[^\n]*(?:ครับ|ค่ะ)[^\n]*\n+/, '');
 
 export function ClipReports({ reports, observations, length, value, onChange }: {
   length: number | null; reports: Report[]; observations: Observation[]; value: string | null; onChange: (value: string) => void;

@@ -3,7 +3,8 @@ import { api, post } from '../../api';
 import { errorMessage } from '../../lib/presentation';
 import { homeInsightSource, homeInsightStatus } from './homeInsightStatus';
 import { Select } from '../../components/Select';
-import { featuredBrands as featured } from '../../lib/featuredBrands';
+import { byFeatured, featuredRank } from '../../lib/featuredBrands';
+import { isActiveJob } from '../../lib/jobStatus';
 
 type Brand = {
   brand_id: number; brand_name: string; fingerprint: string | null;
@@ -29,24 +30,19 @@ export function HomeInsightManagement() {
   }, [open, attempt]);
 
   useEffect(() => {
-    if (!open || !overview?.brands.some((brand) => ['queued', 'running'].includes(brand.status))) return;
+    if (!open || !overview?.brands.some((brand) => isActiveJob(brand.status))) return;
     const timer = window.setTimeout(() => setAttempt((value) => value + 1), 10000);
     return () => window.clearTimeout(timer);
   }, [open, overview]);
 
   const ready = (overview?.brands || []).filter((brand) =>
     brand.fingerprint && ['ready', 'failed'].includes(brand.status)
-      && (scope === 'all' || featured.includes(brand.brand_name.toLocaleLowerCase()))).sort((a, b) => {
-    const ai = featured.indexOf(a.brand_name.toLocaleLowerCase());
-    const bi = featured.indexOf(b.brand_name.toLocaleLowerCase());
-    return (ai < 0 ? featured.length : ai) - (bi < 0 ? featured.length : bi)
-      || a.brand_name.localeCompare(b.brand_name);
-  });
+      && (scope === 'all' || featuredRank(brand.brand_name) >= 0)).sort(byFeatured);
   const batch = ready.slice(0, 50);
-  const active = overview?.brands.filter((brand) => ['queued', 'running'].includes(brand.status)) || [];
+  const active = overview?.brands.filter((brand) => isActiveJob(brand.status)) || [];
   const failed = overview?.brands.filter((brand) => ['failed', 'error'].includes(brand.status)) || [];
   const missing = overview?.brands.filter((brand) => brand.status === 'needs_analysis'
-    && (scope === 'all' || featured.includes(brand.brand_name.toLocaleLowerCase()))) || [];
+    && (scope === 'all' || featuredRank(brand.brand_name) >= 0)) || [];
 
   async function submit() {
     if (!overview || !batch.length) return;

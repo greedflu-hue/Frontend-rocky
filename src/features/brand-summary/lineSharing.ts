@@ -1,6 +1,11 @@
-type LiffClient = typeof import('@line/liff').default;
+export type LiffClient = typeof import('@line/liff').default;
 export type LineFlexMessage = Extract<Parameters<LiffClient['shareTargetPicker']>[0][number], { type: 'flex' }>;
 type ShareClient = Pick<LiffClient, 'isLoggedIn' | 'isApiAvailable' | 'shareTargetPicker'>;
+
+export type LineDeliveryStatus = 'pending' | 'accepted' | 'unknown' | 'failed';
+export const lineDeliveryLabels: Record<LineDeliveryStatus, string> = {
+  pending: 'กำลังรอผล', accepted: 'LINE รับคำขอแล้ว', unknown: 'ยังยืนยันผลไม่ได้', failed: 'LINE ไม่รับคำขอ',
+};
 
 export function lineShareToken(search: string): string {
   const params = new URLSearchParams(search);

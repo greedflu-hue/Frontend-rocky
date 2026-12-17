@@ -13,7 +13,7 @@ export function StopRunDialog({ open, action = 'stop', runLabel, onClose, onConf
   return <ConfirmDialog open={open}
     title={deleting ? 'ลบรอบนี้?' : 'หยุดรอบนี้?'}
     description={deleting
-      ? 'รอบ ' + runLabel + ' และข้อมูลคลิปกับรายงานที่ผูกกับรอบนี้จะถูกลบ ประวัติรอบอื่นและรายงานของทีมยังดูได้ตามเดิม'
+      ? 'รอบ ' + runLabel + ' ข้อมูลคลิป และรายงานคลิปของรอบนี้จะถูกลบ รายงานสรุปแบรนด์ที่ทำเสร็จแล้วยังเปิดอ่านได้'
       : 'ระบบจะเก็บไฟล์และรายงานที่ทำสำเร็จแล้วไว้'}
     cancelLabel={deleting ? 'ยกเลิก' : 'ทำงานต่อ'} confirmLabel={deleting ? 'ลบรอบนี้' : 'หยุดรอบนี้'}
     onClose={onClose} onConfirm={onConfirm} />;

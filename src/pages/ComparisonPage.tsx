@@ -10,13 +10,13 @@ import { LineDeliveryPanel } from '../features/brand-summary/LineDeliveryPanel';
 import { SummaryModelSelector } from '../features/brand-summary/SummaryModelSelector';
 import { comparisonShareUrl, lineCopyText, lineDraft, lineFlexMessage, selectedReportIds } from '../features/brand-summary/reportText';
 import { reducedMotion } from '../lib/motion';
+import { isActiveJob } from '../lib/jobStatus';
 import { errorMessage, formatDate, formatDay } from '../lib/presentation';
 import { Select } from '../components/Select';
 import { Loading } from '../components/Loading';
 
 const BrandSummaryReport = lazy(() => import('../features/brand-summary/BrandSummaryReport')
   .then((module) => ({ default: module.BrandSummaryReport })));
-const activeStatuses = ['queued', 'running'];
 const statusNames: Record<string, string> = { queued: 'รอ worker', running: 'กำลังวิเคราะห์', complete: 'สำเร็จ', failed: 'ไม่สำเร็จ' };
 const statusTones: Record<string, string> = { complete: 'tag--sage', queued: 'tag--mustard', running: 'tag--mustard', failed: 'tag--pink' };
 const sourceLabel = (source: ComparisonSource) => source.kind === 'saved_report' ? 'รายงานเดิม + ตัวเลขคลิป' : 'ข้อมูลคลิป';
@@ -87,7 +87,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
         const result = await api<NonNullable<typeof listing>>(`brand-comparisons/jobs/?page=${page}`, { signal: controller.signal });
         if (controller.signal.aborted) return;
         setListing(result); setListError('');
-        if (result.jobs.some((job) => activeStatuses.includes(job.status))) timer = window.setTimeout(load, 5000);
+        if (result.jobs.some((job) => isActiveJob(job.status))) timer = window.setTimeout(load, 5000);
       } catch (error) { if (!controller.signal.aborted) setListError(errorMessage(error)); }
     }
     setListing(undefined); void load();
@@ -98,14 +98,14 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
     if (!reportId) return;
     const controller = new AbortController();
     let timer: number;
-    let keepPolling = !!current && activeStatuses.includes(current.status);
+    let keepPolling = !!current && isActiveJob(current.status);
     async function load() {
       try {
         const job = await api<ComparisonJob>(`brand-comparisons/jobs/${reportId}/`, { signal: controller.signal });
         if (controller.signal.aborted) return;
         if (job.report) reportCache.current.set(job.id, job);
         setDetail(job); setDetailError('');
-        keepPolling = activeStatuses.includes(job.status);
+        keepPolling = isActiveJob(job.status);
         if (keepPolling) timer = window.setTimeout(load, 5000);
       } catch (error) {
         if (!controller.signal.aborted) {
@@ -407,7 +407,7 @@ export function ComparisonPage({ operator }: { operator: boolean }) {
         {current.message && <Notice>{current.message === 'Gemini comparison ended with finish reason MAX_TOKENS; no automatic retry.'
           ? 'Gemini ใช้ tokens ถึงเพดานก่อนเขียนรายงานเสร็จ ไม่มีการส่งซ้ำอัตโนมัติ และอาจมีค่าใช้จ่าย'
           : current.message}</Notice>}
-        {activeStatuses.includes(current.status) && <>
+        {isActiveJob(current.status) && <>
           <ComparisonProgress job={current} stale={!!detailError} />
           <div className="cmp-actions">
           {operator && <button type="button" className="btn" disabled={busy} onClick={confirmCancel}>ยกเลิกงาน</button>}

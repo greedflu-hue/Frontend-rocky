@@ -8,7 +8,7 @@ import { ProductList } from './ProductPreview';
 import { DataBar, DetailRow, SkeletonRows, SortHeader, SortSelect, useFlipRows, StatusPill } from './HomeParts';
 import { durationRange, durationText } from '../../lib/clipMetrics';
 import '../../styles/clip-info.css';
-import { barShare, nextSort, percent, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
+import { barShare, itemsPerThousandViews, nextSort, percent, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
 
 export type HomeBrand = {
   brand_id: number; brand_name: string; run_id: string | null; run_date: string | null;
@@ -225,9 +225,7 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
   </div></ScrollHint></>;
 }
 
-/** Items sold per 1,000 views, only when every clip has both numbers so the ratio is not skewed. */
 function conversion(brand: HomeBrand): string | null {
-  const { average_views: views, sales_total: sales, views_count, sales_count, clip_count } = brand;
-  if (!views || sales == null || !clip_count || views_count !== clip_count || sales_count !== clip_count) return null;
-  return `ขาย ${(sales * 1000 / (views * views_count)).toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น / 1,000 วิว`;
+  const rate = itemsPerThousandViews(brand);
+  return rate == null ? null : `ขาย ${rate.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น / 1,000 วิว`;
 }

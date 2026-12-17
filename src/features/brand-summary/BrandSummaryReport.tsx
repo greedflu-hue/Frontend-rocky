@@ -2,10 +2,10 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import type { ComparisonAnalytics } from '../../api';
 import { ComparisonScatter } from './ComparisonScatter';
-import { reportContent } from './reportText';
+import { readableReport } from './reportText';
 
 export function BrandSummaryReport({ report, analytics }: { report: string; analytics?: ComparisonAnalytics | null }) {
-  const content = reportContent(report);
+  const content = readableReport(report);
   const split = analytics ? content.search(/^## คลิปเด่นของแต่ละแบรนด์\s*$/m) : -1;
   const sections = split >= 0 ? [content.slice(0, split), content.slice(split)] : [content];
 

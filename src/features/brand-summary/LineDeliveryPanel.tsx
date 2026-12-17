@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Notice } from '../../components/RetroNotice';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { LineCard } from './LinePreview';
+import { lineDeliveryLabels, type LineDeliveryStatus } from './lineSharing';
 import { lineCopyText, type LineDraft } from './reportText';
 import { Select } from '../../components/Select';
 
@@ -13,7 +14,7 @@ type Delivery = {
   id: string;
   recipient_key: string;
   recipient_label: string;
-  status: 'pending' | 'accepted' | 'unknown' | 'failed';
+  status: LineDeliveryStatus;
   attempts: number;
   message: string;
   can_retry: boolean;
@@ -34,10 +35,6 @@ type LineOptions = {
   recipients: { key: string; label: string }[];
   deliveries: Delivery[];
 };
-const statusNames: Record<Delivery['status'], string> = {
-  pending: 'กำลังรอผล', accepted: 'LINE รับคำขอแล้ว', unknown: 'ยังยืนยันผลไม่ได้', failed: 'LINE ไม่รับคำขอ',
-};
-
 export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; ready: boolean; disabled: boolean }) {
   const [options, setOptions] = useState<LineOptions>();
   const [recipient, setRecipient] = useState('');
@@ -132,7 +129,7 @@ export function LineDeliveryPanel({ jobId, ready, disabled }: { jobId: string; r
     </div>
     {!!options?.deliveries.length && <ul aria-label="ประวัติการส่ง LINE" className="grid gap-3">
       {options.deliveries.map((item) => <li key={item.id} className="border border-line p-3 text-sm">
-        <strong>{item.recipient_label} · {statusNames[item.status]}</strong>
+        <strong>{item.recipient_label} · {lineDeliveryLabels[item.status]}</strong>
         <p>{item.message}</p>
         <p className="cmp-note">ล่าสุด {formatDate(item.updated_at)} · ส่งคำขอ {item.attempts} ครั้ง</p>
       </li>)}

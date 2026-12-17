@@ -6,32 +6,25 @@ import { Select } from '../components/Select';
 import { Loading } from '../components/Loading';
 import type { BrandProduct, HomeBrand } from '../features/home/BrandTable';
 import type { HomeTheme } from '../features/home/ThemeTable';
-import { amount, durationRange, durationText, price } from '../lib/clipMetrics';
-import { shortNumber } from '../features/home/homeTable';
-import { featuredBrands } from '../lib/featuredBrands';
+import { durationRange, durationText, price } from '../lib/clipMetrics';
+import { itemsPerThousandViews, shortNumber } from '../features/home/homeTable';
+import { byFeatured, featuredRank } from '../lib/featuredBrands';
 import { errorMessage, formatDate } from '../lib/presentation';
+import { readCache, writeCache } from '../lib/tabCache';
 import '../styles/sv-compare.css';
 
 type Overview = { brands: HomeBrand[] };
 type Themes = { themes: HomeTheme[] };
 
 const MAX = 3;
-const cacheKey = 'shugarvibe-home:brands';
 const confidence = { high: 'แหล่งข้อมูลตรงกัน', medium: 'ข้อมูลบางส่วนไม่ตรงกัน', low: 'ยังยืนยันไม่ได้' };
-
-/** Items sold per 1,000 views, only when every clip has both numbers. */
-function conversion(brand: HomeBrand): number | null {
-  const { average_views: views, sales_total: sales, views_count, sales_count, clip_count } = brand;
-  if (!views || sales == null || !clip_count || views_count !== clip_count || sales_count !== clip_count) return null;
-  return sales * 1000 / (views * views_count);
-}
 
 type Metric = { label: string; hint?: string; count?: (brand: HomeBrand) => number; value: (brand: HomeBrand) => number | null; show: (value: number) => string; neutral?: boolean; note?: (brand: HomeBrand) => string; text?: (brand: HomeBrand) => string };
 const metrics: Metric[] = [
   { label: 'วิวเฉลี่ยต่อคลิป', value: (b) => b.average_views, count: (b) => b.views_count, show: (v) => `${shortNumber(v)} วิว` },
   { label: 'ยอดขายรวม', value: (b) => b.sales_total, count: (b) => b.sales_count, show: (v) => `${Math.round(v).toLocaleString('th-TH')} ชิ้น` },
   { label: 'รายได้รวม', value: (b) => b.revenue_total ?? null, count: (b) => b.revenue_count ?? 0, show: (v) => `฿${shortNumber(v)}` },
-  { label: 'ขายได้ต่อ 1,000 วิว', value: conversion, show: (v) => `${v.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น` },
+  { label: 'ขายได้ต่อ 1,000 วิว', value: itemsPerThousandViews, show: (v) => `${v.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น` },
   { label: 'ความยาวคลิปเฉลี่ย', hint: 'ไม่ใช่เวลาที่คนดู', value: (b) => b.average_seconds ?? null, count: (b) => b.seconds_count ?? 0, show: durationText, neutral: true, note: (b) => durationRange(b.shortest_seconds, b.longest_seconds) },
   // Coverage of our own analysis, not something a brand can win at.
   { label: 'วิเคราะห์แล้ว', value: (b) => b.clip_count ? b.analyzed_count : null, show: String, neutral: true, text: (b) => `${b.analyzed_count}/${b.clip_count} คลิป` },
@@ -45,12 +38,8 @@ const productMetrics: { label: string; value: (product: BrandProduct) => number 
 ];
 const top = (brand: HomeBrand) => brand.products?.[0];
 
-function readCache(): Overview | undefined {
-  try { return JSON.parse(sessionStorage.getItem(cacheKey) ?? 'null') ?? undefined; } catch { return undefined; }
-}
-
 export function ComparePage() {
-  const [overview, setOverview] = useState<Overview | undefined>(readCache);
+  const [overview, setOverview] = useState<Overview | undefined>(() => readCache<Overview>('brands'));
   const [themes, setThemes] = useState<HomeTheme[]>();
   const [error, setError] = useState('');
   const [params, setParams] = useSearchParams();
@@ -59,15 +48,12 @@ export function ComparePage() {
     const controller = new AbortController();
     api<Overview>('home/brand-insights/', { signal: controller.signal }).then((result) => {
       setOverview(result); setError('');
-      try { sessionStorage.setItem(cacheKey, JSON.stringify(result)); } catch { /* storage full */ }
+      writeCache('brands', result);
     }).catch((failure) => { if (!controller.signal.aborted) setError(errorMessage(failure)); });
     return () => controller.abort();
   }, []);
 
-  const brands = useMemo(() => {
-    const rank = (name: string) => { const index = featuredBrands.indexOf(name.toLocaleLowerCase()); return index < 0 ? 99 : index; };
-    return [...(overview?.brands ?? [])].sort((a, b) => rank(a.brand_name) - rank(b.brand_name) || a.brand_name.localeCompare(b.brand_name));
-  }, [overview]);
+  const brands = useMemo(() => [...(overview?.brands ?? [])].sort(byFeatured), [overview]);
 
   const chosenIds = useMemo(() => {
     const fromUrl = (params.get('brands') ?? '').split(',').map(Number).filter((id) => brands.some((brand) => brand.brand_id === id));
@@ -121,7 +107,7 @@ export function ComparePage() {
           <Select aria-label={`แบรนด์ที่ ${index + 1}`} value={String(brand.brand_id)}
             onChange={(event) => setChosen(chosenIds.map((id, at) => at === index ? Number(event.target.value) : id))}>
             {(['แบรนด์หลัก', 'แบรนด์อื่น'] as const).map((group) => <optgroup key={group} label={group}>
-              {brands.filter((option) => featuredBrands.includes(option.brand_name.toLocaleLowerCase()) === (group === 'แบรนด์หลัก'))
+              {brands.filter((option) => (featuredRank(option.brand_name) >= 0) === (group === 'แบรนด์หลัก'))
                 .map((option) => <option key={option.brand_id} value={String(option.brand_id)}
                   disabled={option.brand_id !== brand.brand_id && chosenIds.includes(option.brand_id)}>{option.brand_name}</option>)}
             </optgroup>)}

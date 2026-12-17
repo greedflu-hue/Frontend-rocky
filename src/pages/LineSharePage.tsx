@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { Notice } from '../components/RetroNotice';
 import { LineCard } from '../features/brand-summary/LinePreview';
-import { forwardLineCard, lineShareToken, type LineFlexMessage } from '../features/brand-summary/lineSharing';
+import { forwardLineCard, lineShareToken, type LiffClient, type LineFlexMessage } from '../features/brand-summary/lineSharing';
 import type { LineDraft } from '../features/brand-summary/reportText';
 import { errorMessage } from '../lib/presentation';
 
@@ -20,7 +20,6 @@ function cardLines(node: unknown): string[] {
   const lines = (Array.isArray(contents) ? contents : [contents]).flatMap(cardLines);
   return layout === 'horizontal' ? [lines.join(' · ')] : lines;
 }
-type LiffClient = typeof import('@line/liff').default;
 
 export function LineSharePage() {
   const [data, setData] = useState<SharedCard>();

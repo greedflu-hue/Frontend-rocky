@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/brand-summary/reportText.
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { reportContent, reportExcerpt, reportRecommendations, lineDraft, lineCopyText, comparisonShareUrl, lineFlexMessage, selectedReportIds } = await import(
+const { readableReport, reportContent, reportExcerpt, reportRecommendations, lineDraft, lineCopyText, comparisonShareUrl, lineFlexMessage, selectedReportIds } = await import(
   'data:text/javascript;base64,' + Buffer.from(compiled).toString('base64')
 );
 
@@ -15,6 +15,13 @@ test('sharing uses the saved overview, preserving evidence without inventing com
   const report = '```markdown\n## สรุปภาพรวม\n**Brand A** มียอดวิว [2.5K](https://example.com) และคลิป <30 วินาที\n\n## ข้อเสนอแนะ\nห้ามยกส่วนนี้เป็นข้อสรุป\n```';
   assert.match(reportContent(report), /^## สรุปภาพรวม/);
   assert.equal(reportExcerpt(report), 'Brand A มียอดวิว 2.5K และคลิป <30 วินาที');
+});
+test('reports on screen show plain words instead of our data field names', () => {
+  assert.equal(readableReport('จากข้อมูลใน `field_values` (หรือ `title`) พบคลิป'), 'จากข้อมูลใน ข้อมูลของคลิป (หรือ `title`) พบคลิป');
+  assert.equal(readableReport('ช่วงเวลา (`selection_date_range`) ตั้งแต่ 1 พ.ย. (ตาม selection_date_range)'), 'ช่วงเวลา ตั้งแต่ 1 พ.ย.');
+  assert.equal(readableReport('วันบันทึก (run.created_at: 15/12/2026)'), 'วันบันทึก (วันที่ดึงข้อมูล: 15/12/2026)');
+  assert.equal(readableReport('มี sales_per_1000_views สูงสุด'), 'มี ยอดขายต่อ 1,000 วิว สูงสุด');
+  assert.equal(readableReport('clip_rank 1 ของ @clip_rank และ dada_riview'), 'Clip Rank 1 ของ @clip_rank และ dada_riview');
 });
 test('home highlights read recommendation titles and the change line from the saved report layout', () => {
   const report = [

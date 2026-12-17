@@ -51,6 +51,15 @@ export function shortNumber(value: number | null | undefined): string {
   return compact.format(value);
 }
 
+/** Items sold per 1,000 views, only when every clip has both numbers so the ratio is not skewed. */
+export function itemsPerThousandViews(brand: {
+  average_views: number | null; views_count: number; sales_total: number | null; sales_count: number; clip_count: number;
+}): number | null {
+  const { average_views: views, sales_total: sales, views_count, sales_count, clip_count } = brand;
+  if (!views || sales == null || !clip_count || views_count !== clip_count || sales_count !== clip_count) return null;
+  return sales * 1000 / (views * views_count);
+}
+
 /** Drops the report's scaffolding ("(3 วินาทีแรก):", "- เห็น/ได้ยินอะไร:") so a hook line starts with what happens. */
 export function cleanHookLine(line: string): string {
   return line

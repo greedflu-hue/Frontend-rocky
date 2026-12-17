@@ -3,6 +3,22 @@ export function reportContent(report: string): string {
   return fenced && /^\s*#{1,6}\s/m.test(fenced[1]) ? fenced[1] : report;
 }
 
+const fieldNames: Record<string, string> = {
+  field_values: 'ข้อมูลของคลิป', source_analyses: 'บทวิเคราะห์รายคลิป', saved_report: 'รายงานแบรนด์เดิม',
+  product_sales: 'ยอดขายสินค้า', sales_period: 'ช่วงเวลาของยอดขาย', selling_points: 'จุดขายสินค้า',
+  revenue_thb_per_item_sold: 'รายได้ต่อชิ้น (บาท)', 'run.created_at': 'วันที่ดึงข้อมูล', created_at: 'วันที่ดึงข้อมูล',
+  sales_per_1000_views: 'ยอดขายต่อ 1,000 วิว', revenue_thb_per_1000_views: 'รายได้ต่อ 1,000 วิว (บาท)',
+  selection_date_range: 'ช่วงข้อมูล', period_status: 'สถานะช่วงเวลา', outside_count: 'คลิปนอกช่วงเวลา', clip_rank: 'Clip Rank',
+};
+const fieldName = Object.keys(fieldNames).map((name) => name.replace('.', '\\.')).join('|');
+const fieldAside = new RegExp(`[ \\t]*\\((?:ตาม[ \\t]*)?\`?(?:${fieldName})\`?\\)`, 'g');
+const fieldWord = new RegExp(`\`?(?<![\\w.@/])(${fieldName})(?!\\w)\`?`, 'g');
+
+/** The report as people read it on screen: Gemini sometimes quotes the names of our data fields. */
+export function readableReport(report: string): string {
+  return reportContent(report).replace(fieldAside, '').replace(fieldWord, (_, name: string) => fieldNames[name]);
+}
+
 function plainText(value: string): string {
   return value
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')

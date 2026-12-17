@@ -23,6 +23,14 @@ type BrandReport = { brand: Brand; run_id: string | null; run_date: string | nul
 /** Report lines often start with their own list mark, which reads as noise inside a cell. */
 const unmarked = (text: string) => text.replace(/^[ \t]*[·•*\-–][ \t]+/gm, '');
 
+function ClipNumbers({ clip }: { clip: ReportClip }) {
+  return <dl className="clip-report__metrics">
+    <div><dt>ยอดวิว</dt><dd>{amount(clip.views, 'วิว')}</dd></div>
+    <div><dt>ยอดขาย</dt><dd>{amount(clip.sales, 'ชิ้น')}</dd></div>
+    <div><dt>รายได้</dt><dd>{amount(clip.revenue)}</dd></div>
+  </dl>;
+}
+
 function ProductDetails({ clip }: { clip: ReportClip }) {
   // Same panel as the clip page; the text block below is for clips saved before products were collected.
   const field = clip.fields.find((item) => /สินค้า|product/i.test(item.label));
@@ -93,11 +101,7 @@ function ClipPopup({ clip, onClose }: { clip: ReportClip; onClose: () => void })
           <h3>{clip.title || 'คลิปไม่มีชื่อ'}</h3>
           <p className="clip-report__muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'}</p>
           <ClipMeta clip={clip} />
-          <dl className="clip-report__metrics">
-            <div><dt>ยอดวิว</dt><dd>{amount(clip.views, 'วิว')}</dd></div>
-            <div><dt>ยอดขาย</dt><dd>{amount(clip.sales, 'ชิ้น')}</dd></div>
-            <div><dt>รายได้</dt><dd>{amount(clip.revenue)}</dd></div>
-          </dl>
+          <ClipNumbers clip={clip} />
           <ProductDetails clip={clip} />
           <Link className="clip-report__link" to={`/clips/${clip.clip_id}?report=run:${clip.run_id}`}>
             เปิดรายงานต้นฉบับ <ArrowUpRight size={15} aria-hidden="true" />
@@ -245,11 +249,7 @@ export function ClipReportPage() {
               <h3>{clip.title || 'คลิปไม่มีชื่อ'}</h3>
               <p className="clip-report__muted">{clip.creator || 'ไม่ระบุครีเอเตอร์'} · โพสต์ {clip.published || 'ไม่ระบุ'}</p>
               <ClipMeta clip={clip} />
-              <dl className="clip-report__metrics">
-                <div><dt>ยอดวิว</dt><dd>{amount(clip.views, 'วิว')}</dd></div>
-                <div><dt>ยอดขาย</dt><dd>{amount(clip.sales, 'ชิ้น')}</dd></div>
-                <div><dt>รายได้</dt><dd>{amount(clip.revenue)}</dd></div>
-              </dl>
+              <ClipNumbers clip={clip} />
               <div className="clip-report__summary"><strong>สรุปและธีมจาก AI</strong>
                 <p>{summary || (clip.analysis ? 'ไม่พบส่วนสรุปในรูปแบบที่รองรับ' : 'รอบนี้ยังไม่มีบทวิเคราะห์คลิป')}</p></div>
               <button type="button" className="clip-report__link" onClick={() => setActiveClip(clip)}>

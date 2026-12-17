@@ -5,12 +5,6 @@
   width: min(100%, 520px); display: grid; justify-items: start; gap: 16px; padding: clamp(24px, 5vw, 40px);
   box-sizing: border-box; border: var(--border); background: var(--paper-light); box-shadow: var(--shadow);
 }
-.retro .system-brand { display: flex; align-items: center; gap: 12px; font: 1.5rem var(--font-display); }
-.retro .system-brand span { width: 34px; height: 34px; border: var(--border); border-radius: 50%; background: var(--brick); }
-.retro .system-session__art { display: flex; align-items: center; gap: 8px; height: 58px; }
-.retro .system-session__art span { width: 34px; height: 34px; border: var(--rule-w, 2px) solid var(--rule, var(--ink)); background: var(--mustard); }
-.retro .system-session__art span:nth-child(2) { border-radius: 50%; background: var(--pink); }
-.retro .system-session__art span:nth-child(3) { background: var(--sage); transform: rotate(12deg); }
 .retro .system-session h1 { font-size: clamp(1.7rem, 6vw, 2.5rem); overflow-wrap: anywhere; }
 .retro .system-session .alert { width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
 .retro .system-session .btn { max-width: 100%; }
@@ -71,11 +65,4 @@
   .retro .confirm-dialog__body { gap: 12px; padding: 16px 12px 8px; }
   .retro .confirm-dialog__actions { padding: 12px; }
   .retro .confirm-dialog__button { min-width: 0; flex: 1 1 110px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .retro .system-session__art span { animation: system-pulse 1.2s ease-in-out infinite alternate; }
-  .retro .system-session__art span:nth-child(2) { animation-delay: .2s; }
-  .retro .system-session__art span:nth-child(3) { animation-delay: .4s; }
-  @keyframes system-pulse { to { translate: 0 -7px; } }
 }

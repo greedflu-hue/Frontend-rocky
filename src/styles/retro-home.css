@@ -5,9 +5,6 @@
 
 .retro-home .skip { position: absolute; top: 8px; left: 8px; z-index: 10; background: var(--paper-light); padding: 8px 12px; border: var(--border); }
 .retro-home .skip:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-.retro-home .home-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-family: var(--font-display); font-size: 1.625rem; }
-.retro-home .home-logo { width: 34px; height: 34px; border-radius: 50%; background: var(--brick); border: var(--border); box-sizing: border-box; }
 .retro-home .home-alert { margin-top: 24px; }
 
 /* sections */

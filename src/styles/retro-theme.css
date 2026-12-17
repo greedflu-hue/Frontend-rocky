@@ -55,20 +55,6 @@
 
 /* ---------- layout ---------- */
 .retro .page { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
-.retro .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; }
-
-/* ---------- topbar ---------- */
-.retro .topbar {
-  display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-  padding: 16px 24px; border-bottom: var(--border);
-}
-.retro .topbar .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.retro .topbar .nav a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: var(--rule-w, 2px) solid var(--rule, var(--ink));
-  text-decoration: none; font-family: var(--font-mono); font-size: 1rem;
-}
-.retro .topbar .nav a:hover { background: var(--paper-light); }
-.retro .topbar .nav a.active { background: var(--mustard); }
 
 /* ---------- button ---------- */
 .retro .btn {
@@ -93,11 +79,7 @@
   box-shadow: var(--shadow); overflow: hidden;
 }
 .retro .card__body { padding: 24px 24px 24px; }
-.retro .card__art { height: 160px; border-bottom: var(--border); position: relative; overflow: hidden; }
-.retro .card--tilt-l { transform: rotate(-1deg); }
-.retro .card--tilt-r { transform: rotate(.8deg); }
 .retro .card--riso { background: #FAF6EE; }
-.retro .card--film { background: #E4EADF; }
 
 /* ---------- tag / stamp ---------- */
 .retro .tag {
@@ -165,6 +147,4 @@
 .retro .alert--error { background: var(--pink); }
 
 /* ---------- decorations ---------- */
-.retro .halftone { background-image: radial-gradient(var(--ink) 1.4px, transparent 1.6px); background-size: 10px 10px; opacity: .22; position: absolute; inset: 0; }
-.retro .tape { position: absolute; top: -12px; left: 50%; width: 72px; height: 22px; margin-left: -36px; background: rgba(255,210,63,.85); border: 1px solid rgba(43,33,24,.4); transform: rotate(-3deg); }
 .retro .hazard { height: 14px; border: var(--border); background: repeating-linear-gradient(45deg, var(--ink) 0 12px, var(--yellow) 12px 24px); }

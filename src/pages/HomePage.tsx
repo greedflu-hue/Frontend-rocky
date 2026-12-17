@@ -6,24 +6,15 @@ import { SectionHead, Segmented, Ticker } from '../features/home/HomeParts';
 import { LineCardDialog, type LineTarget } from '../features/home/LineCardDialog';
 import { ThemeTable, type HomeTheme } from '../features/home/ThemeTable';
 import { percent } from '../features/home/homeTable';
-import { featuredBrands as featured } from '../lib/featuredBrands';
+import { byFeatured, featuredBrands as featured, featuredRank } from '../lib/featuredBrands';
+import { isActiveJob } from '../lib/jobStatus';
 import { errorMessage, formatDate } from '../lib/presentation';
+import { readCache, writeCache } from '../lib/tabCache';
 
 type Overview = { brands: HomeBrand[]; model: string; max_output_tokens: number };
 type Themes = { themes: HomeTheme[]; clip_count: number; analyzed_count: number; classified_count: number; updated_at: string | null; all?: boolean };
 
-const activeStatuses = ['queued', 'running'];
 const whole = (value: number) => Math.round(value).toLocaleString('th-TH');
-// The last answer is kept for this browser tab, so a return visit paints at once and refreshes behind it.
-const cacheKey = (name: string) => `shugarvibe-home:${name}`;
-function readCache<T>(name: string): T | undefined {
-  try { return JSON.parse(sessionStorage.getItem(cacheKey(name)) ?? 'null') ?? undefined; } catch { return undefined; }
-}
-function writeCache(name: string, value: unknown) {
-  try { sessionStorage.setItem(cacheKey(name), JSON.stringify(value)); } catch { /* storage full or blocked */ }
-}
-
-const featuredRank = (name: string) => featured.indexOf(name.toLocaleLowerCase());
 
 export function HomePage() {
   const [overview, setOverview] = useState<Overview | undefined>(() => readCache<Overview>('brands'));
@@ -70,7 +61,7 @@ export function HomePage() {
   }, [themes]);
 
   // Keep brand statuses current: often while a job runs, slowly otherwise, never in a hidden tab.
-  const live = !!overview?.brands.some((brand) => activeStatuses.includes(brand.status));
+  const live = !!overview?.brands.some((brand) => isActiveJob(brand.status));
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!document.hidden) setOverviewVersion((value) => value + 1);
@@ -96,10 +87,7 @@ export function HomePage() {
 
   const query = search.trim().toLocaleLowerCase();
   const allBrands = overview?.brands ?? [];
-  const brands = [...allBrands].sort((a, b) => {
-    const ai = featuredRank(a.brand_name), bi = featuredRank(b.brand_name);
-    return (ai < 0 ? featured.length : ai) - (bi < 0 ? featured.length : bi) || a.brand_name.localeCompare(b.brand_name);
-  }).filter((brand) => {
+  const brands = [...allBrands].sort(byFeatured).filter((brand) => {
     const name = brand.brand_name.toLocaleLowerCase();
     return name.includes(query) && (showAll || !!query || featured.includes(name));
   });

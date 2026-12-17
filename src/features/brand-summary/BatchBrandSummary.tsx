@@ -2,6 +2,7 @@ import { AlertCircle, CheckCircle2, Clock3, FileText, LoaderCircle, RefreshCw, X
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, post, type BrandSummaryBrand, type BrandSummaryPreview, type BrandSummaryStatus } from '../../api';
 import { Notice } from '../../components/RetroNotice';
+import { isActiveJob } from '../../lib/jobStatus';
 import { errorMessage } from '../../lib/presentation';
 import { RockIllustration } from './RockIllustration';
 import { SummaryModelSelector } from './SummaryModelSelector';
@@ -19,7 +20,6 @@ type Check = {
 };
 type ReadyCheck = Check & { preview: BrandSummaryPreview; requestId: string };
 
-const activeStatuses = ['queued', 'running'];
 const labels: Record<string, string> = {
   queued: 'รอคิว', running: 'กำลังสรุป', complete: 'สำเร็จ', failed: 'ไม่สำเร็จ', changed: 'สถานะเปลี่ยน',
 };
@@ -71,7 +71,7 @@ function JobWatcher({ runId, brandId, job, setChecks, onAvailable }: {
         setChecks((current) => current.map((entry) => entry.brand.id === brandId && entry.job?.id === job.id
           ? { ...entry, job: latest, savedReport: !!result.saved_report, pollError: undefined } : entry));
         if (result.saved_report) onAvailable([brandId]);
-        if (!activeStatuses.includes(latest.status)) return;
+        if (!isActiveJob(latest.status)) return;
       } catch (error) {
         if (controller.signal.aborted) return;
         setChecks((current) => current.map((entry) => entry.brand.id === brandId && entry.job?.id === job.id
@@ -115,7 +115,7 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
           api<BrandSummaryPreview>(prefix + 'preview/?' + new URLSearchParams({ model }), { signal }),
           api<BrandSummaryStatus>(prefix + 'status/', { signal }),
         ]);
-        if (status.job && activeStatuses.includes(status.job.status)) {
+        if (status.job && isActiveJob(status.job.status)) {
           return { brand, phase: 'skipped', message: 'มีงานกำลังดำเนินการ', job: status.job, savedReport: !!status.saved_report };
         }
         if (status.saved_report) return { brand, phase: 'skipped', message: 'มีรายงานแล้ว', savedReport: true };
@@ -170,9 +170,9 @@ export function BatchBrandSummary({ runId, model, models, modelsError, onModelCh
   const completed = tracked.filter((item) => item.job?.status === 'complete').length;
   const failed = tracked.filter((item) => item.job?.status === 'failed').length;
   const finished = completed + failed;
-  const active = tracked.filter((item) => item.job && activeStatuses.includes(item.job.status)).length;
+  const active = tracked.filter((item) => item.job && isActiveJob(item.job.status)).length;
   return <section className="sum-embed" aria-labelledby="batch-heading">
-    {checks.map((item) => item.job && activeStatuses.includes(item.job.status) &&
+    {checks.map((item) => item.job && isActiveJob(item.job.status) &&
       <JobWatcher key={`${item.brand.id}:${item.job.id}`} runId={runId} brandId={item.brand.id}
         job={item.job} setChecks={setChecks} onAvailable={onAvailable} />)}
     <div className="sum-embed__head">

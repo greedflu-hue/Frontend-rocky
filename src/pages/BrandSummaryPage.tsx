@@ -12,6 +12,7 @@ import { RunPicker } from '../features/brand-summary/RunPicker';
 import { SavedSummaryList, SavedSummaryReport } from '../features/brand-summary/SavedSummaries';
 import { SelectedBrandReports } from '../features/brand-summary/SelectedBrandReports';
 import { selectedReportIds } from '../features/brand-summary/reportText';
+import { isActiveJob } from '../lib/jobStatus';
 import { errorMessage } from '../lib/presentation';
 import { Loading } from '../components/Loading';
 
@@ -243,7 +244,7 @@ function BrandSummaryWorkspace({ operator }: { operator: boolean }) {
   const selectedBrands = useMemo(() => brands?.filter((brand) => batchIds.includes(brand.id)) || [], [brands, batchIds]);
   const selectionMissing = !!brands && selectedBrands.length !== batchIds.length;
   const currentPreview = previewRequested && preview && preview.run_id === runId && String(preview.brand_id) === brandId && preview.model === model ? preview : undefined;
-  const activeJob = status?.job && ['queued', 'running'].includes(status.job.status);
+  const activeJob = status?.job && isActiveJob(status.job.status);
   const savedCount = brands?.filter((brand) => brand.summary_available).length;
   const clipCount = brands?.reduce((total, brand) => total + brand.clip_count, 0);
   const brandGroups = [

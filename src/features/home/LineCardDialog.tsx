@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, post } from '../../api';
 import { Select } from '../../components/Select';
 import { errorMessage, formatDate } from '../../lib/presentation';
+import { lineDeliveryLabels, type LineDeliveryStatus } from '../brand-summary/lineSharing';
 import { Segmented } from './HomeParts';
 
 /** One brand sends its own card; a list sends the table card. */
@@ -10,7 +11,7 @@ export type LineTarget = { brandId: number } | { brandIds: number[] };
 
 type Delivery = {
   id: string; recipient_key: string; recipient_label: string; message: string; updated_at: string;
-  status: 'pending' | 'accepted' | 'unknown' | 'failed'; can_retry: boolean; preview_hash: string;
+  status: LineDeliveryStatus; can_retry: boolean; preview_hash: string;
 };
 type Card = {
   title: string; subtitle: string; columns: string[]; rows: string[][]; notes: [string, string][]; footnote: string; url: string; forward?: boolean;
@@ -22,10 +23,6 @@ type Options = {
 };
 
 const endpoint = 'home/brand-insights/line/';
-const statusNames: Record<Delivery['status'], string> = {
-  pending: 'กำลังรอผล', accepted: 'LINE รับคำขอแล้ว', unknown: 'ยังยืนยันผลไม่ได้', failed: 'LINE ไม่รับคำขอ',
-};
-
 export function LineCardDialog({ target, onClose }: { target: LineTarget | null; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [options, setOptions] = useState<Options>();
@@ -128,7 +125,7 @@ export function LineCardDialog({ target, onClose }: { target: LineTarget | null;
             {options.recipients.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
           </Select>
         </label>
-        {delivery && <p className="lux-muted">{statusNames[delivery.status]} · {formatDate(delivery.updated_at)} · {delivery.message}</p>}
+        {delivery && <p className="lux-muted">{lineDeliveryLabels[delivery.status]} · {formatDate(delivery.updated_at)} · {delivery.message}</p>}
         {confirming
           ? <div className="lux-line-actions">
             <span>ส่ง{style === 'text' ? 'ข้อความ' : 'การ์ด'}นี้ถึง {selected?.label} จริงหรือไม่ อาจใช้โควตา LINE</span>
