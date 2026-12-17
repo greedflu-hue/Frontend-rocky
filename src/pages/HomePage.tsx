@@ -1,11 +1,13 @@
-import { RefreshCw, Search, Send, X } from 'lucide-react';
+import { ArrowUpRight, RefreshCw, Search, Send, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { Link } from 'react-router-dom';
+import { api, type Runs } from '../api';
 import { BrandTable, type HomeBrand } from '../features/home/BrandTable';
 import { SectionHead, Segmented, Ticker } from '../features/home/HomeParts';
 import { LineCardDialog, type LineTarget } from '../features/home/LineCardDialog';
 import { ThemeTable, type HomeTheme } from '../features/home/ThemeTable';
 import { percent } from '../features/home/homeTable';
+import { missingBrands, type MissingBrands } from '../features/home/missingBrands';
 import { byFeatured, featuredBrands as featured, featuredRank } from '../lib/featuredBrands';
 import { isActiveJob } from '../lib/jobStatus';
 import { errorMessage, formatDate } from '../lib/presentation';
@@ -19,6 +21,7 @@ const whole = (value: number) => Math.round(value).toLocaleString('th-TH');
 export function HomePage() {
   const [overview, setOverview] = useState<Overview | undefined>(() => readCache<Overview>('brands'));
   const [themes, setThemes] = useState<Themes | undefined>(() => readCache<Themes>('themes-featured'));
+  const [missing, setMissing] = useState<MissingBrands[]>([]);
   const [error, setError] = useState('');
   const [themesError, setThemesError] = useState('');
   const [overviewVersion, setOverviewVersion] = useState(0);
@@ -37,6 +40,10 @@ export function HomePage() {
       setOverview(result); writeCache('brands', result); setError(''); setUpdatedAt(new Date().toISOString());
     }).catch((failure) => { if (!controller.signal.aborted) setError(errorMessage(failure)); })
       .finally(() => { if (!controller.signal.aborted) setRefreshing(false); });
+    // Only an extra warning: when this request fails the page keeps what it last knew.
+    api<Runs>('runs/', { signal: controller.signal }).then((result) => {
+      if (!controller.signal.aborted) setMissing(missingBrands(result));
+    }).catch(() => {});
     return () => controller.abort();
   }, [overviewVersion]);
 
@@ -129,6 +136,10 @@ export function HomePage() {
             <RefreshCw size={16} aria-hidden="true" data-spin={refreshing} />
           </button>
         </div>} />
+      {missing.map((group) => <div key={group.runId} className="lux-alert" role="status">
+        <span>รอบ {formatDate(group.createdAt)} ยังไม่ได้คลิปของ {group.names.length} แบรนด์: <strong>{group.names.join(', ')}</strong></span>
+        <Link to="/runs">ดูรอบการทำงาน <ArrowUpRight size={14} aria-hidden="true" /></Link>
+      </div>)}
       {error && <div className="lux-alert" role="alert">
         <span>โหลดสรุปแบรนด์ไม่สำเร็จ: {error}{overview && ' · กำลังแสดงข้อมูลเดิม'}</span>
         <button type="button" onClick={() => setOverviewVersion((value) => value + 1)}>ลองอีกครั้ง</button>

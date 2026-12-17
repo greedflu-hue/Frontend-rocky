@@ -24,6 +24,8 @@ export interface Run {
   reports: number;
   /** Planned brands with no clips yet; the resume-missing action scrapes them into this run. */
   missing_brands: number;
+  /** Which brands those are; only the run list sends it. */
+  missing_brand_ids?: string[];
   selection: RunSelection | null;
 }
 
