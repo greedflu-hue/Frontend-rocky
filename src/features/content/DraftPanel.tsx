@@ -87,7 +87,7 @@ export function DraftPanel({ item, mine, busy, onChanged, onSubmit }: {
       <input ref={picker} type="file" multiple hidden accept="video/mp4,video/quicktime,image/jpeg,image/png,image/webp"
         onChange={(event) => { upload(event.target.files, { kind: 'draft' }); event.target.value = ''; }} />
       <div className="content-item__actions">
-        <button type="button" className="btn" disabled={off} onClick={() => picker.current?.click()}><Upload size={16} aria-hidden="true" />{working ? 'กำลังอัปโหลด…' : 'เพิ่มไฟล์ (วิดีโอ ≤ 200 MB, ภาพ)'}</button>
+        <button type="button" className="btn" disabled={off} onClick={() => picker.current?.click()}><Upload size={16} aria-hidden="true" />{working ? 'กำลังอัปโหลด…' : 'เพิ่มไฟล์ (วิดีโอ ≤ 50 MB, ภาพ)'}</button>
         <button type="button" className="btn btn--primary" disabled={off || !drafts.length || !caption.trim()}
           onClick={() => void attempt(async () => { if (caption !== item.draft_caption) await post(`content/items/${item.id}/`, { draft_caption: caption }); onSubmit(); })}>
           <Send size={16} aria-hidden="true" />ส่งดราฟต์ให้ AI ตรวจ</button>
