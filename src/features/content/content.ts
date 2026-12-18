@@ -1,0 +1,44 @@
+export const pillars = ['Awareness', 'Promotion', 'Education', 'Entertainment'] as const;
+export const formats = ['Short Video', 'Single Image', 'Carousel Image', 'Image Album'] as const;
+export const platformList = ['FB', 'IG', 'TikTok', 'X', 'YouTube'] as const;
+
+export type ContentStatus = 'draft' | 'ai_reviewing' | 'need_revision' | 'pending_lead' | 'concept_approved'
+  | 'draft_ai_reviewing' | 'draft_need_revision' | 'draft_pending_lead' | 'draft_approved' | 'posted';
+export const statusLabels: Record<ContentStatus, string> = {
+  draft: 'ร่าง', ai_reviewing: 'AI กำลังตรวจ', need_revision: 'ต้องแก้ไข',
+  pending_lead: 'รอผู้ดูแลหลักอนุมัติ', concept_approved: 'Concept อนุมัติแล้ว — รอส่งดราฟต์',
+  draft_ai_reviewing: 'AI กำลังตรวจดราฟต์', draft_need_revision: 'ดราฟต์ต้องแก้ไข',
+  draft_pending_lead: 'ดราฟต์รอผู้ดูแลหลักอนุมัติ', draft_approved: 'ดราฟต์อนุมัติแล้ว — รอโพสต์', posted: 'โพสต์แล้ว',
+};
+export const draftStatuses: ContentStatus[] = ['concept_approved', 'draft_need_revision'];
+export const isReviewing = (status: ContentStatus) => status === 'ai_reviewing' || status === 'draft_ai_reviewing';
+export type Asset = { id: number; kind: 'draft' | 'proof'; platform: string; filename: string; content_type: string; size: number };
+
+export type AiFeedback = {
+  pass?: boolean; score?: number; summary?: string; strengths?: string[]; fixes?: string[]; error?: string;
+};
+export type ContentItem = {
+  id: number; creator: string; plan_date: string; pillar: string; platforms: string[]; format: string;
+  concept_name: string; caption: string; hashtags: string; storyboard: string; remarks: string;
+  ads: boolean; ad_budget: number | null; status: ContentStatus; ai_feedback: AiFeedback;
+  lead_comment: string; decided_by: string | null; decided_at: string | null; submitted_at: string | null;
+  draft_caption: string; draft_ai_feedback: AiFeedback; draft_lead_comment: string; draft_decided_by: string | null;
+  draft_decided_at: string | null; actual_post_date: string | null; post_links: Record<string, string>; assets: Asset[];
+};
+export type Overview = {
+  reminder: { due_at: string; target_month: string; days_left: number } | null;
+  creator: boolean; owner: boolean; waiting_for_lead: number | null;
+};
+
+export const canEdit = (item: ContentItem) => item.status === 'draft' || item.status === 'need_revision';
+
+export function monthLabel(month: string) {
+  return new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' })
+    .format(new Date(month + '-15T00:00:00+07:00'));
+}
+export function shiftMonth(month: string, step: number) {
+  const [year, number] = month.split('-').map(Number);
+  const moved = new Date(Date.UTC(year, number - 1 + step, 1));
+  return `${moved.getUTCFullYear()}-${String(moved.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+export const currentMonth = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date());

@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { api, post, type User } from '../api';
+import { Alert } from '../components/Alert';
+import { FormDialog } from '../components/FormDialog';
+import { Loading } from '../components/Loading';
+import { Toast } from '../components/Toast';
+import { useConfirm } from '../components/useConfirm';
+import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, type ContentItem, type Overview } from '../features/content/content';
+import { ItemCard } from '../features/content/ItemCard';
+import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
+import { errorMessage } from '../lib/presentation';
+import '../styles/retro-library.css';
+import '../styles/content.css';
+
+export function ContentPage({ user }: { user: User }) {
+  const [month, setMonth] = useState(currentMonth);
+  const [items, setItems] = useState<ContentItem[]>();
+  const [overview, setOverview] = useState<Overview>();
+  const [persona, setPersona] = useState<{ persona: string; editable: boolean }>();
+  const [personaText, setPersonaText] = useState('');
+  const [failure, setFailure] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [form, setForm] = useState<{ item?: ContentItem } | null>(null);
+  const [rejecting, setRejecting] = useState<ContentItem | null>(null);
+  const [ask, askDialog] = useConfirm();
+  const allowed = user.operator || user.creator;
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    const [list, summary] = await Promise.all([
+      api<{ items: ContentItem[] }>(`content/items/?month=${month}`, { signal }),
+      api<Overview>('content/overview/', { signal }),
+    ]);
+    if (signal?.aborted) return;
+    setItems(list.items);
+    setOverview(summary);
+    setFailure('');
+  }, [month]);
+
+  useEffect(() => {
+    if (!allowed) return;
+    const controller = new AbortController();
+    setItems(undefined);
+    load(controller.signal).catch((reason) => { if (!controller.signal.aborted) setFailure(errorMessage(reason)); });
+    return () => controller.abort();
+  }, [allowed, load]);
+
+  useEffect(() => {
+    if (!allowed) return;
+    api<{ persona: string; editable: boolean }>('content/persona/').then((result) => { setPersona(result); setPersonaText(result.persona); }).catch(() => undefined);
+  }, [allowed]);
+
+  // The AI answers in a minute or two; look again until nothing is waiting for it.
+  const waiting = items?.some((item) => isReviewing(item.status));
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(() => { load().catch(() => undefined); }, 10000);
+    return () => window.clearInterval(timer);
+  }, [waiting, load]);
+
+  async function run(action: () => Promise<unknown>, done: string) {
+    setBusy(true);
+    setError('');
+    try { await action(); await load(); setNotice(done); return true; }
+    catch (reason) { setError(errorMessage(reason)); return false; }
+    finally { setBusy(false); }
+  }
+
+  async function save(input: ItemInput) {
+    const item = form?.item;
+    if (await run(() => item ? post(`content/items/${item.id}/`, input) : post('content/items/', input), 'บันทึกร่างแล้ว')) {
+      setForm(null);
+      setMonth(input.plan_date.slice(0, 7)); // show the month the work was saved in
+    }
+  }
+
+  const submit = (item: ContentItem) => ask({
+    title: 'ส่งให้ AI ตรวจ', confirmLabel: 'ส่งตรวจ',
+    description: `"${item.concept_name}" จะถูกส่งให้ AI ตรวจเทียบกับ Brand Persona และ Best Practice จาก KaloSight ระหว่างตรวจจะแก้ไขไม่ได้ และการตรวจมีค่าใช้จ่าย Gemini`,
+    onConfirm: () => { void run(() => post(`content/items/${item.id}/submit/`), 'ส่งให้ AI ตรวจแล้ว'); },
+  });
+  const submitDraft = (item: ContentItem) => ask({
+    title: 'ส่งดราฟต์ให้ AI ตรวจ', confirmLabel: 'ส่งตรวจ',
+    description: `ดราฟต์ของ "${item.concept_name}" (${item.assets.length} ไฟล์) จะถูกส่งให้ AI ดูและตรวจ ระหว่างตรวจจะเพิ่มหรือลบไฟล์ไม่ได้ และมีค่าใช้จ่าย Gemini ตามขนาดวิดีโอ`,
+    onConfirm: () => { void run(() => post(`content/items/${item.id}/draft-submit/`), 'ส่งดราฟต์ให้ AI ตรวจแล้ว'); },
+  });
+  const remove = (item: ContentItem) => ask({
+    title: 'ลบร่างนี้', confirmLabel: 'ลบร่าง', description: `ลบ "${item.concept_name || 'ร่างที่ยังไม่ตั้งชื่อ'}" ถาวร กู้คืนไม่ได้`,
+    onConfirm: () => { void run(() => api(`content/items/${item.id}/`, { method: 'DELETE' }), 'ลบร่างแล้ว'); },
+  });
+  const approve = (item: ContentItem) => ask({
+    title: item.status === 'draft_pending_lead' ? 'อนุมัติดราฟต์' : 'อนุมัติ concept', confirmLabel: 'อนุมัติ',
+    description: item.status === 'draft_pending_lead'
+      ? `ดราฟต์ "${item.concept_name}" ของ ${item.creator} จะอนุมัติ และไฟล์ดราฟต์จะถูกลบออกจากที่เก็บ แล้วให้ creator แนบหลักฐานการโพสต์`
+      : `"${item.concept_name}" ของ ${item.creator} จะเป็น Concept อนุมัติแล้ว`,
+    onConfirm: () => { void run(() => post(`content/items/${item.id}/decision/`, { approve: true }), 'อนุมัติแล้ว'); },
+  });
+  async function reject(form: HTMLFormElement) {
+    const comment = String(new FormData(form).get('comment') ?? '').trim();
+    if (!comment) return setError('เขียนเหตุผลให้ creator ก่อนส่งกลับ');
+    if (rejecting && await run(() => post(`content/items/${rejecting.id}/decision/`, { approve: false, comment }), 'ส่งกลับให้ creator แล้ว')) setRejecting(null);
+  }
+  async function savePersona() {
+    setBusy(true);
+    setError('');
+    try { setPersona(await post('content/persona/', { persona: personaText })); setNotice('บันทึก Persona แล้ว'); }
+    catch (reason) { setError(errorMessage(reason)); }
+    finally { setBusy(false); }
+  }
+
+  const reminder = overview?.reminder;
+  const counts = items?.reduce<Record<string, number>>((all, item) => ({ ...all, [item.status]: (all[item.status] ?? 0) + 1 }), {}) ?? {};
+  return <div className="home-wrap run-page content">
+    <header className="library-head">
+      <div className="library-head__copy">
+        <h1>ปฏิทินคอนเทนต์</h1>
+        <p>วางแผนโพสต์ของเดือนถัดไป ส่งให้ AI ตรวจ แล้วรอผู้ดูแลหลักอนุมัติ</p>
+      </div>
+      {allowed && <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => { setError(''); setForm({}); }}>
+        <Plus size={16} aria-hidden="true" />เพิ่มงาน</button>}
+    </header>
+    {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
+      {reminder && <p className="content-reminder" role="status">ส่ง Content Calendar และ Concept ของเดือน {monthLabel(reminder.target_month)} ภายในวันที่ 25 เวลา 12:00 น.
+        {reminder.days_left > 0 ? ` เหลืออีก ${reminder.days_left} วัน` : ' วันนี้เป็นวันสุดท้าย'}</p>}
+      {!!overview?.waiting_for_lead && <p className="content-reminder" role="status">มี {overview.waiting_for_lead} งานรอคุณอนุมัติ</p>}
+      {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
+        <button type="button" className="btn" onClick={() => { setFailure(''); load().catch((reason) => setFailure(errorMessage(reason))); }}>ลองอีกครั้ง</button></div>}
+      {error && !form && !rejecting && <Alert>{error}</Alert>}
+      <div className="content-month">
+        <button type="button" className="btn" aria-label="เดือนก่อนหน้า" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} aria-hidden="true" /></button>
+        <h2>{monthLabel(month)}</h2>
+        <button type="button" className="btn" aria-label="เดือนถัดไป" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} aria-hidden="true" /></button>
+        <p>{Object.entries(counts).map(([status, count]) => `${statusLabels[status as keyof typeof statusLabels]} ${count}`).join(' · ')}</p>
+      </div>
+      {!items && !failure && <Loading label="กำลังโหลดงานของเดือนนี้" />}
+      {items && !items.length && <p className="content__empty">ยังไม่มีงานในเดือนนี้ กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก</p>}
+      {!!items?.length && <ul className="content-list">{items.map((item) => <ItemCard key={item.id} item={item} busy={busy} onChanged={() => load()} onDraftSubmit={() => submitDraft(item)}
+        mine={item.creator === user.username} owner={!!overview?.owner} showCreator={user.operator}
+        onEdit={() => { setError(''); setForm({ item }); }} onSubmit={() => submit(item)} onDelete={() => remove(item)}
+        onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />)}</ul>}
+      {persona && <details className="content-persona">
+        <summary>Brand Persona ที่ AI ใช้ตรวจ</summary>
+        <textarea className="textarea" rows={8} readOnly={!persona.editable} value={personaText} maxLength={12000}
+          aria-label="Brand Persona" onChange={(event) => setPersonaText(event.target.value)} />
+        {persona.editable ? <button type="button" className="btn btn--primary" disabled={busy || personaText === persona.persona} onClick={() => void savePersona()}>บันทึก Persona</button>
+          : <p>เฉพาะผู้ดูแลหลักที่แก้ได้</p>}
+      </details>}
+    </>}
+    {form && <ItemFormDialog item={form.item} month={month} busy={busy} error={error} onClose={() => setForm(null)} onSave={(input) => void save(input)} />}
+    {rejecting && <FormDialog title="ส่งกลับให้แก้" submitLabel="ส่งกลับ" busyLabel="กำลังส่ง…" busy={busy} onClose={() => setRejecting(null)} onSubmit={(element) => void reject(element)}>
+      <div className="sv-form__field"><label htmlFor="content-comment">เหตุผลที่ส่งกลับ ({rejecting.creator} จะเห็นข้อความนี้)</label>
+        <textarea id="content-comment" name="comment" className="textarea" rows={4} maxLength={2000} /></div>
+      {error && <p role="alert" className="content-error">{error}</p>}
+    </FormDialog>}
+    {askDialog}
+    <Toast message={notice} onClose={() => setNotice('')} />
+  </div>;
+}

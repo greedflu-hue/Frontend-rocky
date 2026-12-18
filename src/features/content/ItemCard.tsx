@@ -1,0 +1,54 @@
+import { Check, Pencil, Send, Trash2, X } from 'lucide-react';
+import { formatDate, formatDay } from '../../lib/presentation';
+import { canEdit, statusLabels, type AiFeedback, type ContentItem } from './content';
+import { DraftPanel } from './DraftPanel';
+
+function Review({ feedback, label = '' }: { feedback: AiFeedback; label?: string }) {
+  if (feedback.error) return <section className="content-review" data-tone="error"><h3>AI ตรวจ{label}ไม่สำเร็จ</h3><p>{feedback.error}</p></section>;
+  if (feedback.score === undefined) return null;
+  return <section className="content-review" data-tone={feedback.pass ? 'pass' : 'miss'}>
+    <h3>ผลตรวจ{label}จาก AI <b>{feedback.score}/100</b> · {feedback.pass ? 'ผ่าน' : 'ยังไม่ผ่าน'}</h3>
+    <p>{feedback.summary}</p>
+    {!!feedback.strengths?.length && <><h4>ทำได้ดี</h4><ul>{feedback.strengths.map((line) => <li key={line}>{line}</li>)}</ul></>}
+    {!!feedback.fixes?.length && <><h4>ควรแก้</h4><ul>{feedback.fixes.map((line) => <li key={line}>{line}</li>)}</ul></>}
+  </section>;
+}
+
+export function ItemCard({ item, mine, owner, showCreator, busy, onChanged, onDraftSubmit, onEdit, onSubmit, onDelete, onApprove, onReject }: {
+  item: ContentItem; mine: boolean; owner: boolean; showCreator: boolean; busy: boolean;
+  onChanged: () => Promise<unknown>; onDraftSubmit: () => void;
+  onEdit: () => void; onSubmit: () => void; onDelete: () => void; onApprove: () => void; onReject: () => void;
+}) {
+  const editable = mine && canEdit(item);
+  return <li className="content-item" data-status={item.status}>
+    <details>
+      <summary>
+        <span className="content-item__date">{formatDay(item.plan_date)}</span>
+        <span className="content-item__name"><b>{item.concept_name || 'ยังไม่ตั้งชื่อ concept'}</b>
+          <small>{[item.format, item.pillar, item.platforms.join(' · '), showCreator ? item.creator : ''].filter(Boolean).join(' · ') || 'ยังไม่กรอกรายละเอียด'}</small></span>
+        <span className="content-status" data-state={item.status}>{statusLabels[item.status]}</span>
+      </summary>
+      <div className="content-item__body">
+        {item.lead_comment && <p className="content-lead"><b>{item.decided_by}</b> {item.status === 'need_revision' ? 'ส่งกลับ' : 'อนุมัติ'}
+          {item.decided_at && ` (${formatDate(item.decided_at)})`}: {item.lead_comment}</p>}
+        <Review feedback={item.ai_feedback} label={['draft', 'ai_reviewing', 'need_revision', 'pending_lead'].includes(item.status) ? '' : ' concept '} />
+        <dl>
+          <dt>แคปชัน</dt><dd>{item.caption || '-'}</dd>
+          <dt>แฮชแท็ก</dt><dd>{item.hashtags || '-'}</dd>
+          <dt>Story Board</dt><dd>{item.storyboard || '-'}</dd>
+          {item.remarks && <><dt>Remarks</dt><dd>{item.remarks}</dd></>}
+          <dt>Ads</dt><dd>{item.ads ? `ยิง Ads${item.ad_budget === null ? '' : ` งบ ${item.ad_budget.toLocaleString('th-TH')} บาท`}` : 'ไม่ยิง'}</dd>
+        </dl>
+        <DraftPanel item={item} mine={mine} busy={busy} onChanged={onChanged} onSubmit={onDraftSubmit} />
+        <div className="content-item__actions">
+          {editable && <button type="button" className="btn" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />แก้ไข</button>}
+          {mine && item.status === 'draft' && <button type="button" className="btn" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" />ลบร่าง</button>}
+          {editable && <button type="button" className="btn btn--primary" disabled={busy} onClick={onSubmit}><Send size={16} aria-hidden="true" />ส่งให้ AI ตรวจ</button>}
+          {owner && (item.status === 'pending_lead' || item.status === 'draft_pending_lead') && <>
+            <button type="button" className="btn" disabled={busy} onClick={onReject}><X size={16} aria-hidden="true" />ส่งกลับให้แก้</button>
+            <button type="button" className="btn btn--primary" disabled={busy} onClick={onApprove}><Check size={16} aria-hidden="true" />อนุมัติ</button></>}
+        </div>
+      </div>
+    </details>
+  </li>;
+}

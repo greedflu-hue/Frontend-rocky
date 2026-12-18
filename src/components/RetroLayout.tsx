@@ -21,6 +21,8 @@ const tools = [
   ['/runs', 'รอบการทำงาน', 'ดึงข้อมูลและดูประวัติแต่ละรอบ'], ['/brand-summary', 'สรุปแบรนด์', 'สร้างรายงานสรุปทีละแบรนด์'],
   ['/brand-comparisons', 'บทวิเคราะห์รวม', 'เทียบหลายแบรนด์ด้วย AI'], ['/tracking', 'ติดตามคลิป', 'ติดตามยอดคลิปที่ลงแล้ว'],
 ] as const;
+/** The content calendar is for the content team and operators only. */
+const contentTool = ['/content', 'ปฏิทินคอนเทนต์', 'วางแผนโพสต์และส่งให้ AI ตรวจ'] as const;
 
 export function RetroLayout({ user, onLogout, error, children }: {
   user: User;
@@ -32,6 +34,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
   const navigationType = useNavigationType();
   const [scrolled, setScrolled] = useState(false);
   const nav = useRef<HTMLElement>(null);
+  const shownTools: ReadonlyArray<readonly [string, string, string]> = user.operator || user.creator ? [...tools, contentTool] : tools;
   const pill = useRef<HTMLSpanElement>(null);
 
   // A page opened from a link starts at the top; back and forward keep the browser's own position.
@@ -65,7 +68,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
 
   useEffect(() => {
     const base = document.title;
-    const page = [...navigation, ...tools, ['/members', 'จัดการสมาชิก']].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
+    const page = [...navigation, ...shownTools, ['/members', 'จัดการสมาชิก']].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
     if (page) document.title = `${page[1]} · ShugarVibe Sight`;
     return () => { document.title = base; };
   }, [pathname]);
@@ -98,7 +101,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
         {navigation.map(([path, label]) => <NavLink key={path} to={path} end={path === '/'}
           onMouseEnter={(event) => moveTo(event.currentTarget)} onFocus={(event) => moveTo(event.currentTarget)}
           onBlur={() => settle()}>{label}</NavLink>)}
-        <ToolsMenu pathname={pathname} onHover={moveTo} onLeave={() => settle()} />
+        <ToolsMenu tools={shownTools} pathname={pathname} onHover={moveTo} onLeave={() => settle()} />
       </nav></ScrollHint>
     </header>
     <main id="home-main" key={pathname} className="page-enter">
@@ -115,8 +118,8 @@ export function RetroLayout({ user, onLogout, error, children }: {
 
 
 /** "เครื่องมือ" button with a dropdown; the menu is fixed-positioned so the scrolling nav bar cannot clip it. */
-function ToolsMenu({ pathname, onHover, onLeave }: {
-  pathname: string; onHover: (target: Element) => void; onLeave: () => void;
+function ToolsMenu({ tools, pathname, onHover, onLeave }: {
+  tools: ReadonlyArray<readonly [string, string, string]>; pathname: string; onHover: (target: Element) => void; onLeave: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState({ top: 0, left: 0 });

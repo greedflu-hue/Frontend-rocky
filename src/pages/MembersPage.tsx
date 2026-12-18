@@ -12,13 +12,13 @@ import '../styles/retro-library.css';
 import '../styles/members.css';
 
 type Member = {
-  id: number; username: string; role: 'owner' | 'operator' | 'member'; status: 'active' | 'pending' | 'closed';
+  id: number; username: string; role: 'owner' | 'operator' | 'creator' | 'member'; status: 'active' | 'pending' | 'closed';
   joined_at: string; last_login: string | null; you: boolean; editable: boolean;
 };
-type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset';
+type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset' | 'makeCreator' | 'removeCreator';
 type Pending = { change: Change; member: Member };
 
-const roles = { owner: 'ผู้ดูแลหลัก', operator: 'ผู้ดูแล', member: 'สมาชิก' };
+const roles = { owner: 'ผู้ดูแลหลัก', operator: 'ผู้ดูแล', creator: 'Creator', member: 'สมาชิก' };
 
 const changes: Record<Change, { label: string; done: string; body?: object; ask?: { title: string; text: string } }> = {
   approve: { label: 'อนุมัติ', done: 'เข้าใช้งานได้แล้ว', body: { active: true } },
@@ -28,6 +28,9 @@ const changes: Record<Change, { label: string; done: string; body?: object; ask?
     ask: { title: 'ให้สิทธิ์ผู้ดูแลแก่', text: 'ผู้ดูแลสั่งดึงข้อมูล สร้างรายงาน ส่ง LINE และจัดการสมาชิกได้' } },
   demote: { label: 'ถอนสิทธิ์ผู้ดูแล', done: 'เป็นสมาชิกทั่วไปแล้ว', body: { operator: false },
     ask: { title: 'ถอนสิทธิ์ผู้ดูแลของ', text: 'ยังดูข้อมูลได้ตามเดิม แต่สั่งงานและจัดการสมาชิกไม่ได้' } },
+  makeCreator: { label: 'ตั้งเป็น Creator', done: 'เป็น Creator แล้ว', body: { creator: true },
+    ask: { title: 'ตั้งเป็น Creator ให้', text: 'ใช้หน้าปฏิทินคอนเทนต์ วางแผนและส่งงานให้ AI ตรวจได้ เห็นเฉพาะงานของตัวเอง' } },
+  removeCreator: { label: 'ถอนสิทธิ์ Creator', done: 'เป็นสมาชิกทั่วไปแล้ว', body: { creator: false } },
   close: { label: 'ปิดบัญชี', done: 'ถูกปิดบัญชีแล้ว', body: { active: false },
     ask: { title: 'ปิดบัญชี', text: 'จะถูกออกจากระบบทันทีและเข้าใช้งานไม่ได้ งานที่เคยทำไว้ยังอยู่ครบ และเปิดบัญชีใหม่ได้ภายหลัง' } },
   reopen: { label: 'เปิดบัญชีอีกครั้ง', done: 'เข้าใช้งานได้แล้วในสิทธิ์สมาชิก', body: { active: true } },
@@ -171,7 +174,8 @@ function ManageMenu({ member, busy, onChoose }: { member: Member; busy: boolean;
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   useMenu(open, () => setOpen(false), button, menu);
-  const items: Change[] = [...(member.role === 'owner' ? [] : [member.role === 'operator' ? 'demote' as const : 'promote' as const]), 'reset', 'close'];
+  const items: Change[] = [...(member.role === 'owner' ? [] : [member.role === 'operator' ? 'demote' as const : 'promote' as const]),
+    ...(member.role === 'member' ? ['makeCreator' as const] : member.role === 'creator' ? ['removeCreator' as const] : []), 'reset', 'close'];
   return <div className="sv-account">
     <button ref={button} type="button" className="btn" disabled={busy} aria-label={`จัดการ ${member.username}`} aria-haspopup="menu" aria-expanded={open}
       onClick={() => setOpen((value) => !value)}>จัดการ<ChevronDown size={14} aria-hidden="true" /></button>

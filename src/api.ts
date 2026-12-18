@@ -1,6 +1,8 @@
 export interface User {
   username: string;
   operator: boolean;
+  owner: boolean;
+  creator: boolean;
 }
 
 
