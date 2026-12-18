@@ -144,6 +144,8 @@ export interface Product {
   date_label: string;
   selling_points: string[];
   attributes: Record<string, string>;
+  /** Set when the figures come from an earlier round than the clip's. */
+  run_date?: string;
 }
 
 export interface Observation {
