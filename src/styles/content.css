@@ -112,3 +112,9 @@
 .content-calendar > b:nth-of-type(7) { border-top-right-radius: 11px; }
 .content-calendar > div:nth-child(7n+1):nth-last-child(-n+7) { border-bottom-left-radius: 11px; }
 .content-calendar > div:nth-child(7n):last-child { border-bottom-right-radius: 11px; }
+.content-calendar > div > button.content-calendar__add { position: absolute; inset: 0; display: flex; align-items: flex-start; justify-content: flex-end; width: 100%; margin: 0; padding: 6px 8px; border: 0; border-radius: inherit; background: none; color: var(--sv-red); font-size: 1.125rem; }
+.content-calendar__add::after { content: "+"; opacity: 0; transition: opacity .15s var(--sv-ease); }
+.content-calendar > div > button.content-calendar__add:hover { background: var(--sv-hover); }
+.content-calendar__add:is(:hover, :focus-visible)::after { opacity: 1; }
+.content-calendar > div > span { position: relative; pointer-events: none; }
+.content-calendar > div > button[data-col] { position: relative; }

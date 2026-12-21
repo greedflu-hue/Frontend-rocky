@@ -11,8 +11,8 @@ export type ItemInput = {
 
 const text = (form: HTMLFormElement, name: string) => String(new FormData(form).get(name) ?? '').trim();
 
-export function ItemFormDialog({ item, month, busy, error, onClose, onSave }: {
-  item?: ContentItem; month: string; busy: boolean; error: string; onClose: () => void; onSave: (input: ItemInput) => void;
+export function ItemFormDialog({ item, date, month, busy, error, onClose, onSave }: {
+  item?: ContentItem; date?: string; month: string; busy: boolean; error: string; onClose: () => void; onSave: (input: ItemInput) => void;
 }) {
   const [pillar, setPillar] = useState(item?.pillar ?? '');
   const [format, setFormat] = useState(item?.format ?? '');
@@ -38,7 +38,7 @@ export function ItemFormDialog({ item, month, busy, error, onClose, onSave }: {
   return <FormDialog title={item ? 'แก้ไขงาน' : 'เพิ่มงานในปฏิทิน'} submitLabel="บันทึกร่าง" busyLabel="กำลังบันทึก…"
     busy={busy} onClose={onClose} onSubmit={save}>
     <div className="sv-form__field"><label htmlFor="content-date">วันที่โพสต์</label>
-      <input id="content-date" name="plan_date" type="date" className="input" defaultValue={item?.plan_date ?? `${month}-01`} /></div>
+      <input id="content-date" name="plan_date" type="date" className="input" defaultValue={item?.plan_date ?? date ?? `${month}-01`} /></div>
     <div className="sv-form__field"><label htmlFor="content-pillar">Content Pillar</label>
       <Select id="content-pillar" value={pillar} onChange={(event) => setPillar(event.target.value)}>
         <option value="">เลือก 1 ข้อ</option>{pillars.map((name) => <option key={name} value={name}>{name}</option>)}</Select></div>

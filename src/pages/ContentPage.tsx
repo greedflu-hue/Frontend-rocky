@@ -28,7 +28,7 @@ export function ContentPage({ user }: { user: User }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [form, setForm] = useState<{ item?: ContentItem } | null>(null);
+  const [form, setForm] = useState<{ item?: ContentItem; date?: string } | null>(null);
   const [rejecting, setRejecting] = useState<ContentItem | null>(null);
   const [ask, askDialog] = useConfirm();
   const allowed = user.operator || user.creator;
@@ -155,7 +155,7 @@ export function ContentPage({ user }: { user: User }) {
       {items && <>
         {view === 'list' && <ul className="content-list">{items.map((item) => card(item))}</ul>}
         {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}
-        {view === 'calendar' && <Calendar month={month} items={items} selected={selected} onSelect={select} />}
+        {view === 'calendar' && <Calendar month={month} items={items} selected={selected} onSelect={select} onAdd={(date) => { setError(''); setForm({ date }); }} />}
         {view !== 'list' && picked && <section id="content-picked" className="content-picked" aria-label="รายละเอียดงาน">
           <button type="button" className="btn" onClick={() => setSelected(undefined)}><X size={16} aria-hidden="true" />ปิดรายละเอียด</button>
           <ul className="content-list">{card(picked, true)}</ul>
@@ -169,7 +169,7 @@ export function ContentPage({ user }: { user: User }) {
           : <p>เฉพาะผู้ดูแลหลักที่แก้ได้</p>}
       </details>}
     </>}
-    {form && <ItemFormDialog item={form.item} month={month} busy={busy} error={error} onClose={() => setForm(null)} onSave={(input) => void save(input)} />}
+    {form && <ItemFormDialog item={form.item} date={form.date} month={month} busy={busy} error={error} onClose={() => setForm(null)} onSave={(input) => void save(input)} />}
     {rejecting && <FormDialog title="ส่งกลับให้แก้" submitLabel="ส่งกลับ" busyLabel="กำลังส่ง…" busy={busy} onClose={() => setRejecting(null)} onSubmit={(element) => void reject(element)}>
       <div className="sv-form__field"><label htmlFor="content-comment">เหตุผลที่ส่งกลับ ({rejecting.creator} จะเห็นข้อความนี้)</label>
         <textarea id="content-comment" name="comment" className="textarea" rows={4} maxLength={2000} /></div>

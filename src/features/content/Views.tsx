@@ -31,7 +31,7 @@ export function Board({ items, selected, onSelect, owner, busy, onApprove }: Pro
 
 const columnOf = (item: ContentItem) => boardColumns.findIndex((column) => column.statuses.includes(item.status));
 
-export function Calendar({ month, items, selected, onSelect }: Props & { month: string }) {
+export function Calendar({ month, items, selected, onSelect, onAdd }: Props & { month: string; onAdd: (date: string) => void }) {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
   return <><ul className="content-key">{boardColumns.map((column, index) => <li key={column.title} data-col={index}>{column.title}</li>)}</ul>
   <div className="content-calendar">
@@ -39,7 +39,8 @@ export function Calendar({ month, items, selected, onSelect }: Props & { month: 
     {monthDays(month).map((date, index) => {
       const day = date ? items.filter((item) => item.plan_date === date) : [];
       return <div key={date ?? `pad-${index}`} data-empty={!date || undefined} data-today={date === today || undefined} data-weekend={index % 7 > 4 || undefined} data-end={index % 7 > 3 || undefined}>
-        {date && <><span>{Number(date.slice(8))}</span>
+        {date && <><button type="button" className="content-calendar__add" aria-label={`เพิ่มงานวันที่ ${formatDay(date)}`} onClick={() => onAdd(date)} />
+          <span>{Number(date.slice(8))}</span>
           {day.map((item) => <button key={item.id} type="button" data-col={columnOf(item)} aria-pressed={item.id === selected}
             aria-label={`${item.concept_name || 'ยังไม่ตั้งชื่อ'} · ${statusLabels[item.status]}`} onClick={() => onSelect(item)}>{item.concept_name || 'ยังไม่ตั้งชื่อ'}</button>)}</>}
         {!!day.length && <ul className="content-peek">{day.map((item) => <li key={item.id} data-col={columnOf(item)}>
