@@ -4,6 +4,7 @@ import { ScrollHint } from './ScrollHint';
 import { ArrowUp, ChevronDown } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom';
 import type { User } from '../api';
+import { SiteReminder } from '../features/content/Reminder';
 import { glide } from '../lib/motion';
 import { useMenu } from '../lib/useMenu';
 import '../styles/retro-theme.css';
@@ -106,6 +107,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
     </header>
     <main id="home-main" key={pathname} className="page-enter">
       {error && <div className="home-wrap home-alert"><div className="alert alert--error" role="alert">{error}</div></div>}
+      {user.creator && pathname !== '/content' && <SiteReminder />}
       {children}
     </main>
     <footer className="home-note">

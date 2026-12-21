@@ -7,13 +7,21 @@ const source = await readFile(new URL('../src/features/content/content.ts', impo
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { stepsDone, monthDays, boardColumns, statusLabels } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { stepsDone, monthDays, boardColumns, statusLabels, reminderText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('the track moves with the workflow and counts proofs', () => {
   const at = (status, proofs = 0) => stepsDone({ status, assets: Array(proofs).fill({ kind: 'proof' }) });
   assert.deepEqual(['draft', 'pending_lead', 'concept_approved', 'draft_need_revision', 'draft_pending_lead', 'posted'].map((s) => at(s)), [0, 0, 1, 1, 2, 5]);
   assert.equal(at('draft_approved', 4), 3);
   assert.equal(at('draft_approved', 5), 4);
+});
+
+test('each reminder day says what the brief asks for', () => {
+  const title = (days_left) => reminderText({ target_month: '2027-01', days_left }).title;
+  assert.match(title(5), /^กำหนดส่ง Content Calendar \+ Concept ของเดือนมกราคม 2570/);
+  assert.equal(title(4), title(5));
+  assert.deepEqual([3, 2, 1].map(title), [3, 2, 1].map((days) => `เหลือเวลาอีก ${days} วัน ถึงกำหนดส่งงาน`));
+  assert.equal(title(0), 'วันนี้ถึงกำหนดส่งงาน ก่อนเวลา 12.00 น.');
 });
 
 test('every status has exactly one board column', () => {

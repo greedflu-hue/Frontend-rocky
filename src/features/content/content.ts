@@ -45,6 +45,13 @@ export function shiftMonth(month: string, step: number) {
   const moved = new Date(Date.UTC(year, number - 1 + step, 1));
   return `${moved.getUTCFullYear()}-${String(moved.getUTCMonth() + 1).padStart(2, '0')}`;
 }
+/** The wording of each day in the Brief & Flow table: 20, 22, 23, 24 and the morning of the 25th. The 21st keeps the first notice. */
+export function reminderText({ target_month, days_left }: NonNullable<Overview['reminder']>) {
+  const work = `Content Calendar + Concept ของเดือน${monthLabel(target_month)}`;
+  if (days_left > 3) return { title: `กำหนดส่ง ${work}`, detail: 'ส่งภายในวันที่ 25 เวลา 12.00 น.' };
+  if (days_left > 0) return { title: `เหลือเวลาอีก ${days_left} วัน ถึงกำหนดส่งงาน`, detail: `${work} ส่งภายในวันที่ 25 เวลา 12.00 น.` };
+  return { title: 'วันนี้ถึงกำหนดส่งงาน ก่อนเวลา 12.00 น.', detail: work };
+}
 export const currentMonth = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date());
 
 export const steps = ['concept ผ่าน', 'ส่งดราฟต์ผ่าน AI', 'ดราฟต์อนุมัติ', 'แนบหลักฐานครบ', 'โพสต์แล้ว'] as const;

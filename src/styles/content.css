@@ -107,6 +107,10 @@
 .content-picked .content-list { width: 100%; }
 @media (max-width: 900px) { .content-board { grid-template-columns: minmax(0, 1fr); } .content-board section { min-height: 0; } .content-board section:not(:has(li)) h3 { margin-bottom: 4px; color: var(--sv-ink-2); } }
 @media (max-width: 640px) { .content-views { width: 100%; margin-left: 0; } .content-views .btn { flex: 1; } .content-calendar > div { min-height: 56px; padding: 2px; } .content-calendar button { display: block; padding: 2px; white-space: nowrap; text-overflow: ellipsis; } }
+div.content-reminder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+div.content-reminder p { margin: 0; }
+div.content-reminder small { display: block; margin-top: 2px; color: var(--sv-ink-2); font-size: .9375rem; font-weight: 400; }
+.content-reminder[data-last] { border-color: var(--sv-red); background: var(--sv-hover); }
 .content-reminder + .content-month { margin-top: 16px; }
 .content-calendar > b:first-of-type { border-top-left-radius: 11px; }
 .content-calendar > b:nth-of-type(7) { border-top-right-radius: 11px; }

@@ -9,6 +9,7 @@ import { useConfirm } from '../components/useConfirm';
 import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, type ContentItem, type Overview } from '../features/content/content';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
+import { Reminder } from '../features/content/Reminder';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-library.css';
@@ -136,8 +137,7 @@ export function ContentPage({ user }: { user: User }) {
         <Plus size={16} aria-hidden="true" />เพิ่มงาน</button>}
     </header>
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
-      {reminder && <p className="content-reminder" role="status">ส่ง Content Calendar และ Concept ของเดือน {monthLabel(reminder.target_month)} ภายในวันที่ 25 เวลา 12:00 น.
-        {reminder.days_left > 0 ? ` เหลืออีก ${reminder.days_left} วัน` : ' วันนี้เป็นวันสุดท้าย'}</p>}
+      {reminder && <Reminder reminder={reminder} />}
       {!!overview?.waiting_for_lead && <p className="content-reminder" role="status">มี {overview.waiting_for_lead} งานรอคุณอนุมัติ</p>}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
         <button type="button" className="btn" onClick={() => { setFailure(''); load().catch((reason) => setFailure(errorMessage(reason))); }}>ลองอีกครั้ง</button></div>}
