@@ -12,6 +12,7 @@ import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
 import { Notices, Reminder, WaitingForLead } from '../features/content/Reminder';
+import { ScheduleSettings } from '../features/content/ScheduleSettings';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-library.css';
@@ -176,6 +177,7 @@ export function ContentPage({ user }: { user: User }) {
           <ul className="content-list">{card(picked, true)}</ul>
         </section>}
       </>}
+      {user.operator && <ScheduleSettings onSaved={() => { setNotice('บันทึกวันเตือนแล้ว'); load().catch(() => undefined); }} />}
       {persona && <details className="content-persona">
         <summary>Brand Persona ที่ AI ใช้ตรวจ</summary>
         <textarea className="textarea" rows={8} readOnly={!persona.editable} value={personaText} maxLength={12000}

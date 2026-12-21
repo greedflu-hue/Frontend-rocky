@@ -128,3 +128,7 @@ div.content-reminder small { display: block; margin-top: 2px; color: var(--sv-in
 .content-sent summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .content-sent ul { display: grid; gap: 12px; max-height: 200px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .content-sent small { display: block; color: var(--sv-ink-2); font-size: .875rem; overflow-wrap: anywhere; }
+.content-schedule { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 12px 0; }
+.content-schedule .sv-form__field { width: 160px; }
+.workspace-theme .content-schedule .sv-select { width: 100%; min-width: 0; }
+.workspace-theme .content-schedule :is(.sv-select > button, .input) { height: 53px; }

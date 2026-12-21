@@ -17,11 +17,13 @@ test('the track moves with the workflow and counts proofs', () => {
 });
 
 test('each reminder day says what the brief asks for', () => {
-  const title = (days_left) => reminderText({ target_month: '2027-01', days_left }).title;
+  const due_at = '2026-12-25T12:00:00+07:00';
+  const title = (days_left) => reminderText({ due_at, target_month: '2027-01', days_left }).title;
   assert.match(title(5), /^กำหนดส่ง Content Calendar \+ Concept ของเดือนมกราคม 2570/);
   assert.equal(title(4), title(5));
   assert.deepEqual([3, 2, 1].map(title), [3, 2, 1].map((days) => `เหลือเวลาอีก ${days} วัน ถึงกำหนดส่งงาน`));
   assert.equal(title(0), 'วันนี้ถึงกำหนดส่งงาน ก่อนเวลา 12.00 น.');
+  assert.equal(reminderText({ due_at: '2026-12-05T00:05:00+07:00', target_month: '2027-01', days_left: 4 }).detail, 'ส่งภายในวันที่ 5 เวลา 00.05 น.');
 });
 
 test('every status has exactly one board column', () => {
