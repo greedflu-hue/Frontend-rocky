@@ -7,11 +7,11 @@ import { FormDialog } from '../components/FormDialog';
 import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
 import { useConfirm } from '../components/useConfirm';
-import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, type ContentItem, type Overview } from '../features/content/content';
+import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, straightToLead, type ContentItem, type Overview } from '../features/content/content';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
-import { Notices, Reminder, WaitingForLead } from '../features/content/Reminder';
+import { Notices, Reminder, ResultsDue, WaitingForLead } from '../features/content/Reminder';
 import { ScheduleSettings } from '../features/content/ScheduleSettings';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
@@ -99,12 +99,17 @@ export function ContentPage({ user }: { user: User }) {
     }
   }
 
-  const submit = (item: ContentItem) => ask({
+  const askLead = (item: ContentItem, path: string) => ask({
+    title: 'ส่งให้ผู้ดูแลหลัก', confirmLabel: 'ส่ง',
+    description: `"${item.concept_name}" จะถูกส่งกลับไปให้ผู้ดูแลหลักดูโดยไม่ผ่าน AI ระหว่างรอจะแก้ไขไม่ได้`,
+    onConfirm: () => { void run(() => post(`content/items/${item.id}/${path}/`), 'ส่งให้ผู้ดูแลหลักแล้ว'); },
+  });
+  const submit = (item: ContentItem) => straightToLead(item, overview?.revise_to_lead) ? askLead(item, 'submit') : ask({
     title: 'ส่งให้ AI ตรวจ', confirmLabel: 'ส่งตรวจ',
     description: `"${item.concept_name}" จะถูกส่งให้ AI ตรวจเทียบกับ Brand Persona และ Best Practice จาก KaloSight ระหว่างตรวจจะแก้ไขไม่ได้ และการตรวจมีค่าใช้จ่าย Gemini`,
     onConfirm: () => { void run(() => post(`content/items/${item.id}/submit/`), 'ส่งให้ AI ตรวจแล้ว'); },
   });
-  const submitDraft = (item: ContentItem) => ask({
+  const submitDraft = (item: ContentItem) => straightToLead(item, overview?.revise_to_lead) ? askLead(item, 'draft-submit') : ask({
     title: 'ส่งดราฟต์ให้ AI ตรวจ', confirmLabel: 'ส่งตรวจ',
     description: `ดราฟต์ของ "${item.concept_name}" (${item.assets.length} ไฟล์) จะถูกส่งให้ AI ดูและตรวจ ระหว่างตรวจจะเพิ่มหรือลบไฟล์ไม่ได้ และมีค่าใช้จ่าย Gemini ตามขนาดวิดีโอ`,
     onConfirm: () => { void run(() => post(`content/items/${item.id}/draft-submit/`), 'ส่งดราฟต์ให้ AI ตรวจแล้ว'); },
@@ -134,7 +139,7 @@ export function ContentPage({ user }: { user: User }) {
   }
 
   const card = (item: ContentItem, open?: boolean) => <ItemCard key={item.id} item={item} open={open} busy={busy} onChanged={() => load()} onDraftSubmit={() => submitDraft(item)}
-    mine={item.creator === user.username} owner={!!overview?.owner} showCreator={user.operator}
+    mine={item.creator === user.username} owner={!!overview?.owner} direct={straightToLead(item, overview?.revise_to_lead)} showCreator={user.operator}
     onEdit={() => { setError(''); setForm({ item }); }} onSubmit={() => submit(item)} onDelete={() => remove(item)}
     onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />;
   const select = (item: ContentItem) => setSelected(item.id === selected ? undefined : item.id);
@@ -153,6 +158,7 @@ export function ContentPage({ user }: { user: User }) {
     </header>
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
       <WaitingForLead overview={overview} />
+      <ResultsDue overview={overview} />
       <Notices notices={overview?.notices} />
       {reminder && <Reminder reminder={reminder} />}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
@@ -177,7 +183,7 @@ export function ContentPage({ user }: { user: User }) {
           <ul className="content-list">{card(picked, true)}</ul>
         </section>}
       </>}
-      {user.operator && <ScheduleSettings onSaved={() => { setNotice('บันทึกวันเตือนแล้ว'); load().catch(() => undefined); }} />}
+      {user.operator && <ScheduleSettings onSaved={() => { setNotice('บันทึกการตั้งค่าแล้ว'); load().catch(() => undefined); }} />}
       {persona && <details className="content-persona">
         <summary>Brand Persona ที่ AI ใช้ตรวจ</summary>
         <textarea className="textarea" rows={8} readOnly={!persona.editable} value={personaText} maxLength={12000}

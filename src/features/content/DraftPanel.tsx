@@ -39,8 +39,8 @@ function Files({ item, assets, editable, busy, onRemove }: {
   </li>)}</ul>;
 }
 
-export function DraftPanel({ item, mine, busy, onChanged, onSubmit }: {
-  item: ContentItem; mine: boolean; busy: boolean; onChanged: () => Promise<unknown>; onSubmit: () => void;
+export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
+  item: ContentItem; direct: boolean; mine: boolean; busy: boolean; onChanged: () => Promise<unknown>; onSubmit: () => void;
 }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
@@ -72,7 +72,7 @@ export function DraftPanel({ item, mine, busy, onChanged, onSubmit }: {
 
   return <section className="content-draft" aria-label="ดราฟต์และหลักฐานการโพสต์">
     <h3>ดราฟต์</h3>
-    {item.draft_lead_comment && <p className="content-lead"><b>{item.draft_decided_by}</b> {item.status === 'draft_need_revision' ? 'ส่งกลับ' : 'อนุมัติ'}
+    {item.draft_lead_comment && <p className="content-lead"><b>{item.draft_decided_by}</b> {['draft_approved', 'posted'].includes(item.status) ? 'อนุมัติ' : 'ส่งกลับ'}
       {item.draft_decided_at && ` (${formatDate(item.draft_decided_at)})`}: {item.draft_lead_comment}</p>}
     {item.draft_ai_feedback.error && <p className="content-error">AI ตรวจดราฟต์ไม่สำเร็จ: {item.draft_ai_feedback.error}</p>}
     {item.draft_ai_feedback.score !== undefined && <div className="content-review" data-tone={item.draft_ai_feedback.pass ? 'pass' : 'miss'}>
@@ -90,7 +90,7 @@ export function DraftPanel({ item, mine, busy, onChanged, onSubmit }: {
         <button type="button" className="btn" disabled={off} onClick={() => picker.current?.click()}><Upload size={16} aria-hidden="true" />{working ? 'กำลังอัปโหลด…' : 'เพิ่มไฟล์ (วิดีโอ ≤ 50 MB, ภาพ)'}</button>
         <button type="button" className="btn btn--primary" disabled={off || !drafts.length || !caption.trim()}
           onClick={() => void attempt(async () => { if (caption !== item.draft_caption) await post(`content/items/${item.id}/`, { draft_caption: caption }); onSubmit(); })}>
-          <Send size={16} aria-hidden="true" />ส่งดราฟต์ให้ AI ตรวจ</button>
+          <Send size={16} aria-hidden="true" />{direct ? 'ส่งดราฟต์ให้ผู้ดูแลหลัก' : 'ส่งดราฟต์ให้ AI ตรวจ'}</button>
       </div>
     </> : <>
       {item.draft_caption && <p className="content-draft__caption">{item.draft_caption}</p>}

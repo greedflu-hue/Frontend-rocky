@@ -16,12 +16,13 @@ function Review({ feedback, label = '' }: { feedback: AiFeedback; label?: string
   </section>;
 }
 
-export function ItemCard({ item, open, mine, owner, showCreator, busy, onChanged, onDraftSubmit, onEdit, onSubmit, onDelete, onApprove, onReject }: {
-  item: ContentItem; open?: boolean; mine: boolean; owner: boolean; showCreator: boolean; busy: boolean;
+export function ItemCard({ item, open, mine, owner, direct, showCreator, busy, onChanged, onDraftSubmit, onEdit, onSubmit, onDelete, onApprove, onReject }: {
+  item: ContentItem; open?: boolean; mine: boolean; owner: boolean; direct: boolean; showCreator: boolean; busy: boolean;
   onChanged: () => Promise<unknown>; onDraftSubmit: () => void;
   onEdit: () => void; onSubmit: () => void; onDelete: () => void; onApprove: () => void; onReject: () => void;
 }) {
   const editable = mine && canEdit(item);
+  const conceptStage = ['draft', 'ai_reviewing', 'need_revision', 'pending_lead'].includes(item.status);
   return <li className="content-item" data-status={item.status}>
     <details open={open}>
       <summary>
@@ -31,9 +32,9 @@ export function ItemCard({ item, open, mine, owner, showCreator, busy, onChanged
         <span className="content-status" data-state={item.status}>{statusLabels[item.status]}</span>
       </summary>
       <div className="content-item__body">
-        {item.lead_comment && <p className="content-lead"><b>{item.decided_by}</b> {item.status === 'need_revision' ? 'ส่งกลับ' : 'อนุมัติ'}
+        {item.lead_comment && <p className="content-lead"><b>{item.decided_by}</b> {conceptStage ? 'ส่งกลับ' : 'อนุมัติ'}
           {item.decided_at && ` (${formatDate(item.decided_at)})`}: {item.lead_comment}</p>}
-        <Review feedback={item.ai_feedback} label={['draft', 'ai_reviewing', 'need_revision', 'pending_lead'].includes(item.status) ? '' : ' concept '} />
+        <Review feedback={item.ai_feedback} label={conceptStage ? '' : ' concept '} />
         <dl>
           <dt>แคปชัน</dt><dd>{item.caption || '-'}</dd>
           <dt>แฮชแท็ก</dt><dd>{item.hashtags || '-'}</dd>
@@ -41,12 +42,12 @@ export function ItemCard({ item, open, mine, owner, showCreator, busy, onChanged
           {item.remarks && <><dt>Remarks</dt><dd>{item.remarks}</dd></>}
           <dt>Ads</dt><dd>{item.ads ? `ยิง Ads${item.ad_budget === null ? '' : ` งบ ${item.ad_budget.toLocaleString('th-TH')} บาท`}` : 'ไม่ยิง'}</dd>
         </dl>
-        <DraftPanel item={item} mine={mine} busy={busy} onChanged={onChanged} onSubmit={onDraftSubmit} />
+        <DraftPanel item={item} direct={direct} mine={mine} busy={busy} onChanged={onChanged} onSubmit={onDraftSubmit} />
         <PerformancePanel item={item} mine={mine} busy={busy} onChanged={onChanged} />
         <div className="content-item__actions">
           {editable && <button type="button" className="btn" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />แก้ไข</button>}
           {mine && item.status === 'draft' && <button type="button" className="btn" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" />ลบร่าง</button>}
-          {editable && <button type="button" className="btn btn--primary" disabled={busy} onClick={onSubmit}><Send size={16} aria-hidden="true" />ส่งให้ AI ตรวจ</button>}
+          {editable && <button type="button" className="btn btn--primary" disabled={busy} onClick={onSubmit}><Send size={16} aria-hidden="true" />{direct ? 'ส่งให้ผู้ดูแลหลัก' : 'ส่งให้ AI ตรวจ'}</button>}
           {owner && (item.status === 'pending_lead' || item.status === 'draft_pending_lead') && <>
             <button type="button" className="btn" disabled={busy} onClick={onReject}><X size={16} aria-hidden="true" />ส่งกลับให้แก้</button>
             <button type="button" className="btn btn--primary" disabled={busy} onClick={onApprove}><Check size={16} aria-hidden="true" />อนุมัติ</button></>}

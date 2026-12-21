@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Send } from 'lucide-react';
-import { post } from '../../api';
-import { errorMessage } from '../../lib/presentation';
+import { Download, Send } from 'lucide-react';
+import { api, post } from '../../api';
+import { errorMessage, formatDate } from '../../lib/presentation';
 import { metricLabels, platformList, verdictFor, type ContentItem, type Metrics } from './content';
 
 const names = Object.keys(metricLabels) as (keyof Metrics)[];
@@ -12,6 +12,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
 }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
+  const [filled, setFilled] = useState('');
   const [typed, setTyped] = useState<Typed>(() => Object.fromEntries(Object.entries(item.metrics).map(([platform, numbers]) =>
     [platform, Object.fromEntries(names.map((name) => [name, String(numbers[name])]))])));
   if (item.status !== 'posted') return null;
@@ -30,6 +31,19 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
         [platform, Object.fromEntries(names.map((name) => [name, Number(typed[platform]?.[name])]))]));
       await post(`content/items/${item.id}/metrics/`, { metrics });
       await onChanged();
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setWorking(false); }
+  }
+
+  async function fill() {
+    setWorking(true);
+    setError('');
+    setFilled('');
+    try {
+      const { TikTok } = await api<{ TikTok: { checked_at: string; numbers: Metrics } | null }>(`content/items/${item.id}/metrics/`);
+      if (!TikTok) return setFilled('ระบบยังไม่มียอดของคลิปนี้ ลองใหม่ภายหลังหรือกรอกเอง');
+      setTyped((all) => ({ ...all, TikTok: Object.fromEntries(names.map((name) => [name, String(TikTok.numbers[name])])) }));
+      setFilled(`ใส่ยอด TikTok ณ ${formatDate(TikTok.checked_at)} แล้ว`);
     } catch (reason) { setError(errorMessage(reason)); }
     finally { setWorking(false); }
   }
@@ -57,7 +71,10 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
           : <span key={name}>{metricLabels[name]} {saved[name].toLocaleString('th-TH')}</span>)}
       </li>;
     })}</ul>
+    {filled && <p role="status">{filled}</p>}
     {mine && <div className="content-item__actions">
+      {item.post_links.TikTok && <button type="button" className="btn" disabled={off} onClick={() => void fill()}>
+        <Download size={16} aria-hidden="true" />ดึงยอด TikTok</button>}
       <button type="button" className="btn btn--primary" disabled={off || !complete} onClick={() => void send()}>
         <Send size={16} aria-hidden="true" />ให้ AI ประเมินผล</button>
     </div>}
