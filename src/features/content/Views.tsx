@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { formatDay } from '../../lib/presentation';
-import { boardColumns, monthDays, statusLabels, steps, type ContentItem } from './content';
+import { boardColumns, monthDays, statusLabels, type ContentItem } from './content';
 import { Track } from './Track';
 
 type Props = { items: ContentItem[]; selected?: number; onSelect: (item: ContentItem) => void };
@@ -8,12 +8,10 @@ type Props = { items: ContentItem[]; selected?: number; onSelect: (item: Content
 export function Board({ items, selected, onSelect, owner, busy, onApprove }: Props & {
   owner: boolean; busy: boolean; onApprove: (item: ContentItem) => void;
 }) {
-  return <>
-    <div className="content-board">{boardColumns.map((column) => {
+  return <div className="content-board">{boardColumns.map((column) => {
       const cards = items.filter((item) => column.statuses.includes(item.status));
       return <section key={column.title} aria-label={column.title} data-col={boardColumns.indexOf(column)}>
-        <h3>{column.title} <span>{cards.length}</span></h3>
-        {!cards.length && <p>ไม่มีงาน</p>}
+        <h3>{column.title}{!!cards.length && <span>{cards.length}</span>}</h3>
         <ul>{cards.map((item) => {
           const score = item.performance_feedback.score ?? item.draft_ai_feedback.score ?? item.ai_feedback.score;
           return <li key={item.id} className="content-card" data-selected={item.id === selected || undefined}>
@@ -28,9 +26,7 @@ export function Board({ items, selected, onSelect, owner, busy, onApprove }: Pro
           </li>;
         })}</ul>
       </section>;
-    })}</div>
-    <p className="content-legend">แถบบนการ์ด: {steps.join(' → ')}</p>
-  </>;
+    })}</div>;
 }
 
 const columnOf = (item: ContentItem) => boardColumns.findIndex((column) => column.statuses.includes(item.status));

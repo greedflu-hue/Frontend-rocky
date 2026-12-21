@@ -151,7 +151,7 @@ export function ContentPage({ user }: { user: User }) {
           <button key={key} type="button" className="btn" aria-pressed={view === key} onClick={() => setView(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
       </div>
       {!items && !failure && <Loading label="กำลังโหลดงานของเดือนนี้" />}
-      {items && !items.length && <p className="content__empty">ยังไม่มีงานในเดือนนี้ กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก</p>}
+      {view === 'list' && items && !items.length && <p className="content__empty">ยังไม่มีงานในเดือนนี้ กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก</p>}
       {items && <>
         {view === 'list' && <ul className="content-list">{items.map((item) => card(item))}</ul>}
         {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}
