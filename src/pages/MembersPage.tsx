@@ -3,6 +3,7 @@ import { ChevronDown, Plus } from 'lucide-react';
 import { api, post } from '../api';
 import { AddMemberDialog } from '../components/AddMemberDialog';
 import { Alert } from '../components/Alert';
+import { FormDialog } from '../components/FormDialog';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
@@ -12,10 +13,10 @@ import '../styles/retro-library.css';
 import '../styles/members.css';
 
 type Member = {
-  id: number; username: string; role: 'owner' | 'operator' | 'creator' | 'member'; status: 'active' | 'pending' | 'closed';
+  id: number; username: string; email: string; role: 'owner' | 'operator' | 'creator' | 'member'; status: 'active' | 'pending' | 'closed';
   joined_at: string; last_login: string | null; you: boolean; editable: boolean;
 };
-type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset' | 'makeCreator' | 'removeCreator';
+type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset' | 'makeCreator' | 'removeCreator' | 'email';
 type Pending = { change: Change; member: Member };
 
 const roles = { owner: 'ผู้ดูแลหลัก', operator: 'ผู้ดูแล', creator: 'Creator', member: 'สมาชิก' };
@@ -34,6 +35,7 @@ const changes: Record<Change, { label: string; done: string; body?: object; ask?
   close: { label: 'ปิดบัญชี', done: 'ถูกปิดบัญชีแล้ว', body: { active: false },
     ask: { title: 'ปิดบัญชี', text: 'จะถูกออกจากระบบทันทีและเข้าใช้งานไม่ได้ งานที่เคยทำไว้ยังอยู่ครบ และเปิดบัญชีใหม่ได้ภายหลัง' } },
   reopen: { label: 'เปิดบัญชีอีกครั้ง', done: 'เข้าใช้งานได้แล้วในสิทธิ์สมาชิก', body: { active: true } },
+  email: { label: 'แก้อีเมล', done: '' },
   reset: { label: 'ตั้งรหัสผ่านชั่วคราว', done: '',
     ask: { title: 'ตั้งรหัสผ่านชั่วคราวให้', text: 'รหัสเดิมจะใช้ไม่ได้ และทุกเครื่องที่ใช้บัญชีนี้ต้องเข้าสู่ระบบใหม่' } },
 };
@@ -47,6 +49,7 @@ export function MembersPage({ operator }: { operator: boolean }) {
   const [asking, setAsking] = useState<Pending | null>(null);
   const [issued, setIssued] = useState<{ username: string; password: string } | null>(null);
   const [adding, setAdding] = useState(false);
+  const [emailing, setEmailing] = useState<Member | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const [copied, setCopied] = useState('');
   const [notice, setNotice] = useState('');
@@ -85,8 +88,23 @@ export function MembersPage({ operator }: { operator: boolean }) {
 
   function choose(change: Change, member: Member) {
     setError('');
-    if (changes[change].ask) setAsking({ change, member });
+    if (change === 'email') setEmailing(member);
+    else if (changes[change].ask) setAsking({ change, member });
     else void run({ change, member });
+  }
+
+  async function saveEmail(form: HTMLFormElement) {
+    if (!emailing) return;
+    const email = String(new FormData(form).get('email') ?? '').trim();
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      setMembers((await post<{ members: Member[] }>(`members/${emailing.id}/`, { email })).members);
+      setNotice(email ? `บันทึกอีเมลของ ${emailing.username} แล้ว` : `ลบอีเมลของ ${emailing.username} แล้ว`);
+      setEmailing(null);
+    } catch (reason) { setError(errorMessage(reason)); }
+    finally { setBusy(false); }
   }
 
   async function copy() {
@@ -111,7 +129,7 @@ export function MembersPage({ operator }: { operator: boolean }) {
     {!operator ? <p className="members__empty">หน้านี้ใช้ได้เฉพาะผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลของทีม</p> : <>
       {failure && <div className="members__failure"><Alert className="mb-0">โหลดรายชื่อไม่สำเร็จ: {failure}</Alert>
         <button type="button" className="btn" onClick={() => setAttempt((value) => value + 1)}>ลองอีกครั้ง</button></div>}
-      {error && !asking && <Alert>{error}</Alert>}
+      {error && !asking && !emailing && <Alert>{error}</Alert>}
       {!members && !failure && <Loading label="กำลังโหลดรายชื่อสมาชิก" />}
       {members && <>
         {pending.length > 0 && <section aria-labelledby="members-pending">
@@ -125,6 +143,7 @@ export function MembersPage({ operator }: { operator: boolean }) {
         <section aria-labelledby="members-active">
           <h2 id="members-active">สมาชิก <span>({active.length})</span></h2>
           <ul className="members__list">{active.map((member) => <Row key={member.id} member={member}
+            email={member.email || (member.role === 'creator' ? 'ยังไม่มีอีเมล จะไม่ได้รับแจ้งเตือนทางอีเมล' : '')}
             note={member.last_login ? `เข้าสู่ระบบล่าสุด ${formatDate(member.last_login)}` : 'ยังไม่เคยเข้าสู่ระบบ'}>
             {member.editable && <ManageMenu member={member} busy={busy} onChoose={choose} />}
           </Row>)}</ul>
@@ -144,6 +163,15 @@ export function MembersPage({ operator }: { operator: boolean }) {
       setCopied('');
       setIssued({ username: added.username, password: added.password });
     }} />}
+    {emailing && <FormDialog title={`อีเมลของ ${emailing.username}`} submitLabel="บันทึก" busyLabel="กำลังบันทึก" busy={busy}
+      onClose={() => { setEmailing(null); setError(''); }} onSubmit={(form) => void saveEmail(form)}>
+      <div className="sv-form__field">
+        <label htmlFor="edit-email">อีเมล</label>
+        <input id="edit-email" name="email" className="input" type="email" defaultValue={emailing.email} maxLength={254} autoComplete="off"
+          aria-invalid={!!error} aria-describedby="edit-email-hint" onChange={() => setError('')} />
+        <p id="edit-email-hint" aria-live="polite" data-error={!!error}>{error || 'ใช้ส่งแจ้งเตือนกำหนดส่งงานให้ Creator เว้นว่างเพื่อลบ'}</p>
+      </div>
+    </FormDialog>}
     <ConfirmDialog open={!!ask} title={ask ? `${ask.title} ${asking.member.username}?` : ''} description={ask?.text ?? ''}
       cancelLabel="ยกเลิก" confirmLabel={asking ? changes[asking.change].label : ''} pendingLabel="กำลังบันทึก" pending={busy} error={error}
       onClose={() => { setAsking(null); setError(''); }} onConfirm={() => { if (asking) void run(asking); }} />
@@ -157,12 +185,13 @@ export function MembersPage({ operator }: { operator: boolean }) {
   </div>;
 }
 
-function Row({ member, note, children }: { member: Member; note: string; children?: ReactNode }) {
+function Row({ member, note, email, children }: { member: Member; note: string; email?: string; children?: ReactNode }) {
   return <li>
     <span className="sv-user__avatar" aria-hidden="true">{member.username.charAt(0).toUpperCase()}</span>
     <div className="members__who">
       <b>{member.username}</b>{member.you && <span className="members__you">คุณ</span>}
       <small>{note}</small>
+      {email && <small>{email}</small>}
     </div>
     {member.status === 'active' && <span className="members__role" data-role={member.role}>{roles[member.role]}</span>}
     <div className="members__actions">{children}</div>
@@ -175,7 +204,7 @@ function ManageMenu({ member, busy, onChoose }: { member: Member; busy: boolean;
   const menu = useRef<HTMLDivElement>(null);
   useMenu(open, () => setOpen(false), button, menu);
   const items: Change[] = [...(member.role === 'owner' ? [] : [member.role === 'operator' ? 'demote' as const : 'promote' as const]),
-    ...(member.role === 'member' ? ['makeCreator' as const] : member.role === 'creator' ? ['removeCreator' as const] : []), 'reset', 'close'];
+    ...(member.role === 'member' ? ['makeCreator' as const] : member.role === 'creator' ? ['removeCreator' as const] : []), 'email', 'reset', 'close'];
   return <div className="sv-account">
     <button ref={button} type="button" className="btn" disabled={busy} aria-label={`จัดการ ${member.username}`} aria-haspopup="menu" aria-expanded={open}
       onClick={() => setOpen((value) => !value)}>จัดการ<ChevronDown size={14} aria-hidden="true" /></button>
