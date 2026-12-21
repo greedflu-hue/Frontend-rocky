@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, CalendarDays, ChevronLeft, ChevronRight, Columns3, List, Plus, X } from 'lucide-react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { api, post, type User } from '../api';
 import { Alert } from '../components/Alert';
 import { FormDialog } from '../components/FormDialog';
@@ -10,7 +11,7 @@ import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, type C
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
-import { Notices, Reminder } from '../features/content/Reminder';
+import { Notices, Reminder, WaitingForLead } from '../features/content/Reminder';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-library.css';
@@ -19,6 +20,9 @@ import '../styles/content.css';
 const views = [['board', 'บอร์ด', Columns3], ['list', 'รายการ', List], ['calendar', 'ปฏิทิน', CalendarDays]] as const;
 
 export function ContentPage({ user }: { user: User }) {
+  const [params] = useSearchParams();
+  const { key: visit } = useLocation(); // new on every click, so the same link works twice
+  const linkedMonth = params.get('month'), linkedItem = Number(params.get('item'));
   const [month, setMonth] = useState(currentMonth);
   const [view, setView] = useState<(typeof views)[number][0]>('board');
   const [selected, setSelected] = useState<number>();
@@ -68,8 +72,15 @@ export function ContentPage({ user }: { user: User }) {
     return () => window.clearInterval(timer);
   }, [waiting, load]);
 
+  // A reminder links to one item: show its month and open its details.
+  useEffect(() => {
+    if (linkedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(linkedMonth)) setMonth(linkedMonth);
+    if (linkedItem) { setSelected(linkedItem); setView((current) => current === 'list' ? 'board' : current); }
+  }, [visit]);
+
   // The details open under the board or calendar; bring them into view.
-  useEffect(() => { document.getElementById('content-picked')?.scrollIntoView({ block: 'nearest' }); }, [selected]);
+  const picked = items?.find((item) => item.id === selected);
+  useEffect(() => { document.getElementById('content-picked')?.scrollIntoView({ block: 'nearest' }); }, [picked?.id]);
 
   async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true);
@@ -125,7 +136,6 @@ export function ContentPage({ user }: { user: User }) {
     mine={item.creator === user.username} owner={!!overview?.owner} showCreator={user.operator}
     onEdit={() => { setError(''); setForm({ item }); }} onSubmit={() => submit(item)} onDelete={() => remove(item)}
     onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />;
-  const picked = items?.find((item) => item.id === selected);
   const select = (item: ContentItem) => setSelected(item.id === selected ? undefined : item.id);
   const reminder = overview?.reminder;
   const counts = items?.reduce<Record<string, number>>((all, item) => ({ ...all, [item.status]: (all[item.status] ?? 0) + 1 }), {}) ?? {};
@@ -141,9 +151,9 @@ export function ContentPage({ user }: { user: User }) {
         <Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
     </header>
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
+      <WaitingForLead overview={overview} />
       <Notices notices={overview?.notices} />
       {reminder && <Reminder reminder={reminder} />}
-      {!!overview?.waiting_for_lead && <p className="content-reminder" role="status">มี {overview.waiting_for_lead} งานรอคุณอนุมัติ</p>}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
         <button type="button" className="btn" onClick={() => { setFailure(''); load().catch((reason) => setFailure(errorMessage(reason))); }}>ลองอีกครั้ง</button></div>}
       {error && !form && !rejecting && <Alert>{error}</Alert>}

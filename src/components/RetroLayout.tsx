@@ -107,7 +107,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
     </header>
     <main id="home-main" key={pathname} className="page-enter">
       {error && <div className="home-wrap home-alert"><div className="alert alert--error" role="alert">{error}</div></div>}
-      {user.creator && pathname !== '/content' && <SiteReminder />}
+      {(user.creator || user.owner) && pathname !== '/content' && <SiteReminder />}
       {children}
     </main>
     <footer className="home-note">

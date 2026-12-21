@@ -29,10 +29,14 @@ export type ContentItem = {
 export type Metrics = Record<'views' | 'likes' | 'comments' | 'shares', number>;
 export const metricLabels = { views: 'ยอดวิว', likes: 'ไลก์', comments: 'คอมเมนต์', shares: 'แชร์' } as const;
 export const verdictFor = (score: number) => score >= 80 ? 'ดี' : score >= 60 ? 'พอใช้' : 'ควรปรับปรุง';
+export type ItemPlace = { id: number; month: string | null };
+/** Opens the calendar on the month of this item, with its details shown. */
+export const itemPath = ({ id, month }: ItemPlace) => `/content?${month ? `month=${month}&` : ''}item=${id}`;
 export type Overview = {
   reminder: { due_at: string; target_month: string; days_left: number } | null;
   creator: boolean; owner: boolean; waiting_for_lead: number | null;
-  notices?: { id: number; text: string; created_at: string }[]; // absent until the API has them
+  notices?: { id: number; text: string; created_at: string; automatic?: boolean; item?: ItemPlace | null }[]; // absent until the API has them
+  waiting_item?: ItemPlace | null;
 };
 
 export const canEdit = (item: ContentItem) => item.status === 'draft' || item.status === 'need_revision';

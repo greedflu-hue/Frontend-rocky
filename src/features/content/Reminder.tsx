@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, post } from '../../api';
 import { errorMessage, formatDate } from '../../lib/presentation';
-import { reminderText, type Overview } from './content';
+import { itemPath, reminderText, type Overview } from './content';
 import '../../styles/content.css';
 
 export function Reminder({ reminder, link }: { reminder: NonNullable<Overview['reminder']>; link?: boolean }) {
@@ -13,10 +13,20 @@ export function Reminder({ reminder, link }: { reminder: NonNullable<Overview['r
   </div>;
 }
 
-/** Messages an operator sent; each stays until the creator acknowledges it. */
+/** Work the owner has to approve; it goes away by itself once nothing waits. */
+export function WaitingForLead({ overview }: { overview?: Overview }) {
+  if (!overview?.waiting_for_lead) return null;
+  return <div className="content-reminder" role="status">
+    <p><b>มี {overview.waiting_for_lead} งานรอคุณอนุมัติ</b></p>
+    {overview.waiting_item && <Link className="btn btn--primary" to={itemPath(overview.waiting_item)}>ไปตรวจ</Link>}
+  </div>;
+}
+
+/** Messages from an operator, and automatic ones about an item; each stays until the creator acknowledges it. */
 export function Notices({ notices }: { notices: Overview['notices'] }) {
   const [read, setRead] = useState<number[]>([]);
   const [error, setError] = useState('');
+  const navigate = useNavigate();
   async function acknowledge(id: number) {
     setError('');
     try { await post(`content/notices/${id}/read/`); setRead((ids) => [...ids, id]); }
@@ -24,12 +34,15 @@ export function Notices({ notices }: { notices: Overview['notices'] }) {
   }
   const unread = notices?.filter(({ id }) => !read.includes(id)) ?? [];
   return <>{unread.map((notice) => <div key={notice.id} className="content-reminder" role="status">
-    <p><b className="content-reminder__text">{notice.text}</b><small>จากผู้ดูแล {formatDate(notice.created_at)}</small></p>
-    <button type="button" className="btn" onClick={() => void acknowledge(notice.id)}>รับทราบ</button>
+    <p><b className="content-reminder__text">{notice.text}</b><small>{notice.automatic ? 'ระบบแจ้ง' : 'จากผู้ดูแล'} {formatDate(notice.created_at)}</small></p>
+    <span className="content-actions">
+      <button type="button" className="btn" onClick={() => void acknowledge(notice.id)}>รับทราบ</button>
+      {notice.item && <button type="button" className="btn btn--primary" onClick={() => void acknowledge(notice.id).then(() => navigate(itemPath(notice.item!)))}>เปิดงาน</button>}
+    </span>
   </div>)}{error && <p role="alert" className="content-error">{error}</p>}</>;
 }
 
-/** The same reminder on every other page, so a creator sees it without opening the calendar. */
+/** The same reminders on every other page, so nobody has to open the calendar to see them. */
 export function SiteReminder() {
   const [overview, setOverview] = useState<Overview>();
   useEffect(() => {
@@ -39,8 +52,9 @@ export function SiteReminder() {
       .catch(() => undefined); // the page itself still works without it
     return () => controller.abort();
   }, []);
-  if (!overview?.reminder && !overview?.notices?.length) return null;
+  if (!overview?.reminder && !overview?.notices?.length && !overview?.waiting_for_lead) return null;
   return <div className="home-wrap home-alert">
+    <WaitingForLead overview={overview} />
     <Notices notices={overview.notices} />
     {overview.reminder && <Reminder reminder={overview.reminder} link />}
   </div>;
