@@ -152,7 +152,7 @@ export function ContentPage({ user }: { user: User }) {
       </div>
       {!items && !failure && <Loading label="กำลังโหลดงานของเดือนนี้" />}
       {items && !items.length && <p className="content__empty">ยังไม่มีงานในเดือนนี้ กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก</p>}
-      {!!items?.length && <>
+      {items && <>
         {view === 'list' && <ul className="content-list">{items.map((item) => card(item))}</ul>}
         {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}
         {view === 'calendar' && <Calendar month={month} items={items} selected={selected} onSelect={select} />}
