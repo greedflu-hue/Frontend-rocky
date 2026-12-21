@@ -10,10 +10,10 @@ const compiled = ts.transpileModule(source, {
 const { stepsDone, monthDays, boardColumns, statusLabels, reminderText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('the track moves with the workflow and counts proofs', () => {
-  const at = (status, proofs = 0) => stepsDone({ status, assets: Array(proofs).fill({ kind: 'proof' }) });
+  const at = (status, ...proofs) => stepsDone({ status, platforms: ['FB', 'IG'], assets: proofs.map((platform) => ({ kind: 'proof', platform })) });
   assert.deepEqual(['draft', 'pending_lead', 'concept_approved', 'draft_need_revision', 'draft_pending_lead', 'posted'].map((s) => at(s)), [0, 0, 1, 1, 2, 5]);
-  assert.equal(at('draft_approved', 4), 3);
-  assert.equal(at('draft_approved', 5), 4);
+  assert.equal(at('draft_approved', 'IG'), 3);
+  assert.equal(at('draft_approved', 'IG', 'FB'), 4); // only the chosen platforms
 });
 
 test('each reminder day says what the brief asks for', () => {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Download, Send } from 'lucide-react';
 import { api, post } from '../../api';
 import { errorMessage, formatDate } from '../../lib/presentation';
-import { metricLabels, platformList, verdictFor, type ContentItem, type Metrics } from './content';
+import { chosenPlatforms, metricLabels, verdictFor, type ContentItem, type Metrics } from './content';
 
 const names = Object.keys(metricLabels) as (keyof Metrics)[];
 type Typed = Record<string, Partial<Record<keyof Metrics, string>>>;
@@ -20,7 +20,8 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
   const off = busy || working || !!feedback.pending;
 
   // A platform left completely empty is skipped; a started one must have every number.
-  const started = platformList.filter((platform) => names.some((name) => typed[platform]?.[name]));
+  const platforms = chosenPlatforms(item);
+  const started = platforms.filter((platform) => names.some((name) => typed[platform]?.[name]));
   const complete = started.length > 0 && started.every((platform) => names.every((name) => /^\d{1,10}$/.test(typed[platform]?.[name] ?? '')));
 
   async function send() {
@@ -59,7 +60,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
       {!!feedback.fixes?.length && <><h4>รอบหน้าควรปรับ</h4><ul>{feedback.fixes.map((line) => <li key={line}>{line}</li>)}</ul></>}
     </div>}
     {mine && <p className="content-draft__hint">กรอกยอดของแพลตฟอร์มที่ต้องการให้ประเมิน (กรอกครบทุกช่องในแถวนั้น) ส่งใหม่ได้เมื่อยอดเปลี่ยน</p>}
-    <ul className="content-metrics">{platformList.map((platform) => {
+    <ul className="content-metrics">{platforms.map((platform) => {
       const saved = item.metrics[platform];
       if (!mine && !saved) return null;
       return <li key={platform}>

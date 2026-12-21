@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Download, Send, Trash2, Upload } from 'lucide-react';
 import { api, post } from '../../api';
 import { errorMessage, formatDate, formatDay } from '../../lib/presentation';
-import { draftStatuses, platformList, type Asset, type ContentItem } from './content';
+import { chosenPlatforms, draftStatuses, lackingProof, type Asset, type ContentItem } from './content';
 
 type Upload = { asset: Asset; upload_url: string };
 const size = (bytes: number) => bytes >= 2 ** 20 ? `${(bytes / 2 ** 20).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -99,8 +99,8 @@ export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
     </>}
     {(item.status === 'draft_approved' || item.status === 'posted') && <>
       <h3>หลักฐานการโพสต์</h3>
-      <p className="content-draft__hint">แนบภาพหน้าจอให้ครบทั้ง 5 แพลตฟอร์ม (jpg, png, webp ไม่เกิน 10 MB) จึงปิดงานได้</p>
-      <ul className="content-proofs">{platformList.map((platform) => {
+      <p className="content-draft__hint">แนบภาพหน้าจอให้ครบทุกแพลตฟอร์มที่เลือก (jpg, png, webp ไม่เกิน 10 MB) จึงปิดงานได้</p>
+      <ul className="content-proofs">{chosenPlatforms(item).map((platform) => {
         const proof = proofs.find((asset) => asset.platform === platform);
         return <li key={platform}>
           <b>{platform}</b>
@@ -116,7 +116,7 @@ export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
       })}</ul>
       {closing && <div className="content-item__actions">
         <label>วันที่โพสต์จริง <input type="date" className="input" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-        <button type="button" className="btn btn--primary" disabled={off || proofs.length < platformList.length || !date}
+        <button type="button" className="btn btn--primary" disabled={off || lackingProof(item).length > 0 || !date}
           onClick={() => void attempt(() => post(`content/items/${item.id}/post/`, { actual_post_date: date, post_links: filled }))}>ปิดงาน (โพสต์แล้ว)</button>
       </div>}
       {item.status === 'posted' && item.actual_post_date && <p>โพสต์จริงเมื่อ {formatDay(item.actual_post_date)}</p>}

@@ -66,10 +66,15 @@ export function reminderText({ due_at, target_month, days_left }: NonNullable<Ov
 }
 export const currentMonth = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date());
 
+/** Proof, links and numbers are asked only for the platforms the job was planned for. */
+export const chosenPlatforms = (item: Pick<ContentItem, 'platforms'>) => platformList.filter((name) => item.platforms.includes(name));
+export const lackingProof = (item: Pick<ContentItem, 'platforms' | 'assets'>) => chosenPlatforms(item)
+  .filter((name) => !item.assets.some((asset) => asset.kind === 'proof' && asset.platform === name));
+
 export const steps = ['concept ผ่าน', 'ส่งดราฟต์ผ่าน AI', 'ดราฟต์อนุมัติ', 'แนบหลักฐานครบ', 'โพสต์แล้ว'] as const;
-export function stepsDone(item: Pick<ContentItem, 'status' | 'assets'>) {
+export function stepsDone(item: Pick<ContentItem, 'status' | 'platforms' | 'assets'>) {
   if (item.status === 'posted') return 5;
-  if (item.status === 'draft_approved') return item.assets.filter((asset) => asset.kind === 'proof').length >= platformList.length ? 4 : 3;
+  if (item.status === 'draft_approved') return lackingProof(item).length ? 3 : 4;
   if (item.status === 'draft_pending_lead') return 2;
   return draftStatuses.includes(item.status) || item.status === 'draft_ai_reviewing' ? 1 : 0;
 }
