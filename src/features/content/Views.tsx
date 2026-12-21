@@ -36,10 +36,20 @@ export function Calendar({ month, items, selected, onSelect }: Props & { month: 
   return <><ul className="content-key">{boardColumns.map((column, index) => <li key={column.title} data-col={index}>{column.title}</li>)}</ul>
   <div className="content-calendar">
     {['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'].map((day) => <b key={day}>{day}</b>)}
-    {monthDays(month).map((date, index) => <div key={date ?? `pad-${index}`} data-empty={!date || undefined} data-today={date === today || undefined} data-weekend={index % 7 > 4 || undefined}>
-      {date && <><span>{Number(date.slice(8))}</span>
-        {items.filter((item) => item.plan_date === date).map((item) => <button key={item.id} type="button" data-col={columnOf(item)} aria-pressed={item.id === selected}
-          title={`${item.concept_name} · ${statusLabels[item.status]}`} onClick={() => onSelect(item)}>{item.concept_name || 'ยังไม่ตั้งชื่อ'}</button>)}</>}
-    </div>)}
+    {monthDays(month).map((date, index) => {
+      const day = date ? items.filter((item) => item.plan_date === date) : [];
+      return <div key={date ?? `pad-${index}`} data-empty={!date || undefined} data-today={date === today || undefined} data-weekend={index % 7 > 4 || undefined} data-end={index % 7 > 3 || undefined}>
+        {date && <><span>{Number(date.slice(8))}</span>
+          {day.map((item) => <button key={item.id} type="button" data-col={columnOf(item)} aria-pressed={item.id === selected}
+            aria-label={`${item.concept_name || 'ยังไม่ตั้งชื่อ'} · ${statusLabels[item.status]}`} onClick={() => onSelect(item)}>{item.concept_name || 'ยังไม่ตั้งชื่อ'}</button>)}</>}
+        {!!day.length && <ul className="content-peek">{day.map((item) => <li key={item.id} data-col={columnOf(item)}>
+          <b>{item.concept_name || 'ยังไม่ตั้งชื่อ'}</b>
+          <small>{statusLabels[item.status]}</small>
+          <small>{[item.format, item.platforms.join(' · ')].filter(Boolean).join(' · ')}</small>
+          {item.caption && <p>{item.caption}</p>}
+          <Track item={item} />
+        </li>)}</ul>}
+      </div>;
+    })}
   </div></>;
 }
