@@ -24,7 +24,11 @@ export type ContentItem = {
   lead_comment: string; decided_by: string | null; decided_at: string | null; submitted_at: string | null;
   draft_caption: string; draft_ai_feedback: AiFeedback; draft_lead_comment: string; draft_decided_by: string | null;
   draft_decided_at: string | null; actual_post_date: string | null; post_links: Record<string, string>; assets: Asset[];
+  metrics: Record<string, Metrics>; performance_feedback: AiFeedback & { pending?: boolean };
 };
+export type Metrics = Record<'views' | 'likes' | 'comments' | 'shares', number>;
+export const metricLabels = { views: 'ยอดวิว', likes: 'ไลก์', comments: 'คอมเมนต์', shares: 'แชร์' } as const;
+export const verdictFor = (score: number) => score >= 80 ? 'ดี' : score >= 60 ? 'พอใช้' : 'ควรปรับปรุง';
 export type Overview = {
   reminder: { due_at: string; target_month: string; days_left: number } | null;
   creator: boolean; owner: boolean; waiting_for_lead: number | null;

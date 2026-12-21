@@ -2,6 +2,7 @@ import { Check, Pencil, Send, Trash2, X } from 'lucide-react';
 import { formatDate, formatDay } from '../../lib/presentation';
 import { canEdit, statusLabels, type AiFeedback, type ContentItem } from './content';
 import { DraftPanel } from './DraftPanel';
+import { PerformancePanel } from './PerformancePanel';
 
 function Review({ feedback, label = '' }: { feedback: AiFeedback; label?: string }) {
   if (feedback.error) return <section className="content-review" data-tone="error"><h3>AI ตรวจ{label}ไม่สำเร็จ</h3><p>{feedback.error}</p></section>;
@@ -40,6 +41,7 @@ export function ItemCard({ item, mine, owner, showCreator, busy, onChanged, onDr
           <dt>Ads</dt><dd>{item.ads ? `ยิง Ads${item.ad_budget === null ? '' : ` งบ ${item.ad_budget.toLocaleString('th-TH')} บาท`}` : 'ไม่ยิง'}</dd>
         </dl>
         <DraftPanel item={item} mine={mine} busy={busy} onChanged={onChanged} onSubmit={onDraftSubmit} />
+        <PerformancePanel item={item} mine={mine} busy={busy} onChanged={onChanged} />
         <div className="content-item__actions">
           {editable && <button type="button" className="btn" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />แก้ไข</button>}
           {mine && item.status === 'draft' && <button type="button" className="btn" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" />ลบร่าง</button>}

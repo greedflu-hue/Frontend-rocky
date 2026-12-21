@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Download, Send, Trash2, Upload } from 'lucide-react';
 import { api, post } from '../../api';
-import { errorMessage, formatDate } from '../../lib/presentation';
+import { errorMessage, formatDate, formatDay } from '../../lib/presentation';
 import { draftStatuses, platformList, type Asset, type ContentItem } from './content';
 
 type Upload = { asset: Asset; upload_url: string };
@@ -119,7 +119,7 @@ export function DraftPanel({ item, mine, busy, onChanged, onSubmit }: {
         <button type="button" className="btn btn--primary" disabled={off || proofs.length < platformList.length || !date}
           onClick={() => void attempt(() => post(`content/items/${item.id}/post/`, { actual_post_date: date, post_links: filled }))}>ปิดงาน (โพสต์แล้ว)</button>
       </div>}
-      {item.status === 'posted' && item.actual_post_date && <p>โพสต์จริงเมื่อ {formatDate(item.actual_post_date)}</p>}
+      {item.status === 'posted' && item.actual_post_date && <p>โพสต์จริงเมื่อ {formatDay(item.actual_post_date)}</p>}
     </>}
     {error && <p role="alert" className="content-error">{error}</p>}
   </section>;

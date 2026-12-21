@@ -53,7 +53,7 @@ export function ContentPage({ user }: { user: User }) {
   }, [allowed]);
 
   // The AI answers in a minute or two; look again until nothing is waiting for it.
-  const waiting = items?.some((item) => isReviewing(item.status));
+  const waiting = items?.some((item) => isReviewing(item.status) || item.performance_feedback.pending);
   useEffect(() => {
     if (!waiting) return;
     const timer = window.setInterval(() => { load().catch(() => undefined); }, 10000);
