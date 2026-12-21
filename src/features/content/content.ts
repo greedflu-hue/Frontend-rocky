@@ -32,6 +32,7 @@ export const verdictFor = (score: number) => score >= 80 ? 'ดี' : score >= 6
 export type Overview = {
   reminder: { due_at: string; target_month: string; days_left: number } | null;
   creator: boolean; owner: boolean; waiting_for_lead: number | null;
+  notices?: { id: number; text: string; created_at: string }[]; // absent until the API has them
 };
 
 export const canEdit = (item: ContentItem) => item.status === 'draft' || item.status === 'need_revision';

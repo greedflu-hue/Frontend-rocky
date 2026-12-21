@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, Columns3, List, Plus, X } from 'lucide-react';
+import { Bell, CalendarDays, ChevronLeft, ChevronRight, Columns3, List, Plus, X } from 'lucide-react';
 import { api, post, type User } from '../api';
 import { Alert } from '../components/Alert';
 import { FormDialog } from '../components/FormDialog';
@@ -9,7 +9,8 @@ import { useConfirm } from '../components/useConfirm';
 import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, type ContentItem, type Overview } from '../features/content/content';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
-import { Reminder } from '../features/content/Reminder';
+import { NoticeDialog } from '../features/content/NoticeDialog';
+import { Notices, Reminder } from '../features/content/Reminder';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-library.css';
@@ -31,6 +32,7 @@ export function ContentPage({ user }: { user: User }) {
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState<{ item?: ContentItem; date?: string } | null>(null);
   const [rejecting, setRejecting] = useState<ContentItem | null>(null);
+  const [notifying, setNotifying] = useState(false);
   const [ask, askDialog] = useConfirm();
   const allowed = user.operator || user.creator;
 
@@ -133,10 +135,13 @@ export function ContentPage({ user }: { user: User }) {
         <h1>ปฏิทินคอนเทนต์</h1>
         <p>วางแผนโพสต์ของเดือนถัดไป ส่งให้ AI ตรวจ แล้วรอผู้ดูแลหลักอนุมัติ</p>
       </div>
-      {allowed && <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => { setError(''); setForm({}); }}>
-        <Plus size={16} aria-hidden="true" />เพิ่มงาน</button>}
+      {allowed && <div className="content-actions">
+        {user.operator && <button type="button" className="btn" onClick={() => setNotifying(true)}><Bell size={16} aria-hidden="true" />ส่งแจ้งเตือน</button>}
+        <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => { setError(''); setForm({}); }}>
+        <Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
     </header>
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
+      <Notices notices={overview?.notices} />
       {reminder && <Reminder reminder={reminder} />}
       {!!overview?.waiting_for_lead && <p className="content-reminder" role="status">มี {overview.waiting_for_lead} งานรอคุณอนุมัติ</p>}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
@@ -175,6 +180,7 @@ export function ContentPage({ user }: { user: User }) {
         <textarea id="content-comment" name="comment" className="textarea" rows={4} maxLength={2000} /></div>
       {error && <p role="alert" className="content-error">{error}</p>}
     </FormDialog>}
+    {notifying && <NoticeDialog onClose={() => setNotifying(false)} onSent={(count) => { setNotifying(false); setNotice(`ส่งแจ้งเตือนถึง ${count} คนแล้ว`); load().catch(() => undefined); }} />}
     {askDialog}
     <Toast message={notice} onClose={() => setNotice('')} />
   </div>;

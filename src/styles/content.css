@@ -122,3 +122,9 @@ div.content-reminder small { display: block; margin-top: 2px; color: var(--sv-in
 .content-calendar__add:is(:hover, :focus-visible)::after { opacity: 1; }
 .content-calendar > div > span { position: relative; pointer-events: none; }
 .content-calendar > div > button[data-col] { position: relative; }
+.content-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.content-reminder__text { white-space: pre-line; overflow-wrap: anywhere; }
+.content-platforms label small { color: var(--sv-ink-3); font-size: .875rem; }
+.content-sent summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.content-sent ul { display: grid; gap: 12px; max-height: 200px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.content-sent small { display: block; color: var(--sv-ink-2); font-size: .875rem; overflow-wrap: anywhere; }
