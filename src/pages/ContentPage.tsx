@@ -146,7 +146,7 @@ export function ContentPage({ user }: { user: User }) {
         <button type="button" className="btn" aria-label="เดือนก่อนหน้า" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} aria-hidden="true" /></button>
         <h2>{monthLabel(month)}</h2>
         <button type="button" className="btn" aria-label="เดือนถัดไป" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} aria-hidden="true" /></button>
-        {view !== 'board' && <p>{Object.entries(counts).map(([status, count]) => `${statusLabels[status as keyof typeof statusLabels]} ${count}`).join(' · ')}</p>}
+        {view === 'list' && <p>{Object.entries(counts).map(([status, count]) => `${statusLabels[status as keyof typeof statusLabels]} ${count}`).join(' · ')}</p>}
         <div className="content-views" role="group" aria-label="มุมมอง">{views.map(([key, label, Icon]) =>
           <button key={key} type="button" className="btn" aria-pressed={view === key} onClick={() => setView(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
       </div>
