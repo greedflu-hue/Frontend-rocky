@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Columns3, List, Plus, X } from 'lucide-react';
 import { api, post, type User } from '../api';
 import { Alert } from '../components/Alert';
 import { FormDialog } from '../components/FormDialog';
@@ -9,12 +9,17 @@ import { useConfirm } from '../components/useConfirm';
 import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, type ContentItem, type Overview } from '../features/content/content';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
+import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-library.css';
 import '../styles/content.css';
 
+const views = [['board', 'บอร์ด', Columns3], ['list', 'รายการ', List], ['calendar', 'ปฏิทิน', CalendarDays]] as const;
+
 export function ContentPage({ user }: { user: User }) {
   const [month, setMonth] = useState(currentMonth);
+  const [view, setView] = useState<(typeof views)[number][0]>('board');
+  const [selected, setSelected] = useState<number>();
   const [items, setItems] = useState<ContentItem[]>();
   const [overview, setOverview] = useState<Overview>();
   const [persona, setPersona] = useState<{ persona: string; editable: boolean }>();
@@ -59,6 +64,9 @@ export function ContentPage({ user }: { user: User }) {
     const timer = window.setInterval(() => { load().catch(() => undefined); }, 10000);
     return () => window.clearInterval(timer);
   }, [waiting, load]);
+
+  // The details open under the board or calendar; bring them into view.
+  useEffect(() => { document.getElementById('content-picked')?.scrollIntoView({ block: 'nearest' }); }, [selected]);
 
   async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true);
@@ -110,6 +118,12 @@ export function ContentPage({ user }: { user: User }) {
     finally { setBusy(false); }
   }
 
+  const card = (item: ContentItem, open?: boolean) => <ItemCard key={item.id} item={item} open={open} busy={busy} onChanged={() => load()} onDraftSubmit={() => submitDraft(item)}
+    mine={item.creator === user.username} owner={!!overview?.owner} showCreator={user.operator}
+    onEdit={() => { setError(''); setForm({ item }); }} onSubmit={() => submit(item)} onDelete={() => remove(item)}
+    onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />;
+  const picked = items?.find((item) => item.id === selected);
+  const select = (item: ContentItem) => setSelected(item.id === selected ? undefined : item.id);
   const reminder = overview?.reminder;
   const counts = items?.reduce<Record<string, number>>((all, item) => ({ ...all, [item.status]: (all[item.status] ?? 0) + 1 }), {}) ?? {};
   return <div className="home-wrap run-page content">
@@ -132,14 +146,21 @@ export function ContentPage({ user }: { user: User }) {
         <button type="button" className="btn" aria-label="เดือนก่อนหน้า" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} aria-hidden="true" /></button>
         <h2>{monthLabel(month)}</h2>
         <button type="button" className="btn" aria-label="เดือนถัดไป" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} aria-hidden="true" /></button>
-        <p>{Object.entries(counts).map(([status, count]) => `${statusLabels[status as keyof typeof statusLabels]} ${count}`).join(' · ')}</p>
+        {view !== 'board' && <p>{Object.entries(counts).map(([status, count]) => `${statusLabels[status as keyof typeof statusLabels]} ${count}`).join(' · ')}</p>}
+        <div className="content-views" role="group" aria-label="มุมมอง">{views.map(([key, label, Icon]) =>
+          <button key={key} type="button" className="btn" aria-pressed={view === key} onClick={() => setView(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
       </div>
       {!items && !failure && <Loading label="กำลังโหลดงานของเดือนนี้" />}
       {items && !items.length && <p className="content__empty">ยังไม่มีงานในเดือนนี้ กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก</p>}
-      {!!items?.length && <ul className="content-list">{items.map((item) => <ItemCard key={item.id} item={item} busy={busy} onChanged={() => load()} onDraftSubmit={() => submitDraft(item)}
-        mine={item.creator === user.username} owner={!!overview?.owner} showCreator={user.operator}
-        onEdit={() => { setError(''); setForm({ item }); }} onSubmit={() => submit(item)} onDelete={() => remove(item)}
-        onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />)}</ul>}
+      {!!items?.length && <>
+        {view === 'list' && <ul className="content-list">{items.map((item) => card(item))}</ul>}
+        {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}
+        {view === 'calendar' && <Calendar month={month} items={items} selected={selected} onSelect={select} />}
+        {view !== 'list' && picked && <section id="content-picked" className="content-picked" aria-label="รายละเอียดงาน">
+          <button type="button" className="btn" onClick={() => setSelected(undefined)}><X size={16} aria-hidden="true" />ปิดรายละเอียด</button>
+          <ul className="content-list">{card(picked, true)}</ul>
+        </section>}
+      </>}
       {persona && <details className="content-persona">
         <summary>Brand Persona ที่ AI ใช้ตรวจ</summary>
         <textarea className="textarea" rows={8} readOnly={!persona.editable} value={personaText} maxLength={12000}

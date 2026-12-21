@@ -2,6 +2,7 @@ import { Check, Pencil, Send, Trash2, X } from 'lucide-react';
 import { formatDate, formatDay } from '../../lib/presentation';
 import { canEdit, statusLabels, type AiFeedback, type ContentItem } from './content';
 import { DraftPanel } from './DraftPanel';
+import { Track } from './Track';
 import { PerformancePanel } from './PerformancePanel';
 
 function Review({ feedback, label = '' }: { feedback: AiFeedback; label?: string }) {
@@ -15,18 +16,18 @@ function Review({ feedback, label = '' }: { feedback: AiFeedback; label?: string
   </section>;
 }
 
-export function ItemCard({ item, mine, owner, showCreator, busy, onChanged, onDraftSubmit, onEdit, onSubmit, onDelete, onApprove, onReject }: {
-  item: ContentItem; mine: boolean; owner: boolean; showCreator: boolean; busy: boolean;
+export function ItemCard({ item, open, mine, owner, showCreator, busy, onChanged, onDraftSubmit, onEdit, onSubmit, onDelete, onApprove, onReject }: {
+  item: ContentItem; open?: boolean; mine: boolean; owner: boolean; showCreator: boolean; busy: boolean;
   onChanged: () => Promise<unknown>; onDraftSubmit: () => void;
   onEdit: () => void; onSubmit: () => void; onDelete: () => void; onApprove: () => void; onReject: () => void;
 }) {
   const editable = mine && canEdit(item);
   return <li className="content-item" data-status={item.status}>
-    <details>
+    <details open={open}>
       <summary>
         <span className="content-item__date">{formatDay(item.plan_date)}</span>
         <span className="content-item__name"><b>{item.concept_name || 'ยังไม่ตั้งชื่อ concept'}</b>
-          <small>{[item.format, item.pillar, item.platforms.join(' · '), showCreator ? item.creator : ''].filter(Boolean).join(' · ') || 'ยังไม่กรอกรายละเอียด'}</small></span>
+          <small>{[item.format, item.pillar, item.platforms.join(' · '), showCreator ? item.creator : ''].filter(Boolean).join(' · ') || 'ยังไม่กรอกรายละเอียด'}</small><Track item={item} /></span>
         <span className="content-status" data-state={item.status}>{statusLabels[item.status]}</span>
       </summary>
       <div className="content-item__body">

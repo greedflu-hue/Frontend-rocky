@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import ts from 'typescript';
+
+const source = await readFile(new URL('../src/features/content/content.ts', import.meta.url), 'utf8');
+const compiled = ts.transpileModule(source, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+}).outputText;
+const { stepsDone, monthDays, boardColumns, statusLabels } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+
+test('the track moves with the workflow and counts proofs', () => {
+  const at = (status, proofs = 0) => stepsDone({ status, assets: Array(proofs).fill({ kind: 'proof' }) });
+  assert.deepEqual(['draft', 'pending_lead', 'concept_approved', 'draft_need_revision', 'draft_pending_lead', 'posted'].map((s) => at(s)), [0, 0, 1, 1, 2, 5]);
+  assert.equal(at('draft_approved', 4), 3);
+  assert.equal(at('draft_approved', 5), 4);
+});
+
+test('every status has exactly one board column', () => {
+  assert.deepEqual(boardColumns.flatMap((column) => column.statuses).sort(), Object.keys(statusLabels).sort());
+});
+
+test('a month starts on its weekday with Monday first', () => {
+  const days = monthDays('2027-01'); // 1 Jan 2027 is a Friday
+  assert.equal(days.indexOf('2027-01-01'), 4);
+  assert.equal(days.at(-1), '2027-01-31');
+  assert.equal(monthDays('2028-02').filter(Boolean).length, 29);
+});

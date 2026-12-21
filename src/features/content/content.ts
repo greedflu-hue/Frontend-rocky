@@ -46,3 +46,27 @@ export function shiftMonth(month: string, step: number) {
   return `${moved.getUTCFullYear()}-${String(moved.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 export const currentMonth = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date());
+
+export const steps = ['concept ผ่าน', 'ส่งดราฟต์ผ่าน AI', 'ดราฟต์อนุมัติ', 'แนบหลักฐานครบ', 'โพสต์แล้ว'] as const;
+export function stepsDone(item: Pick<ContentItem, 'status' | 'assets'>) {
+  if (item.status === 'posted') return 5;
+  if (item.status === 'draft_approved') return item.assets.filter((asset) => asset.kind === 'proof').length >= platformList.length ? 4 : 3;
+  if (item.status === 'draft_pending_lead') return 2;
+  return draftStatuses.includes(item.status) || item.status === 'draft_ai_reviewing' ? 1 : 0;
+}
+
+export const boardColumns: { title: string; statuses: ContentStatus[] }[] = [
+  { title: 'ร่าง', statuses: ['draft'] },
+  { title: 'รอตรวจ', statuses: ['ai_reviewing', 'pending_lead', 'draft_ai_reviewing', 'draft_pending_lead'] },
+  { title: 'ต้องแก้', statuses: ['need_revision', 'draft_need_revision'] },
+  { title: 'ทำดราฟต์', statuses: ['concept_approved'] },
+  { title: 'โพสต์', statuses: ['draft_approved', 'posted'] },
+];
+
+/** The month as calendar cells, Monday first; null pads the first week. */
+export function monthDays(month: string): (string | null)[] {
+  const [year, number] = month.split('-').map(Number);
+  const lead = (new Date(Date.UTC(year, number - 1, 1)).getUTCDay() + 6) % 7;
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return [...Array<null>(lead).fill(null), ...Array.from({ length }, (_, day) => `${month}-${String(day + 1).padStart(2, '0')}`)];
+}
