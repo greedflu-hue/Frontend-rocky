@@ -223,7 +223,7 @@ const unreachable = 'ติดต่อเซิร์ฟเวอร์ไม�
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
-  if (options.body) headers.set('Content-Type', 'application/json');
+  if (typeof options.body === 'string') headers.set('Content-Type', 'application/json');
   if (options.method && options.method !== 'GET') {
     const csrf = document.cookie.split('; ').find((value) => value.startsWith('csrftoken='))?.split('=')[1];
     if (csrf) headers.set('X-CSRFToken', csrf);

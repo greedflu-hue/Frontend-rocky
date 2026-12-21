@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CalendarDays, ChevronLeft, ChevronRight, Columns3, List, Plus, X } from 'lucide-react';
+import { Bell, CalendarDays, ChevronLeft, ChevronRight, Columns3, FileUp, List, Plus, X } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { api, post, type User } from '../api';
 import { Alert } from '../components/Alert';
@@ -8,6 +8,7 @@ import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
 import { useConfirm } from '../components/useConfirm';
 import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, straightToLead, type ContentItem, type Overview } from '../features/content/content';
+import { ImportDialog } from '../features/content/ImportDialog';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
@@ -38,6 +39,7 @@ export function ContentPage({ user }: { user: User }) {
   const [form, setForm] = useState<{ item?: ContentItem; date?: string } | null>(null);
   const [rejecting, setRejecting] = useState<ContentItem | null>(null);
   const [notifying, setNotifying] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [ask, askDialog] = useConfirm();
   const allowed = user.operator || user.creator;
 
@@ -153,6 +155,7 @@ export function ContentPage({ user }: { user: User }) {
       </div>
       {allowed && <div className="content-actions">
         {user.operator && <button type="button" className="btn" onClick={() => setNotifying(true)}><Bell size={16} aria-hidden="true" />ส่งแจ้งเตือน</button>}
+        <button type="button" className="btn" onClick={() => setImporting(true)}><FileUp size={16} aria-hidden="true" />นำเข้า Excel</button>
         <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => { setError(''); setForm({}); }}>
         <Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
     </header>
@@ -198,6 +201,11 @@ export function ContentPage({ user }: { user: User }) {
         <textarea id="content-comment" name="comment" className="textarea" rows={4} maxLength={2000} /></div>
       {error && <p role="alert" className="content-error">{error}</p>}
     </FormDialog>}
+    {importing && <ImportDialog onClose={() => setImporting(false)} onSaved={(count, saved) => {
+      setImporting(false);
+      setNotice(`เพิ่มร่าง ${count} งานแล้ว`);
+      if (saved === month) load().catch(() => undefined); else setMonth(saved);
+    }} />}
     {notifying && <NoticeDialog onClose={() => setNotifying(false)} onSent={(count) => { setNotifying(false); setNotice(`ส่งแจ้งเตือนถึง ${count} คนแล้ว`); load().catch(() => undefined); }} />}
     {askDialog}
     <Toast message={notice} onClose={() => setNotice('')} />

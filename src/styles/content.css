@@ -133,3 +133,7 @@ div.content-reminder small { display: block; margin-top: 2px; color: var(--sv-in
 .content-schedule .sv-form__field[data-wide] { width: 280px; max-width: 100%; }
 .workspace-theme .content-schedule .sv-select { width: 100%; min-width: 0; }
 .workspace-theme .content-schedule :is(.sv-select > button, .input) { height: 53px; }
+.content-import { display: grid; gap: 8px; max-height: 260px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.content-import li { padding: 8px 12px; border: 1px solid var(--sv-line); border-radius: 8px; overflow-wrap: anywhere; }
+.content-import small { display: block; color: var(--sv-ink-2); font-size: .875rem; }
+.content-import li[data-state=error] small { color: var(--sv-red-700); }
