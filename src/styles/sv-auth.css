@@ -61,6 +61,13 @@
 .retro .sv-auth__switch { margin: 22px 0 0; color: var(--sv-ink-2); font-size: .875rem; text-align: center; }
 .retro .sv-auth__switch button { padding: 0; border: 0; background: none; box-shadow: none; color: var(--sv-red); font: 600 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; cursor: pointer; }
 .retro .sv-auth__switch button:hover { text-decoration: underline; }
+.sv-auth__social { display: grid; gap: 10px; margin-top: 22px; }
+.retro .sv-auth__social p { display: flex; align-items: center; gap: 12px; margin: 0 0 2px; color: var(--sv-ink-2); font-size: .875rem; }
+.sv-auth__social p::before, .sv-auth__social p::after { content: ""; flex: 1; height: 1px; background: var(--sv-line); }
+.retro.workspace-theme .sv-auth__social button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--sv-line); border-radius: 999px;
+  background: #fff; color: var(--sv-ink); font: 600 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; box-shadow: none; cursor: pointer; transition: background .25s; }
+.retro.workspace-theme .sv-auth__social button:hover:not(:disabled) { background: var(--sv-page); }
+.retro.workspace-theme .sv-auth__social button:disabled { cursor: progress; opacity: .7; }
 .sv-auth__closed { display: grid; gap: 8px; padding: 16px; border-radius: 12px; background: var(--sv-page); color: var(--sv-ink-2); font-size: .875rem; }
 .retro .sv-auth__closed p { margin: 0; }
 .retro .sv-auth__foot { margin: 0; color: var(--sv-ink-3); font-size: .875rem; text-align: center; animation: sv-fade .6s ease .9s both; }

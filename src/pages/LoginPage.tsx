@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { post, type User } from '../api';
+import { api, post, type User } from '../api';
 import { PasswordStrength } from '../components/PasswordStrength';
+import { ProviderIcon } from '../features/auth/ProviderIcon';
+import { providerNames, takeSocialResult, type Provider, type SocialState } from '../features/auth/social';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-theme.css';
 import '../styles/sv-auth.css';
@@ -15,6 +17,22 @@ export function LoginPage({ onLogin, registrationEnabled }: {
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const registering = mode === 'register';
+  const [providers, setProviders] = useState<Provider[]>([]);
+
+  useEffect(() => {
+    const result = takeSocialResult();
+    if (result) (result.ok ? setNotice : setError)(result.text);
+    // Extra ways in: when this fails, the form still works.
+    api<SocialState>('auth/social/').then((state) => setProviders(state.providers)).catch(() => undefined);
+  }, []);
+
+  async function openProvider(provider: Provider) {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try { window.location.assign((await post<{ url: string }>('auth/social/start/', { provider })).url); }
+    catch (failure) { setError(errorMessage(failure)); setBusy(false); }
+  }
 
   function changeMode(next: 'login' | 'register') {
     setMode(next);
@@ -138,6 +156,11 @@ export function LoginPage({ onLogin, registrationEnabled }: {
             {busy ? <><span className="sv-auth__spinner" aria-hidden="true" />กำลังดำเนินการ</> : registering ? 'ส่งคำขอสมัคร' : 'เข้าสู่ระบบ'}
           </button>
         </form>}
+        {providers.length > 0 && (!registering || registrationEnabled) && <div className="sv-auth__social">
+          <p>หรือ</p>
+          {providers.map((name) => <button key={name} type="button" disabled={busy} onClick={() => void openProvider(name)}>
+            <ProviderIcon provider={name} />{registering ? 'สมัคร' : 'เข้าสู่ระบบ'}ด้วย {providerNames[name]}</button>)}
+        </div>}
         <p className="sv-auth__switch">
           {registering ? 'มีบัญชีแล้ว? ' : 'สมาชิกใหม่? '}
           <button type="button" disabled={busy} onClick={() => changeMode(registering ? 'login' : 'register')}>

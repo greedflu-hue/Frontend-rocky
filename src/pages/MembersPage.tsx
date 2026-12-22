@@ -7,6 +7,7 @@ import { FormDialog } from '../components/FormDialog';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
+import { providerNames, type Provider } from '../features/auth/social';
 import { errorMessage, formatDate } from '../lib/presentation';
 import { useMenu } from '../lib/useMenu';
 import '../styles/retro-library.css';
@@ -14,7 +15,7 @@ import '../styles/members.css';
 
 type Member = {
   id: number; username: string; email: string; role: 'owner' | 'operator' | 'creator' | 'member'; status: 'active' | 'pending' | 'closed';
-  joined_at: string; last_login: string | null; you: boolean; editable: boolean;
+  social?: Provider[]; joined_at: string; last_login: string | null; you: boolean; editable: boolean;
 };
 type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset' | 'makeCreator' | 'removeCreator' | 'email';
 type Pending = { change: Change; member: Member };
@@ -37,7 +38,7 @@ const changes: Record<Change, { label: string; done: string; body?: object; ask?
   reopen: { label: 'เปิดบัญชีอีกครั้ง', done: 'เข้าใช้งานได้แล้วในสิทธิ์สมาชิก', body: { active: true } },
   email: { label: 'แก้อีเมล', done: '' },
   reset: { label: 'ตั้งรหัสผ่านชั่วคราว', done: '',
-    ask: { title: 'ตั้งรหัสผ่านชั่วคราวให้', text: 'รหัสเดิมจะใช้ไม่ได้ และทุกเครื่องที่ใช้บัญชีนี้ต้องเข้าสู่ระบบใหม่' } },
+    ask: { title: 'ตั้งรหัสผ่านชั่วคราวให้', text: 'รหัสเดิมและบัญชี Google, Facebook, TikTok ที่เชื่อมไว้จะใช้ไม่ได้ และทุกเครื่องที่ใช้บัญชีนี้ต้องเข้าสู่ระบบใหม่' } },
 };
 
 export function MembersPage({ operator }: { operator: boolean }) {
@@ -134,8 +135,8 @@ export function MembersPage({ operator }: { operator: boolean }) {
       {members && <>
         {pending.length > 0 && <section aria-labelledby="members-pending">
           <h2 id="members-pending">รออนุมัติ <span>({pending.length})</span></h2>
-          <ul className="members__list" data-tone="waiting">{pending.map((member) => <Row key={member.id} member={member}
-            note={`ขอเข้าร่วม ${formatDate(member.joined_at)}`}>
+          <ul className="members__list" data-tone="waiting">{pending.map((member) => <Row key={member.id} member={member} email={member.email}
+            note={`ขอเข้าร่วม ${formatDate(member.joined_at)}${member.social?.length ? ` · ผ่าน ${member.social.map((name) => providerNames[name]).join(', ')}` : ''}`}>
             <button type="button" className="btn" disabled={busy} aria-label={`ปฏิเสธ ${member.username}`} onClick={() => choose('reject', member)}>ปฏิเสธ</button>
             <button type="button" className="btn btn--primary" disabled={busy} aria-label={`อนุมัติ ${member.username}`} onClick={() => choose('approve', member)}>อนุมัติ</button>
           </Row>)}</ul>

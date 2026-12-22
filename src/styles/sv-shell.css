@@ -61,6 +61,14 @@
 .sv-user__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
 .sv-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 240px; padding: 8px; border: 1px solid var(--sv-line); border-radius: 14px;
   background: #fff; box-shadow: 0 16px 40px rgba(29, 33, 48, .14); transform-origin: top right; animation: sv-menu-in .2s var(--sv-ease) both; }
+.retro .social-note { margin: 0; color: var(--sv-ink-2); font-size: .875rem; }
+.social-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.social-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.social-list li + li { border-top: 1px solid var(--sv-line); }
+.social-list li > span { display: grid; flex: 1; }
+.social-list b { color: var(--sv-ink); font-weight: 600; }
+.social-list small { color: var(--sv-ink-2); font-size: .875rem; }
+.social-list svg { flex: none; }
 .sv-account__who { display: grid; padding: 8px 12px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--sv-line); overflow-wrap: anywhere; }
 .sv-account__who b { color: var(--sv-ink); font-size: 1rem; font-weight: 600; }
 .sv-account__who small { color: var(--sv-ink-3); font-size: .875rem; }
