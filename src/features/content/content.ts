@@ -45,6 +45,18 @@ export const straightToLead = (item: ContentItem, setting?: boolean) => !!settin
 
 export const canEdit = (item: ContentItem) => item.status === 'draft' || item.status === 'need_revision';
 
+/** What the API asks for before a review, in form order, with the id of its field in the edit form. */
+const required = [
+  ['plan_date', 'วันที่โพสต์', 'content-date'], ['pillar', 'Content Pillar', 'content-pillar'],
+  ['platforms', 'แพลตฟอร์ม', 'content-platform-FB'], ['format', 'Format', 'content-format'],
+  ['concept_name', 'ชื่อ concept', 'content-name'], ['caption', 'แคปชัน', 'content-caption'],
+  ['hashtags', 'แฮชแท็ก', 'content-hashtags'], ['storyboard', 'Story Board', 'content-story'],
+] as const;
+export function missingFields(item: Pick<ContentItem, typeof required[number][0] | 'ads' | 'ad_budget'>) {
+  const missing: { label: string; field: string }[] = required.filter(([key]) => !item[key].length).map(([, label, field]) => ({ label, field }));
+  return item.ads && item.ad_budget === null ? [...missing, { label: 'งบ Ads', field: 'content-budget' }] : missing;
+}
+
 export function monthLabel(month: string) {
   return new Intl.DateTimeFormat('th-TH', { month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' })
     .format(new Date(month + '-15T00:00:00+07:00'));

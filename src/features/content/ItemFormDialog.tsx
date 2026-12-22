@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FormDialog } from '../../components/FormDialog';
 import { CharCount } from '../../components/CharCount';
 import { Select } from '../../components/Select';
-import { formats, pillars, platformList, type ContentItem } from './content';
+import { formats, missingFields, pillars, platformList, type ContentItem } from './content';
 
 export type ItemInput = {
   plan_date: string; pillar: string; platforms: string[]; format: string; concept_name: string; caption: string;
@@ -21,6 +21,8 @@ export function ItemFormDialog({ item, date, month, busy, error, onClose, onSave
   const [caption, setCaption] = useState(item?.caption ?? '');
   const [storyboard, setStoryboard] = useState(item?.storyboard ?? '');
   const [problem, setProblem] = useState('');
+  const [missing] = useState(() => item ? missingFields(item) : []);
+  useEffect(() => { if (missing.length) document.getElementById(missing[0].field)?.focus(); }, [missing]);
 
   function save(form: HTMLFormElement) {
     const planDate = text(form, 'plan_date');
@@ -37,13 +39,14 @@ export function ItemFormDialog({ item, date, month, busy, error, onClose, onSave
 
   return <FormDialog title={item ? 'แก้ไขงาน' : 'เพิ่มงานในปฏิทิน'} submitLabel="บันทึกร่าง" busyLabel="กำลังบันทึก…"
     busy={busy} onClose={onClose} onSubmit={save}>
+    {missing.length > 0 && <p className="content-missing">ช่องที่ยังขาด: <b>{missing.map(({ label }) => label).join(', ')}</b></p>}
     <div className="sv-form__field"><label htmlFor="content-date">วันที่โพสต์</label>
       <input id="content-date" name="plan_date" type="date" className="input" defaultValue={item?.plan_date ?? date ?? `${month}-01`} /></div>
     <div className="sv-form__field"><label htmlFor="content-pillar">Content Pillar</label>
       <Select id="content-pillar" value={pillar} onChange={(event) => setPillar(event.target.value)}>
         <option value="">เลือก 1 ข้อ</option>{pillars.map((name) => <option key={name} value={name}>{name}</option>)}</Select></div>
     <fieldset className="sv-form__field content-platforms"><legend>แพลตฟอร์ม (เลือกได้มากกว่า 1 ข้อ)</legend>
-      {platformList.map((name) => <label key={name}><input type="checkbox" checked={platforms.includes(name)}
+      {platformList.map((name) => <label key={name}><input id={`content-platform-${name}`} type="checkbox" checked={platforms.includes(name)}
         onChange={(event) => setPlatforms(event.target.checked ? [...platforms, name] : platforms.filter((entry) => entry !== name))} />{name}</label>)}</fieldset>
     <div className="sv-form__field"><label htmlFor="content-format">Format</label>
       <Select id="content-format" value={format} onChange={(event) => setFormat(event.target.value)}>

@@ -1,7 +1,7 @@
 import { Check, FileText, Pencil, Send, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate, formatDay } from '../../lib/presentation';
-import { canEdit, statusLabels, type AiFeedback, type ContentItem } from './content';
+import { canEdit, missingFields, statusLabels, type AiFeedback, type ContentItem } from './content';
 import { DraftPanel } from './DraftPanel';
 import { Track } from './Track';
 import { PerformancePanel } from './PerformancePanel';
@@ -23,6 +23,7 @@ export function ItemCard({ item, open, mine, owner, direct, showCreator, busy, o
   onEdit: () => void; onSubmit: () => void; onDelete: () => void; onApprove: () => void; onReject: () => void;
 }) {
   const editable = mine && canEdit(item);
+  const missing = editable ? missingFields(item) : [];
   const conceptStage = ['draft', 'ai_reviewing', 'need_revision', 'pending_lead'].includes(item.status);
   return <li className="content-item" data-status={item.status}>
     <details open={open}>
@@ -45,11 +46,13 @@ export function ItemCard({ item, open, mine, owner, direct, showCreator, busy, o
         </dl>
         <DraftPanel item={item} direct={direct} mine={mine} busy={busy} onChanged={onChanged} onSubmit={onDraftSubmit} />
         <PerformancePanel item={item} mine={mine} busy={busy} onChanged={onChanged} />
+        {missing.length > 0 && <p className="content-missing">ก่อนส่งตรวจ ต้องกรอกอีก {missing.length} ช่อง: <b>{missing.map(({ label }) => label).join(', ')}</b></p>}
         <div className="content-item__actions">
-          {editable && <button type="button" className="btn" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />แก้ไข</button>}
+          {editable && !missing.length && <button type="button" className="btn" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />แก้ไข</button>}
           {item.brief && <Link className="btn" to={`/briefs?id=${item.brief}`}><FileText size={16} aria-hidden="true" />เปิดบรีฟ</Link>}
           {mine && !item.brief && item.status === 'draft' && <button type="button" className="btn" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" />ลบร่าง</button>}
-          {editable && <button type="button" className="btn btn--primary" disabled={busy} onClick={onSubmit}><Send size={16} aria-hidden="true" />{direct ? 'ส่งให้ผู้ดูแลหลัก' : 'ส่งให้ AI ตรวจ'}</button>}
+          {missing.length > 0 && <button type="button" className="btn btn--primary" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />กรอกช่องที่ขาด</button>}
+          {editable && !missing.length && <button type="button" className="btn btn--primary" disabled={busy} onClick={onSubmit}><Send size={16} aria-hidden="true" />{direct ? 'ส่งให้ผู้ดูแลหลัก' : 'ส่งให้ AI ตรวจ'}</button>}
           {owner && (item.status === 'pending_lead' || item.status === 'draft_pending_lead') && <>
             <button type="button" className="btn" disabled={busy} onClick={onReject}><X size={16} aria-hidden="true" />ส่งกลับให้แก้</button>
             <button type="button" className="btn btn--primary" disabled={busy} onClick={onApprove}><Check size={16} aria-hidden="true" />อนุมัติ</button></>}

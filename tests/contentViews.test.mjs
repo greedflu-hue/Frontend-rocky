@@ -7,13 +7,27 @@ const source = await readFile(new URL('../src/features/content/content.ts', impo
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { stepsDone, monthDays, boardColumns, statusLabels, reminderText, nearestMonth } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { stepsDone, monthDays, boardColumns, statusLabels, reminderText, nearestMonth, missingFields } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('the track moves with the workflow and counts proofs', () => {
   const at = (status, ...proofs) => stepsDone({ status, platforms: ['FB', 'IG'], assets: proofs.map((platform) => ({ kind: 'proof', platform })) });
   assert.deepEqual(['draft', 'pending_lead', 'concept_approved', 'draft_need_revision', 'draft_pending_lead', 'posted'].map((s) => at(s)), [0, 0, 1, 1, 2, 5]);
   assert.equal(at('draft_approved', 'IG'), 3);
   assert.equal(at('draft_approved', 'IG', 'FB'), 4); // only the chosen platforms
+});
+
+test('a job from a brief says which fields are still empty before it can be sent', async () => {
+  const full = { plan_date: '2027-01-22', pillar: 'Awareness', platforms: ['IG'], format: 'Short Video', concept_name: 'x', caption: 'x', hashtags: '#x', storyboard: 'x', ads: false, ad_budget: null };
+  const labels = (change) => missingFields({ ...full, ...change }).map(({ label }) => label);
+  assert.deepEqual(labels({}), []);
+  assert.deepEqual(labels({ pillar: '', platforms: [], format: '', caption: '' }), ['Content Pillar', 'แพลตฟอร์ม', 'Format', 'แคปชัน']);
+  assert.deepEqual(labels({ ads: true }), ['งบ Ads']);
+  assert.deepEqual(labels({ ads: true, ad_budget: 0 }), []);
+  const form = await readFile(new URL('../src/features/content/ItemFormDialog.tsx', import.meta.url), 'utf8');
+  const empty = missingFields({ ...full, plan_date: '', pillar: '', platforms: [], format: '', concept_name: '', caption: '', hashtags: '', storyboard: '', ads: true });
+  for (const { field } of empty) assert.ok(form.includes(`id="${field.replace(/^content-platform-FB$/, 'content-platform')}`) || form.includes('id={`content-platform-${name}`}'), field);
+  const api = await readFile(new URL('../../backend/library/content.py', import.meta.url), 'utf8').catch(() => null); // the published frontend has no backend beside it
+  if (api) assert.deepEqual([...api.match(/^REQUIRED = \{([\s\S]*?)\}/m)[1].matchAll(/: "([^"]+)"/g)].map((m) => m[1]), empty.slice(0, -1).map(({ label }) => label));
 });
 
 test('each reminder day says what the brief asks for', () => {
