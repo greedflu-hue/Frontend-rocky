@@ -20,6 +20,10 @@ export const productFields: FieldSpec[] = [
   { key: 'source', label: 'ที่มาของข้อมูล', max: 200, hint: 'เช่น ราคาจาก Watsons 22 ธ.ค. 2569' },
 ];
 
+/** Our own shop among the brands we promote, matched by name; it leads the list. */
+export const isOwnBrand = (brand: { name: string }) => brand.name.trim().toLowerCase() === 'shugar';
+export const ownFirst = <T extends { name: string }>(brands: T[]): T[] => [...brands].sort((a, b) => Number(isOwnBrand(b)) - Number(isOwnBrand(a)));
+
 /** The products matching the search, under their category, largest category first; ones with a Thai price lead each. */
 export function groupProducts(products: BrandProduct[], search: string): [string, BrandProduct[]][] {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);

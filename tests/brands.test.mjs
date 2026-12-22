@@ -5,12 +5,16 @@ import ts from 'typescript';
 
 const source = await readFile(new URL('../src/features/brands/brands.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { groupProducts, briefProduct, priceParts, namedLine, channelLabel } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { ownFirst, groupProducts, briefProduct, priceParts, namedLine, channelLabel } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 const products = [{ name: 'Toner', category: 'โทนเนอร์', price: '', info: 'ซิก้า' }, { name: 'Pad', category: 'โทนเนอร์', price: '419 บาท', info: '' }, { name: 'Lip', category: '', price: '', info: '' }];
 
 test('products are grouped with Thai prices first, and the search reads every word', () => {
   assert.deepEqual(groupProducts(products, '').map(([name, list]) => [name, list.map((entry) => entry.name)]), [['โทนเนอร์', ['Pad', 'Toner']], ['อื่นๆ', ['Lip']]]);
   assert.deepEqual(groupProducts(products, 'toner ซิก้า').flatMap(([, list]) => list.map((entry) => entry.name)), ['Toner']);
+});
+
+test('our own shop leads the brands, the rest keep their order', () => {
+  assert.deepEqual(ownFirst([{ name: 'Celimax' }, { name: 'Laka' }, { name: 'Shugar' }]).map(({ name }) => name), ['Shugar', 'Celimax', 'Laka']);
 });
 
 test('choosing a product replaces every field of its slot, blanks included', () => {

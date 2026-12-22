@@ -70,14 +70,13 @@ function Notices({ notices }: { notices: Overview['notices'] }) {
   if (notice && newest <= hidden) return <button type="button" className="notice-bell" aria-label={`เปิดแจ้งเตือน ${unread.length} รายการ`} onClick={() => hide(0)}>
     <Bell size={18} aria-hidden="true" /><b>{unread.length}</b></button>;
   return <section className="notice-popups" aria-label="แจ้งเตือน" aria-live="polite">{notice && <div key={notice.id} className="notice-popup">
-    <div className="notice-popup__head"><Bell size={18} aria-hidden="true" /><span>แจ้งเตือน{unread.length > 1 && ` ${unread.length} รายการ`}</span>
-      <button type="button" aria-label="ซ่อนไว้ก่อน" title="ซ่อนไว้ก่อน" onClick={() => hide(newest)}><X size={16} aria-hidden="true" /></button></div>
+    <button type="button" className="notice-popup__hide" aria-label="ซ่อนไว้ก่อน" title="ซ่อนไว้ก่อน" onClick={() => hide(newest)}><X size={16} aria-hidden="true" /></button>
     <p><b className="content-reminder__text">{notice.text}</b><small>{notice.brief ? 'บรีฟ KOL' : notice.automatic ? 'ระบบแจ้ง' : 'จากผู้ดูแล'} {formatDate(notice.created_at)}</small></p>
-    <span className="content-actions">
+    <div className="notice-popup__foot">{unread.length > 1 && <span>ทั้งหมด {unread.length} รายการ</span>}<span className="content-actions">
       <button type="button" className="btn" onClick={() => void acknowledge(notice.id)}>รับทราบ</button>
       {notice.item && <button type="button" className="btn btn--primary" onClick={() => void acknowledge(notice.id).then(() => navigate(itemPath(notice.item!)))}>เปิดงาน</button>}
       {notice.brief && <button type="button" className="btn btn--primary" onClick={() => void acknowledge(notice.id).then(() => navigate(`/briefs?id=${notice.brief}`))}>เปิดบรีฟ</button>}
-    </span>
+    </span></div>
     {error && <p role="alert" className="content-error">{error}</p>}
   </div>}</section>;
 }

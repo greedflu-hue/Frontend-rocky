@@ -8,7 +8,7 @@ import { LinkedText } from '../components/LinkedText';
 import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
 import { useConfirm } from '../components/useConfirm';
-import { channelLabel, contextFields, groupProducts, lines, namedLine, priceParts, productFields, type BrandProduct, type BrandProfile, type FieldSpec } from '../features/brands/brands';
+import { channelLabel, contextFields, groupProducts, isOwnBrand, lines, namedLine, ownFirst, priceParts, productFields, type BrandProduct, type BrandProfile, type FieldSpec } from '../features/brands/brands';
 import { errorMessage, formatDate } from '../lib/presentation';
 import '../styles/retro-library.css';
 import '../styles/content.css';
@@ -68,7 +68,7 @@ export function BrandsPage({ user }: { user: User }) {
   return <div className="home-wrap run-page content briefs">
     {brand && <><div className="brief-bar"><button type="button" className="btn" onClick={() => { setSearch(''); setCategory(''); setParams({}); }}><ArrowLeft size={16} aria-hidden="true" />แบรนด์ทั้งหมด</button>
       <p>{brand.updated_by ? `${brand.updated_by} แก้ล่าสุด ${formatDate(brand.updated_at)}` : 'ข้อมูลเริ่มต้นจากเว็บแบรนด์และร้านในไทย'}</p></div>
-      <header className="brief-head brand-head"><div><h1>{brand.name}</h1>{brand.data.about && <p>{brand.data.about}</p>}
+      <header className="brief-head brand-head"><div><h1>{brand.name}{isOwnBrand(brand) && <span className="brand-own">ร้านของเรา</span>}</h1>{brand.data.about && <p>{brand.data.about}</p>}
         {!!lines(brand.data.links).length && <ul className="brand-links" aria-label="ช่องทางของแบรนด์">{lines(brand.data.links).map((line) => { const label = channelLabel(line);
           return <li key={line}>{label ? <a href={line} target="_blank" rel="noreferrer noopener">{label}</a> : line}</li>; })}</ul>}</div>
         {user.operator && <div className="content-actions">
@@ -81,9 +81,9 @@ export function BrandsPage({ user }: { user: User }) {
     {failure && <div className="content__failure"><Alert className="mb-0">{failure}</Alert><button type="button" className="btn" onClick={() => void load()}>โหลดอีกครั้ง</button></div>}
     {allowed && !brands && !failure && <Loading label="กำลังโหลดข้อมูลแบรนด์" />}
     {brands && id && !brand && <p className="content__empty">ไม่พบแบรนด์นี้ อาจถูกลบไปแล้ว</p>}
-    {brands && !id && <ul className="brand-cards">{brands.map((entry) => {
+    {brands && !id && <ul className="brand-cards">{ownFirst(brands).map((entry) => {
       const priced = entry.products.filter((product) => product.price).length;
-      return <li key={entry.id}><Link to={`/brands?id=${entry.id}`}><b>{entry.name}</b><p>{entry.data.about || 'ยังไม่มีคำอธิบาย'}</p>
+      return <li key={entry.id}><Link to={`/brands?id=${entry.id}`}><b>{entry.name}{isOwnBrand(entry) && <span className="brand-own">ร้านของเรา</span>}</b><p>{entry.data.about || 'ยังไม่มีคำอธิบาย'}</p>
         <small>{entry.products.length ? `สินค้า ${entry.products.length} รายการ` : 'ยังไม่มีรายการสินค้า'}{!!priced && ` · มีราคาไทย ${priced} รายการ`}</small></Link></li>;
     })}</ul>}
     {brand && <>
@@ -101,16 +101,17 @@ export function BrandsPage({ user }: { user: User }) {
         <button type="button" className="btn" aria-pressed={groups === found} onClick={() => setCategory('')}>ทั้งหมด</button>
         {found.map(([name, list]) => <button key={name} type="button" className="btn" aria-pressed={groups !== found && name === category} onClick={() => setCategory(name)}>{name} {list.length}</button>)}</div>}
       {!groups.length && <p className="content__empty">{search ? 'ไม่พบสินค้าที่ค้นหา' : 'ยังไม่มีรายการสินค้า'}</p>}
-      {groups.map(([name, products]) => <section key={name} className="brand-group"><h3>{name} <small>{products.length} รายการ</small></h3>
+      {groups.map(([name, products]) => { const priced = products.filter((product) => product.price).length;
+        return <section key={name} className="brand-group"><h3>{name} <small>{products.length} รายการ · {priced ? `มีราคาไทย ${priced} รายการ` : 'ยังไม่มีราคาไทย'}</small></h3>
         <ul>{products.map((product) => { const price = priceParts(product.price);
           return <li key={product.id}>
             <div><b>{product.link ? <a href={/^https?:\/\//.test(product.link) ? product.link : undefined} target="_blank" rel="noreferrer noopener">{product.name}</a> : product.name}</b>
               {product.info && <p>{product.info}</p>}{product.selling && <p className="brand-selling"><b>จุดขาย</b> {product.selling}</p>}</div>
-            <div className="brand-price">{product.price ? <><b>{price.now}</b>{price.usual && <small>ปกติ {price.usual}</small>}</> : <small>ยังไม่มีราคาไทย</small>}
+            <div className="brand-price">{product.price && <><b>{price.now}</b>{price.usual && <small>ปกติ {price.usual}</small>}</>}
               {user.operator && <span className="brand-tools">
                 <button type="button" aria-label={`แก้ ${product.name}`} onClick={() => open({ title: 'แก้สินค้า', path: `content/brand-products/${product.id}/`, fields: productFields, values: { ...product, id: '' }, done: 'บันทึกสินค้าแล้ว' })}><Pencil size={16} aria-hidden="true" /></button>
                 <button type="button" aria-label={`ลบ ${product.name}`} onClick={() => remove(product)}><Trash2 size={16} aria-hidden="true" /></button></span>}</div>
-          </li>; })}</ul></section>)}
+          </li>; })}</ul></section>; })}
     </>}
     {form && <FormDialog title={form.title} submitLabel="บันทึก" busyLabel="กำลังบันทึก…" busy={busy} onClose={() => setForm(undefined)} onSubmit={(element) => void save(element)}>
       {form.fields.map((field) => { const shared = { id: `brand-${field.key}`, name: field.key, maxLength: field.max, placeholder: field.hint, defaultValue: form.values[field.key] ?? '' };
