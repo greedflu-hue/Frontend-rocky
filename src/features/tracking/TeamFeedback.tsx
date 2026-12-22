@@ -27,7 +27,7 @@ export function TeamFeedback({ item, onSaved }: { item: TrackedPost; onSaved: ()
       return;
     }
     try {
-      await post<TrackingFeedback>(`tracking/posts/${item.id}/feedback/`, {
+      await post<TrackingFeedback>(`jsw/tracking/posts/${item.id}/feedback/`, {
         outcome, observations, next_action: nextAction,
       });
       setOutcome('');

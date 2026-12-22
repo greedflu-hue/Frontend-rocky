@@ -11,7 +11,7 @@ export function TrackingStatus({ online, unavailable, loading }: { online: boole
         <div>
           <p className="track-status__title">{status}</p>
           <p className="track-status__description">
-            {loading ? 'กำลังตรวจสอบการทำงาน' : online ? 'เก็บยอดให้ทุก 30 นาที' : unavailable ? 'ลองโหลดหน้านี้ใหม่'
+            {loading ? 'กำลังตรวจสอบการทำงาน' : online ? 'เก็บยอดให้ทุก 1 ชั่วโมง' : unavailable ? 'ลองโหลดหน้านี้ใหม่'
               : 'ยอดจะยังไม่เพิ่ม แจ้งผู้ดูแลระบบให้เปิดเครื่องติดตาม'}
           </p>
         </div>
@@ -21,7 +21,7 @@ export function TrackingStatus({ online, unavailable, loading }: { online: boole
           <CircleHelp aria-hidden="true" className="h-4 w-4" /> วิธีเก็บข้อมูล
         </summary>
         <div className="mt-3 max-w-2xl space-y-2 leading-6">
-          <p>เก็บครั้งแรกหลังเพิ่มลิงก์ แล้วเก็บซ้ำทุก 30 นาที และเก็บอีกครั้งเมื่อคลิปครบ 48 ชั่วโมง ถ้าทราบเวลาโพสต์</p>
+          <p>เก็บครั้งแรกหลังเพิ่มลิงก์ แล้วเก็บซ้ำทุก 1 ชั่วโมง จนคลิปครบ 48 ชั่วโมงนับจากเวลาโพสต์ แล้วหยุดติดตาม</p>
           <p>ช่วงที่เครื่องติดตามปิดอยู่จะไม่มียอด และเก็บย้อนหลังไม่ได้</p>
           <p>ใช้ตัวเลขที่ TikTok แสดงต่อสาธารณะ ไม่ใช่ TikTok API ทางการ และไม่ยืนยันเจ้าของช่อง</p>
         </div>

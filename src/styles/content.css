@@ -35,6 +35,8 @@
 .content-platforms label, .content-ads label:first-child { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: 16px; font-weight: 400; cursor: pointer; }
 .content-error { margin: 0; color: var(--sv-red-700); }
 .content__empty { margin: 0 0 12px; padding: 12px 16px; border: 1px dashed #cfd3da; border-radius: 10px; color: var(--sv-ink-2); }
+.content__empty--go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; background: #fff; }
+.content__empty--go p { margin: 0; }
 .content__failure { display: grid; justify-items: start; gap: 12px; }
 @media (max-width: 640px) {
   .content-item summary { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
@@ -124,6 +126,18 @@ div.content-reminder small { display: block; margin-top: 2px; color: var(--sv-in
 .content-calendar > div > button[data-col] { position: relative; }
 .content-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .content-reminder__text { white-space: pre-line; overflow-wrap: anywhere; }
+/* Above the back-to-top button, below the dialogs. */
+.notice-popups { position: fixed; z-index: 50; right: 16px; bottom: 72px; width: min(360px, calc(100vw - 32px)); }
+.notice-popup { display: grid; gap: 8px; padding: 12px 16px 16px; border: 1px solid var(--sv-ring); border-radius: 14px; background: #fff; box-shadow: var(--sv-shadow-lg); color: var(--sv-ink); }
+.notice-popup__head { display: flex; align-items: center; gap: 8px; color: var(--sv-red-600); }
+.notice-popup__head button { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 -8px 0 auto; border: 0; border-radius: 8px; background: transparent; color: var(--sv-ink-2); }
+.notice-popup__head button:hover { background: var(--sv-page); }
+.notice-popup p { max-height: 40dvh; margin: 0; overflow-y: auto; }
+.notice-popup small { display: block; margin-top: 4px; color: var(--sv-ink-2); font-size: .9375rem; }
+.notice-popup .content-actions { justify-content: flex-end; margin-top: 4px; }
+.notice-bell { position: fixed; z-index: 50; right: 16px; bottom: 72px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid var(--sv-ring); border-radius: 999px; background: #fff; box-shadow: var(--sv-shadow-lg); color: var(--sv-red-600); }
+@media (prefers-reduced-motion: no-preference) { .notice-popup { animation: notice-in .25s var(--sv-ease); } }
+@keyframes notice-in { from { opacity: 0; transform: translateX(24px); } }
 .content-platforms label small { color: var(--sv-ink-3); font-size: .875rem; }
 .content-sent summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .content-sent ul { display: grid; gap: 12px; max-height: 200px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }

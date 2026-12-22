@@ -29,7 +29,7 @@ export function ClipMoneyForm({ item, money, campaigns, onSaved }: {
     setError('');
     setNotice('');
     try {
-      await post(`tracking/posts/${item.id}/money/`, {
+      await post(`jsw/tracking/posts/${item.id}/money/`, {
         campaign: campaign.trim(),
         ...Object.fromEntries(fields.map(({ key }) => [key, values[key] ? Number(values[key]) : null])),
       });

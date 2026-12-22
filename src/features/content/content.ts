@@ -11,14 +11,13 @@ export const statusLabels: Record<ContentStatus, string> = {
   draft_pending_lead: 'ดราฟต์รอผู้ดูแลหลักอนุมัติ', draft_approved: 'ดราฟต์อนุมัติแล้ว — รอโพสต์', posted: 'โพสต์แล้ว',
 };
 export const draftStatuses: ContentStatus[] = ['concept_approved', 'draft_need_revision'];
-export const isReviewing = (status: ContentStatus) => status === 'ai_reviewing' || status === 'draft_ai_reviewing';
 export type Asset = { id: number; kind: 'draft' | 'proof'; platform: string; filename: string; content_type: string; size: number };
 
 export type AiFeedback = {
   pass?: boolean; score?: number; summary?: string; strengths?: string[]; fixes?: string[]; error?: string;
 };
 export type ContentItem = {
-  id: number; creator: string; plan_date: string; pillar: string; platforms: string[]; format: string;
+  id: number; brief: number | null; creator: string; plan_date: string; pillar: string; platforms: string[]; format: string;
   concept_name: string; caption: string; hashtags: string; storyboard: string; remarks: string;
   ads: boolean; ad_budget: number | null; status: ContentStatus; ai_feedback: AiFeedback;
   lead_comment: string; decided_by: string | null; decided_at: string | null; submitted_at: string | null;
@@ -35,7 +34,7 @@ export const itemPath = ({ id, month }: ItemPlace) => `/content?${month ? `month
 export type Overview = {
   reminder: { due_at: string; target_month: string; days_left: number } | null;
   creator: boolean; owner: boolean; waiting_for_lead: number | null;
-  notices?: { id: number; text: string; created_at: string; automatic?: boolean; item?: ItemPlace | null }[]; // absent until the API has them
+  notices?: { id: number; text: string; created_at: string; automatic?: boolean; item?: ItemPlace | null; brief?: number | null }[]; // absent until the API has them
   waiting_item?: ItemPlace | null; results_due?: number; results_item?: ItemPlace | null; revise_to_lead?: boolean;
 };
 
@@ -86,6 +85,9 @@ export const boardColumns: { title: string; statuses: ContentStatus[] }[] = [
   { title: 'ทำดราฟต์', statuses: ['concept_approved'] },
   { title: 'โพสต์', statuses: ['draft_approved', 'posted'] },
 ];
+
+/** Where to look when this month is empty: the next month with work, or else the latest one before. */
+export const nearestMonth = (months: string[], month: string) => months.find((entry) => entry > month) ?? months.filter((entry) => entry < month).at(-1);
 
 /** The month as calendar cells, Monday first; null pads the first week. */
 export function monthDays(month: string): (string | null)[] {

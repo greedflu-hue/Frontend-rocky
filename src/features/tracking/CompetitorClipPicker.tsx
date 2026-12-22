@@ -32,7 +32,7 @@ export function CompetitorClipPicker({ onChoose, onClose }: {
     if (query) params.set('q', query);
     setLoading(true);
     setError('');
-    api<CompetitorClipPage>('tracking/competitor-clips/?' + params, { signal: controller.signal })
+    api<CompetitorClipPage>('jsw/tracking/competitor-clips/?' + params, { signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setData(result); })
       .catch((failure) => { if (!controller.signal.aborted) setError(errorMessage(failure)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });

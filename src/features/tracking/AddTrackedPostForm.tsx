@@ -45,7 +45,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
 
   useEffect(() => {
     const controller = new AbortController();
-    api<{ reports: SourceReport[] }>('tracking/source-reports/', { signal: controller.signal })
+    api<{ reports: SourceReport[] }>('jsw/tracking/source-reports/', { signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setReports(result.reports); })
       .catch((failure) => { if (!controller.signal.aborted) setReportsError(errorMessage(failure)); })
       .finally(() => { if (!controller.signal.aborted) setReportsLoading(false); });
@@ -60,7 +60,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
     }
     const controller = new AbortController();
     setDetailLoading(true);
-    api<{ report: string }>(`tracking/source-reports/${sourceReportId}/`, { signal: controller.signal })
+    api<{ report: string }>(`jsw/tracking/source-reports/${sourceReportId}/`, { signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setSourceReportDetail(result.report); })
       .catch((failure) => { if (!controller.signal.aborted) setReportsError(errorMessage(failure)); })
       .finally(() => { if (!controller.signal.aborted) setDetailLoading(false); });

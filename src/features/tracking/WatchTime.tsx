@@ -20,7 +20,7 @@ export function WatchTime({ item, onSaved }: { item: TrackedPost; onSaved: () =>
     setError('');
     setNotice('');
     try {
-      await post(`tracking/posts/${item.id}/watch-time/`, { seconds: value.trim() ? Number(value) : null });
+      await post(`jsw/tracking/posts/${item.id}/watch-time/`, { seconds: value.trim() ? Number(value) : null });
       setNotice(value.trim() ? 'บันทึกเวลาดูเฉลี่ยแล้ว' : 'ลบเวลาดูเฉลี่ยแล้ว');
       onSaved();
     } catch (failure) {

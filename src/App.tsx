@@ -21,6 +21,8 @@ const ClipDetailPage = lazy(() => import('./pages/ClipDetailPage').then((module)
 const BrandSummaryPage = lazy(() => import('./pages/BrandSummaryPage').then((module) => ({ default: module.BrandSummaryPage })));
 const ComparisonPage = lazy(() => import('./pages/ComparisonPage').then((module) => ({ default: module.ComparisonPage })));
 const TrackingPage = lazy(() => import('./pages/TrackingPage').then((module) => ({ default: module.TrackingPage })));
+const BrandsPage = lazy(() => import('./pages/BrandsPage').then((module) => ({ default: module.BrandsPage })));
+const BriefsPage = lazy(() => import('./pages/BriefsPage').then((module) => ({ default: module.BriefsPage })));
 const ContentPage = lazy(() => import('./pages/ContentPage').then((module) => ({ default: module.ContentPage })));
 const MembersPage = lazy(() => import('./pages/MembersPage').then((module) => ({ default: module.MembersPage })));
 const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) => ({ default: module.LineSharePage })));
@@ -90,6 +92,8 @@ function AuthenticatedApp() {
       <Route path="/tracking" element={<TrackingPage operator={user.operator} />} />
       <Route path="/runs" element={<RunsPage operator={user.operator} />} />
       <Route path="/content" element={<ContentPage user={user} />} />
+      <Route path="/brands" element={<BrandsPage user={user} />} />
+      <Route path="/briefs" element={<BriefsPage user={user} />} />
       <Route path="/members" element={<MembersPage operator={user.operator} />} />
       <Route path="/clips" element={<ClipsPage />} />
       <Route path="/clips/:id" element={<ClipDetailPage operator={user.operator} />} />

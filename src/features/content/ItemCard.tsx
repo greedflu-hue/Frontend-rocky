@@ -1,4 +1,5 @@
-import { Check, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Check, FileText, Pencil, Send, Trash2, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { formatDate, formatDay } from '../../lib/presentation';
 import { canEdit, statusLabels, type AiFeedback, type ContentItem } from './content';
 import { DraftPanel } from './DraftPanel';
@@ -46,7 +47,8 @@ export function ItemCard({ item, open, mine, owner, direct, showCreator, busy, o
         <PerformancePanel item={item} mine={mine} busy={busy} onChanged={onChanged} />
         <div className="content-item__actions">
           {editable && <button type="button" className="btn" disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />แก้ไข</button>}
-          {mine && item.status === 'draft' && <button type="button" className="btn" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" />ลบร่าง</button>}
+          {item.brief && <Link className="btn" to={`/briefs?id=${item.brief}`}><FileText size={16} aria-hidden="true" />เปิดบรีฟ</Link>}
+          {mine && !item.brief && item.status === 'draft' && <button type="button" className="btn" disabled={busy} onClick={onDelete}><Trash2 size={16} aria-hidden="true" />ลบร่าง</button>}
           {editable && <button type="button" className="btn btn--primary" disabled={busy} onClick={onSubmit}><Send size={16} aria-hidden="true" />{direct ? 'ส่งให้ผู้ดูแลหลัก' : 'ส่งให้ AI ตรวจ'}</button>}
           {owner && (item.status === 'pending_lead' || item.status === 'draft_pending_lead') && <>
             <button type="button" className="btn" disabled={busy} onClick={onReject}><X size={16} aria-hidden="true" />ส่งกลับให้แก้</button>

@@ -7,12 +7,12 @@ import { FormDialog } from '../components/FormDialog';
 import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
 import { useConfirm } from '../components/useConfirm';
-import { currentMonth, isReviewing, monthLabel, shiftMonth, statusLabels, straightToLead, type ContentItem, type Overview } from '../features/content/content';
+import { currentMonth, monthLabel, nearestMonth, shiftMonth, statusLabels, straightToLead, type ContentItem, type Overview } from '../features/content/content';
 import { ImportDialog } from '../features/content/ImportDialog';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
-import { Notices, Reminder, ResultsDue, WaitingForLead } from '../features/content/Reminder';
+import { Reminder, ResultsDue, WaitingForLead } from '../features/content/Reminder';
 import { ScheduleSettings } from '../features/content/ScheduleSettings';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
@@ -29,6 +29,7 @@ export function ContentPage({ user }: { user: User }) {
   const [view, setView] = useState<(typeof views)[number][0]>('board');
   const [selected, setSelected] = useState<number>();
   const [items, setItems] = useState<ContentItem[]>();
+  const [months, setMonths] = useState<string[]>([]);
   const [overview, setOverview] = useState<Overview>();
   const [persona, setPersona] = useState<{ persona: string; editable: boolean }>();
   const [personaText, setPersonaText] = useState('');
@@ -45,11 +46,12 @@ export function ContentPage({ user }: { user: User }) {
 
   const load = useCallback(async (signal?: AbortSignal) => {
     const [list, summary] = await Promise.all([
-      api<{ items: ContentItem[] }>(`content/items/?month=${month}`, { signal }),
+      api<{ items: ContentItem[]; months?: string[] }>(`content/items/?month=${month}`, { signal }),
       api<Overview>('content/overview/', { signal }),
     ]);
     if (signal?.aborted) return;
     setItems(list.items);
+    setMonths(list.months ?? []);
     setOverview(summary);
     setFailure('');
   }, [month]);
@@ -67,13 +69,13 @@ export function ContentPage({ user }: { user: User }) {
     api<{ persona: string; editable: boolean }>('content/persona/').then((result) => { setPersona(result); setPersonaText(result.persona); }).catch(() => undefined);
   }, [allowed]);
 
-  // The AI answers in a minute or two; look again until nothing is waiting for it.
-  const waiting = items?.some((item) => isReviewing(item.status) || item.performance_feedback.pending);
+  // The AI, the lead and other managers all change items; look again while the page is on screen.
   useEffect(() => {
-    if (!waiting) return;
-    const timer = window.setInterval(() => { load().catch(() => undefined); }, 10000);
-    return () => window.clearInterval(timer);
-  }, [waiting, load]);
+    if (!allowed) return;
+    const controller = new AbortController();
+    const timer = window.setInterval(() => { if (!document.hidden) load(controller.signal).catch(() => undefined); }, 10000);
+    return () => { controller.abort(); window.clearInterval(timer); };
+  }, [allowed, load]);
 
   // A reminder links to one item: show its month and open its details.
   useEffect(() => {
@@ -146,6 +148,7 @@ export function ContentPage({ user }: { user: User }) {
     onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />;
   const select = (item: ContentItem) => setSelected(item.id === selected ? undefined : item.id);
   const reminder = overview?.reminder;
+  const elsewhere = nearestMonth(months, month);
   const counts = items?.reduce<Record<string, number>>((all, item) => ({ ...all, [item.status]: (all[item.status] ?? 0) + 1 }), {}) ?? {};
   return <div className="home-wrap run-page content">
     <header className="library-head">
@@ -162,7 +165,6 @@ export function ContentPage({ user }: { user: User }) {
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
       <WaitingForLead overview={overview} />
       <ResultsDue overview={overview} />
-      <Notices notices={overview?.notices} />
       {reminder && <Reminder reminder={reminder} />}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
         <button type="button" className="btn" onClick={() => { setFailure(''); load().catch((reason) => setFailure(errorMessage(reason))); }}>ลองอีกครั้ง</button></div>}
@@ -176,7 +178,8 @@ export function ContentPage({ user }: { user: User }) {
           <button key={key} type="button" className="btn" aria-pressed={view === key} onClick={() => setView(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
       </div>
       {!items && !failure && <Loading label="กำลังโหลดงานของเดือนนี้" />}
-      {view === 'list' && items && !items.length && <p className="content__empty">ยังไม่มีงานในเดือนนี้ กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก</p>}
+      {items && !items.length && <div className="content__empty content__empty--go"><p>{monthLabel(month)} ยังไม่มีงาน {elsewhere ? `งานที่ใกล้ที่สุดอยู่ในเดือน${monthLabel(elsewhere)}` : 'กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก'}</p>
+        {elsewhere && <button type="button" className="btn" onClick={() => setMonth(elsewhere)}>ไปเดือน{monthLabel(elsewhere)}</button>}</div>}
       {items && <>
         {view === 'list' && <ul className="content-list">{items.map((item) => card(item))}</ul>}
         {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}

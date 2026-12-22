@@ -22,8 +22,9 @@ const tools = [
   ['/runs', 'รอบการทำงาน', 'ดึงข้อมูลและดูประวัติแต่ละรอบ'], ['/brand-summary', 'สรุปแบรนด์', 'สร้างรายงานสรุปทีละแบรนด์'],
   ['/brand-comparisons', 'บทวิเคราะห์รวม', 'เทียบหลายแบรนด์ด้วย AI'], ['/tracking', 'ติดตามคลิป', 'ติดตามยอดคลิปที่ลงแล้ว'],
 ] as const;
-/** The content calendar is for the content team and operators only. */
-const contentTool = ['/content', 'ปฏิทินคอนเทนต์', 'วางแผนโพสต์และส่งให้ AI ตรวจ'] as const;
+/** For the content team and operators only: daily work sits on the bar, reference pages in the menu. */
+const contentNavigation = [['/content', 'ปฏิทินคอนเทนต์'], ['/briefs', 'บรีฟ KOL']] as const;
+const contentTools = [['/brands', 'ข้อมูลแบรนด์', 'รู้จักแบรนด์และรายการสินค้า']] as const;
 
 export function RetroLayout({ user, onLogout, error, children }: {
   user: User;
@@ -35,7 +36,9 @@ export function RetroLayout({ user, onLogout, error, children }: {
   const navigationType = useNavigationType();
   const [scrolled, setScrolled] = useState(false);
   const nav = useRef<HTMLElement>(null);
-  const shownTools: ReadonlyArray<readonly [string, string, string]> = user.operator || user.creator ? [...tools, contentTool] : tools;
+  const contentTeam = user.operator || user.creator;
+  const shownNavigation: ReadonlyArray<readonly [string, string]> = contentTeam ? [...navigation, ...contentNavigation] : navigation;
+  const shownTools: ReadonlyArray<readonly [string, string, string]> = contentTeam ? [...tools, ...contentTools] : tools;
   const pill = useRef<HTMLSpanElement>(null);
 
   // A page opened from a link starts at the top; back and forward keep the browser's own position.
@@ -69,7 +72,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
 
   useEffect(() => {
     const base = document.title;
-    const page = [...navigation, ...shownTools, ['/members', 'จัดการสมาชิก']].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
+    const page = [...shownNavigation, ...shownTools, ['/members', 'จัดการสมาชิก']].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
     if (page) document.title = `${page[1]} · ShugarVibe Sight`;
     return () => { document.title = base; };
   }, [pathname]);
@@ -99,7 +102,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
       </div>
       <ScrollHint><nav ref={nav} className="sv-nav" aria-label="เมนูหลัก" onMouseLeave={() => settle()}>
         <span ref={pill} className="sv-nav__pill" aria-hidden="true" />
-        {navigation.map(([path, label]) => <NavLink key={path} to={path} end={path === '/'}
+        {shownNavigation.map(([path, label]) => <NavLink key={path} to={path} end={path === '/'}
           onMouseEnter={(event) => moveTo(event.currentTarget)} onFocus={(event) => moveTo(event.currentTarget)}
           onBlur={() => settle()}>{label}</NavLink>)}
         <ToolsMenu tools={shownTools} pathname={pathname} onHover={moveTo} onLeave={() => settle()} />
@@ -107,7 +110,7 @@ export function RetroLayout({ user, onLogout, error, children }: {
     </header>
     <main id="home-main" key={pathname} className="page-enter">
       {error && <div className="home-wrap home-alert"><div className="alert alert--error" role="alert">{error}</div></div>}
-      {(user.creator || user.owner) && pathname !== '/content' && <SiteReminder />}
+      {contentTeam && <SiteReminder calendar={pathname === '/content'} />}
       {children}
     </main>
     <footer className="home-note">

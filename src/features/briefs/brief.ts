@@ -1,0 +1,82 @@
+import { statusLabels, type ContentStatus } from '../content/content';
+
+export type BriefStatus = 'draft' | 'sent' | 'changes_requested' | 'accepted';
+export type BriefData = { platforms?: string[] } & { [key: string]: string | string[] | undefined };
+export type BriefSummary = {
+  id: number; kol: string; manager: string; status: BriefStatus; campaign: string; main_product: string; platforms: string[];
+  post_at: string; draft_due: string; item: { id: number; month: string; status: ContentStatus } | null;
+};
+export type Brief = BriefSummary & {
+  data: BriefData; tag: string; version: number; updated_at: string; updated_by: string | null;
+  messages: { id: number; author: string; text: string; created_at: string }[];
+};
+export type BriefList = { briefs: BriefSummary[]; kols: { id: number; username: string }[] };
+
+type Field = { key: string; label: string; max?: number; rows?: number; hint?: string; type?: 'moment' | 'platforms'; suggestions?: string[] };
+type Group = { title: string; fields: Field[] };
+
+const product = (n: number): Group => ({ title: `สินค้า ${n}`, fields: [
+  { key: `product_${n}_brand`, label: 'แบรนด์', max: 100 }, { key: `product_${n}_name`, label: 'ชื่อสินค้า', max: 200 },
+  { key: `product_${n}_price`, label: 'ราคา', max: 50 }, { key: `product_${n}_info`, label: 'ข้อมูลสินค้า', max: 2000, rows: 4 },
+  { key: `product_${n}_selling`, label: 'จุดขายของสินค้า', max: 2000, rows: 4 }, { key: `product_${n}_link`, label: 'ลิงก์สินค้าหรือรูป', max: 500 },
+] });
+const scene = (title: string, index: number): Group => ({ title: `Scene ${String(index + 1).padStart(2, '0')}: ${title}`, fields: [
+  { key: `scene_${index + 1}_points`, label: 'ประเด็นที่อยากให้พูด', max: 500, rows: 3 }, { key: `scene_${index + 1}_hook`, label: 'ตัวอย่าง Hook', max: 500, rows: 2 },
+  { key: `scene_${index + 1}_visual`, label: 'ภาพที่ต้องการ (Visual)', max: 500, rows: 2 }, { key: `scene_${index + 1}_ref`, label: 'Reference', max: 500, rows: 1 },
+] });
+
+/** The four parts of the Standard Guideline KOL Brief, in its order. The keys and limits match briefs.py. */
+export const parts: { title: string; groups: Group[] }[] = [
+  { title: 'ภาพรวม', groups: [
+    { title: 'ข้อมูลเบื้องต้น', fields: [{ key: 'campaign', label: 'แคมเปญ', max: 150 }, { key: 'main_product', label: 'สินค้าหลัก', max: 200 }] },
+    { title: 'ไทม์ไลน์', fields: [{ key: 'draft_due', label: 'วันนัดส่งดราฟต์', type: 'moment' }, { key: 'post_at', label: 'วันและเวลาโพสต์', type: 'moment' },
+      { key: 'platforms', label: 'แพลตฟอร์ม', type: 'platforms' }] },
+    { title: 'รายละเอียดงาน', fields: [{ key: 'scope', label: 'งานที่ต้องส่ง', max: 500, rows: 2, hint: '1 TikTok video + 1 IG Story' }, { key: 'clip_length', label: 'ความยาวคลิป', max: 50, hint: '30–60 วินาที' }] },
+    { title: 'ค่าใช้จ่าย', fields: [{ key: 'budget', label: 'บัดเจท', max: 100 }, { key: 'credit_term', label: 'Credit term', max: 200 }] },
+    { title: 'สิ่งที่ต้องการเน้นเป็นพิเศษ', fields: [{ key: 'focus', label: 'สิ่งที่ต้องเน้น', max: 2000, rows: 3 }, { key: 'sales_channel', label: 'ช่องทางการสั่งซื้อ', max: 500 },
+      { key: 'asset_links', label: 'ลิงก์รูปภาพและโลโก้', max: 1000 }] },
+    { title: 'แฮชแท็กและแคปชัน', fields: [{ key: 'brand_account', label: 'Brand Account', max: 100, hint: '@' }, { key: 'hashtags', label: 'แฮชแท็ก', max: 500, hint: '#Brand #Campaign' },
+      { key: 'caption', label: 'แคปชัน', max: 5000, rows: 3 }] },
+  ] },
+  { title: 'ข้อมูลสินค้า', groups: [product(1), product(2)] },
+  { title: 'ตัวอย่างที่ต้องการ', groups: [
+    { title: 'การแต่งหน้าและแต่งตัว', fields: [{ key: 'makeup', label: 'การแต่งหน้า', max: 500, rows: 2 }, { key: 'outfit', label: 'การแต่งกาย', max: 500, rows: 2 }] },
+    { title: 'Mood & Tone', fields: [{ key: 'mood', label: 'โทนภาพ', max: 300, suggestions: ['สว่าง', 'สะอาด', 'ไลฟ์สไตล์', 'เรียบหรู'] }, { key: 'location', label: 'สถานที่หรือแสง', max: 300 }] },
+    { title: 'สไตล์ที่ต้องการ', fields: [{ key: 'style', label: 'รูปแบบคลิป', max: 300, suggestions: ['รีวิว', 'รูทีน', 'แก้ปัญหา', 'แกะกล่อง'] }] },
+    { title: 'Ref', fields: [{ key: 'ref_links', label: 'ลิงก์คลิปหรือรูปตัวอย่าง (บรรทัดละ 1 ลิงก์)', max: 2000, rows: 4 }] },
+  ] },
+  { title: 'บรีฟ', groups: ['เปิด Hook 3 วินาทีแรก', 'ประเด็นสำคัญที่ต้องพูดถึง', 'ข้อมูลสินค้า', 'จุดขายและประสบการณ์ใช้งาน', 'ปิดคลิป & ช่องทางการขาย'].map(scene) },
+];
+
+export const isFilled = (value: string | string[] | undefined) => !!(typeof value === 'string' ? value.trim() : value?.length);
+export function filled(part: (typeof parts)[number], data: BriefData) {
+  const keys = part.groups.flatMap((group) => group.fields.map((field) => field.key));
+  return { done: keys.filter((key) => isFilled(data[key])).length, all: keys.length };
+}
+/** What someone else changed since this page last looked, leaving out what is being typed here. */
+export const changedKeys = (before: BriefData, after: BriefData, typing: BriefData) => [...new Set([...Object.keys(before), ...Object.keys(after)])]
+  .filter((key) => !(key in typing) && JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+
+/** After a save: keep only what was typed since it was sent. */
+export const stillUnsaved = (typing: BriefData, sent: BriefData): BriefData =>
+  Object.fromEntries(Object.entries(typing).filter(([key, value]) => !(key in sent) || sent[key] !== value));
+
+const briefLabels: Record<BriefStatus, string> = {
+  draft: 'กำลังเขียนบรีฟ', sent: 'รอ KOL ตอบรับ', changes_requested: 'KOL ขอให้แก้', accepted: 'KOL รับงานแล้ว',
+};
+/** Once accepted, the job's own step in the calendar says more than the brief. */
+export const briefStatus = (brief: BriefSummary) => brief.item && brief.item.status !== 'draft'
+  ? { label: statusLabels[brief.item.status], state: brief.item.status as string }
+  : { label: briefLabels[brief.status], state: { draft: 'draft', sent: 'pending_lead', changes_requested: 'need_revision', accepted: 'approved' }[brief.status] };
+
+/** Days until a moment, counted by Bangkok calendar days; nothing once it has passed. */
+export function daysLeft(value: string, now = new Date()): string {
+  const day = (date: Date) => Math.floor((date.getTime() + 7 * 3600000) / 86400000);
+  const left = day(new Date(`${value}:00+07:00`)) - day(now);
+  return left > 0 ? `อีก ${left} วัน` : left === 0 ? 'วันนี้' : '';
+}
+
+export function momentLabel(value: string) {
+  const parsed = new Date(`${value}:00+07:00`);
+  return Number.isNaN(parsed.getTime()) ? '' : new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(parsed);
+}

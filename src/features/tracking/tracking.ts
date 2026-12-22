@@ -24,7 +24,7 @@ export type TrackedPost = {
   id: number; url: string; title: string; video_id: string; kol_name: string; campaign: string; thumbnail_url: string; created_at: string;
   duration_seconds: number | null; average_watch_seconds: number | null;
   published_at: string | null; active: boolean; status: string; message: string;
-  next_check_at: string; snapshots: Snapshot[]; recommendation: string; adaptation: string;
+  next_check_at: string | null; snapshots: Snapshot[]; recommendation: string; adaptation: string;
   source_report: SourceReport | null; competitor_baseline: CompetitorBaseline | null;
   checkpoint: { target_at: string | null; status: 'pending' | 'captured' | 'late' | 'missed' | 'overdue'; checked_at: string | null; snapshot: Snapshot | null };
   feedback: TrackingFeedback[];
@@ -98,6 +98,8 @@ export function toggleClip(slots: (number | null)[], id: number): (number | null
   const free = slots.indexOf(null);
   return slots.map((entry, index) => index === free ? id : entry);
 }
+/** Its 48 hours are over (or its last capture failed for good), so there is nothing left to stop or resume. */
+export const trackingDone = (item: TrackedPost) => item.status === 'finished' || item.checkpoint.status === 'missed';
 export const postStatus = (item: TrackedPost) => !item.active ? 'หยุดติดตาม' : item.status === 'failed'
-  ? 'ดึงยอดไม่สำเร็จ' : item.status === 'checking' ? 'กำลังดึงข้อมูล'
+  ? 'ดึงยอดไม่สำเร็จ' : item.status === 'finished' ? 'ครบ 48 ชั่วโมงแล้ว' : item.status === 'checking' ? 'กำลังดึงข้อมูล'
     : item.status === 'ready' ? 'ติดตามอยู่' : 'รอเก็บข้อมูล';

@@ -5,7 +5,7 @@ import { ClipMeta } from '../clips/ClipMeta';
 import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { TikTokThumbnail } from './TikTokThumbnail';
-import { changeText, creatorHandle, feedbackDue, isCompetitorClip, metrics, postStatus, postTitle, valueText } from './tracking';
+import { changeText, creatorHandle, feedbackDue, isCompetitorClip, metrics, postStatus, postTitle, trackingDone, valueText } from './tracking';
 import { ClipMoneyForm } from './ClipMoneyForm';
 import { LinkReport } from './LinkReport';
 import { SnapshotHistory } from './SnapshotHistory';
@@ -56,7 +56,7 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
           <ClipMeta clip={item} />
         </div>
       </div>
-      <p className="mt-2 text-sm leading-6 text-muted"><strong className="font-semibold text-ink">{postStatus(item)}</strong> {last ? `เก็บล่าสุด ${formatDate(last.checked_at)}` : 'ยังไม่มีผลที่เก็บได้'}{item.active && ` รอบถัดไป ${formatDate(item.next_check_at)}`}</p>
+      <p className="mt-2 text-sm leading-6 text-muted"><strong className="font-semibold text-ink">{postStatus(item)}</strong> {last ? `เก็บล่าสุด ${formatDate(last.checked_at)}` : 'ยังไม่มีผลที่เก็บได้'}{item.active && item.next_check_at && ` รอบถัดไป ${formatDate(item.next_check_at)}`}</p>
       {item.active && item.status === 'failed' && item.message && <p className="mt-1 text-sm leading-6">{item.message}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button variant={feedbackDue(item) ? 'primary' : 'subtle'} onClick={() => {
@@ -66,7 +66,7 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
         }}>บันทึก feedback</Button>
         <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[39px] items-center gap-2 rounded-[7px] border border-line bg-paper px-3 text-sm font-semibold text-link hover:underline">เปิดบน TikTok <ExternalLink aria-hidden="true" className="h-4 w-4" /></a>
         {onCompare && <Button onClick={onCompare}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
-        {operator && <><Button disabled={busy || Boolean(loadError)} onClick={() => onActive(item)}>{item.active ? 'หยุดติดตาม' : 'ติดตามต่อ'}</Button>
+        {operator && <>{!trackingDone(item) && <Button disabled={busy || Boolean(loadError)} onClick={() => onActive(item)}>{item.active ? 'หยุดติดตาม' : 'ติดตามต่อ'}</Button>}
           <Button className="track-delete" disabled={busy || Boolean(loadError)} onClick={() => onDelete(item)}><Trash2 aria-hidden="true" className="h-4 w-4" /> ลบคลิป</Button></>}
       </div>
       {item.source_report && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="ข้อแนะนำต้นทาง">

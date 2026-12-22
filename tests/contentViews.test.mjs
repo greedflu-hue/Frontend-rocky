@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/content/content.ts', impo
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { stepsDone, monthDays, boardColumns, statusLabels, reminderText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { stepsDone, monthDays, boardColumns, statusLabels, reminderText, nearestMonth } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('the track moves with the workflow and counts proofs', () => {
   const at = (status, ...proofs) => stepsDone({ status, platforms: ['FB', 'IG'], assets: proofs.map((platform) => ({ kind: 'proof', platform })) });
@@ -35,4 +35,10 @@ test('a month starts on its weekday with Monday first', () => {
   assert.equal(days.indexOf('2027-01-01'), 4);
   assert.equal(days.at(-1), '2027-01-31');
   assert.equal(monthDays('2028-02').filter(Boolean).length, 29);
+});
+
+test('an empty month points to the next month with work, or else the latest one before', () => {
+  const months = ['2026-10', '2026-12', '2027-02'];
+  assert.deepEqual(['2027-01', '2027-02', '2027-03', '2026-11'].map((month) => nearestMonth(months, month)), ['2027-02', '2026-12', '2027-02', '2026-12']);
+  assert.equal(nearestMonth([], '2027-01'), undefined);
 });

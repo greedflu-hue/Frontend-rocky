@@ -73,7 +73,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const load = useCallback(async () => {
     const sequence = ++loadSequence.current;
     try {
-      const result = await api<TrackingData>('tracking/posts/');
+      const result = await api<TrackingData>('jsw/tracking/posts/');
       if (sequence === loadSequence.current) {
         setData(result);
         setLoadError('');
@@ -100,7 +100,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     setActionError('');
     setNotice('');
     try {
-      await post<TrackedPost>('tracking/posts/add/', {
+      await post<TrackedPost>('jsw/tracking/posts/add/', {
         url: input.url, kol_name: input.kolName,
         source_clip_id: input.sourceClipId || null,
         baseline_observation_id: input.baselineObservationId || null,
@@ -121,7 +121,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     // Show the new state at once; reloading puts the real one back if the server refused.
     setData((current) => current && { ...current, posts: current.posts.map((entry) => entry.id === item.id ? { ...entry, active: !item.active } : entry) });
     try {
-      await post(`tracking/posts/${item.id}/active/`, { active: !item.active });
+      await post(`jsw/tracking/posts/${item.id}/active/`, { active: !item.active });
       await load();
     } catch (failure) { setActionError(errorMessage(failure)); await load(); }
     finally { setBusy(false); }
@@ -132,7 +132,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     setActionError('');
     setNotice('');
     try {
-      await api<void>(`tracking/posts/${item.id}/`, { method: 'DELETE' });
+      await api<void>(`jsw/tracking/posts/${item.id}/`, { method: 'DELETE' });
       setData((current) => current && { ...current, posts: current.posts.filter((post) => post.id !== item.id) });
       setParams({});
       setNotice('ลบคลิปและประวัติการติดตามแล้ว');

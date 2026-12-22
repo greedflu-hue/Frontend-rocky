@@ -17,7 +17,7 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
 
   async function load() {
     setError('');
-    try { setReports((await api<{ reports: SourceReport[] }>('tracking/source-reports/')).reports); }
+    try { setReports((await api<{ reports: SourceReport[] }>('jsw/tracking/source-reports/')).reports); }
     catch (failure) { setError(errorMessage(failure)); }
   }
 
@@ -33,7 +33,7 @@ export function LinkReport({ item, onSaved }: { item: TrackedPost; onSaved: () =
     setBusy(true);
     setError('');
     try {
-      await post(`tracking/posts/${item.id}/source-report/`, {
+      await post(`jsw/tracking/posts/${item.id}/source-report/`, {
         source_summary_job_id: reportId, recommendation, adaptation: item.adaptation,
       });
       setReports(undefined);
