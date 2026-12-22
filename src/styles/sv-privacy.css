@@ -1,0 +1,13 @@
+/* Privacy policy: one readable column, open to people without an account. */
+.sv-privacy { display: grid; justify-items: center; align-content: start; gap: 24px; padding: 32px 16px 48px; color: var(--sv-ink);
+  font-family: "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; }
+.sv-privacy__card { width: min(100%, 760px); padding: clamp(20px, 5vw, 48px); border: 1px solid var(--sv-line); border-radius: 16px; background: var(--sv-card); }
+.retro .sv-privacy__card h1 { margin: 0; color: var(--sv-ink); font: 700 clamp(1.375rem, 6vw, 1.625rem)/1.4 "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; }
+.retro .sv-privacy__card h2 { margin: 32px 0 8px; color: var(--sv-ink); font: 600 1.125rem/1.5 "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; }
+.retro .sv-privacy__card :is(p, li) { color: var(--sv-ink-2); font-size: 1rem; line-height: 1.75; }
+.retro .sv-privacy__card p { margin: 0; }
+.retro .sv-privacy__card p + p, .retro .sv-privacy__card ul + p { margin-top: 12px; }
+.retro .sv-privacy__card .sv-privacy__date { margin: 4px 0 20px; font-size: .875rem; }
+.sv-privacy__card ul { display: grid; gap: 8px; margin: 0; padding-left: 20px; list-style: disc; }
+.sv-privacy__card b { color: var(--sv-ink); font-weight: 600; }
+.retro .sv-privacy__card a { color: var(--sv-red-700); text-decoration: underline; overflow-wrap: anywhere; }

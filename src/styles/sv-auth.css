@@ -68,6 +68,8 @@
   background: #fff; color: var(--sv-ink); font: 600 .875rem "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; box-shadow: none; cursor: pointer; transition: background .25s; }
 .retro.workspace-theme .sv-auth__social button:hover:not(:disabled) { background: var(--sv-page); }
 .retro.workspace-theme .sv-auth__social button:disabled { cursor: progress; opacity: .7; }
+.retro .sv-auth__foot a { display: inline-block; padding: 12px 8px; color: var(--sv-ink-2); text-decoration: underline; }
+.retro .sv-auth__foot a:hover { color: var(--sv-red); }
 .sv-auth__closed { display: grid; gap: 8px; padding: 16px; border-radius: 12px; background: var(--sv-page); color: var(--sv-ink-2); font-size: .875rem; }
 .retro .sv-auth__closed p { margin: 0; }
 .retro .sv-auth__foot { margin: 0; color: var(--sv-ink-3); font-size: .875rem; text-align: center; animation: sv-fade .6s ease .9s both; }

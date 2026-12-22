@@ -168,7 +168,7 @@ export function LoginPage({ onLogin, registrationEnabled }: {
           </button>
         </p>
       </div>
-      <p className="sv-auth__foot">ShugarVibe Sight · พื้นที่สำหรับทีม ดูแลบัญชีโดยผู้ดูแลระบบ</p>
+      <p className="sv-auth__foot">ShugarVibe Sight · พื้นที่สำหรับทีม ดูแลบัญชีโดยผู้ดูแลระบบ<br /><a href="/privacy">นโยบายความเป็นส่วนตัว</a></p>
     </section>
   </main>;
 }

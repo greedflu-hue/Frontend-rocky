@@ -25,11 +25,13 @@ const BrandsPage = lazy(() => import('./pages/BrandsPage').then((module) => ({ d
 const BriefsPage = lazy(() => import('./pages/BriefsPage').then((module) => ({ default: module.BriefsPage })));
 const ContentPage = lazy(() => import('./pages/ContentPage').then((module) => ({ default: module.ContentPage })));
 const MembersPage = lazy(() => import('./pages/MembersPage').then((module) => ({ default: module.MembersPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })));
 const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) => ({ default: module.LineSharePage })));
 
 export function App() {
   return <Routes>
     <Route path="/line-share" element={<div className="retro retro-home workspace-theme"><PageErrorBoundary><Suspense fallback={null}><LineSharePage /></Suspense></PageErrorBoundary></div>} />
+    <Route path="/privacy" element={<PageErrorBoundary><Suspense fallback={null}><PrivacyPage /></Suspense></PageErrorBoundary>} />
     <Route path="*" element={<AuthenticatedApp />} />
   </Routes>;
 }
