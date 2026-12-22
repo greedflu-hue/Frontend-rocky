@@ -137,7 +137,7 @@ export function HomePage() {
           </button>
         </div>} />
       {missing.map((group) => <div key={group.runId} className="lux-alert" role="status">
-        <span>รอบ {formatDate(group.createdAt)} ยังไม่ได้คลิปของ {group.names.length} แบรนด์: <strong>{group.names.join(', ')}</strong></span>
+        <span>รอบ {formatDate(group.createdAt)} ยังไม่ได้คลิปของ {group.names.length} แบรนด์: <strong>{group.names.join(', ')}</strong> · ตารางยังแสดงข้อมูลล่าสุดที่มีอยู่</span>
         <Link to="/runs">ดูรอบการทำงาน <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </div>)}
       {error && <div className="lux-alert" role="alert">
