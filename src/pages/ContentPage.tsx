@@ -12,7 +12,7 @@ import { ImportDialog } from '../features/content/ImportDialog';
 import { ItemCard } from '../features/content/ItemCard';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
-import { Reminder, ResultsDue, WaitingForLead } from '../features/content/Reminder';
+import { BriefWaiting, Reminder, ResultsDue, WaitingForLead } from '../features/content/Reminder';
 import { ScheduleSettings } from '../features/content/ScheduleSettings';
 import { Board, Calendar } from '../features/content/Views';
 import { errorMessage } from '../lib/presentation';
@@ -163,6 +163,7 @@ export function ContentPage({ user }: { user: User }) {
         <Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
     </header>
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
+      <BriefWaiting overview={overview} />
       <WaitingForLead overview={overview} />
       <ResultsDue overview={overview} />
       {reminder && <Reminder reminder={reminder} />}
@@ -181,7 +182,7 @@ export function ContentPage({ user }: { user: User }) {
       {items && !items.length && <div className="content__empty content__empty--go"><p>{monthLabel(month)} ยังไม่มีงาน {elsewhere ? `งานที่ใกล้ที่สุดอยู่ในเดือน${monthLabel(elsewhere)}` : 'กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก'}</p>
         {elsewhere && <button type="button" className="btn" onClick={() => setMonth(elsewhere)}>ไปเดือน{monthLabel(elsewhere)}</button>}</div>}
       {items && <>
-        {view === 'list' && <ul className="content-list">{items.map((item) => card(item))}</ul>}
+        {view === 'list' && !!items.length && <ul className="content-list">{items.map((item) => card(item))}</ul>}
         {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}
         {view === 'calendar' && <Calendar month={month} items={items} selected={selected} onSelect={select} onAdd={(date) => { setError(''); setForm({ date }); }} />}
         {view !== 'list' && picked && <section id="content-picked" className="content-picked" aria-label="รายละเอียดงาน">

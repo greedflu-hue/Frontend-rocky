@@ -35,6 +35,7 @@ export type Overview = {
   reminder: { due_at: string; target_month: string; days_left: number } | null;
   creator: boolean; owner: boolean; waiting_for_lead: number | null;
   notices?: { id: number; text: string; created_at: string; automatic?: boolean; item?: ItemPlace | null; brief?: number | null }[]; // absent until the API has them
+  brief_waiting?: { count: number; id: number; answer: boolean } | null;
   waiting_item?: ItemPlace | null; results_due?: number; results_item?: ItemPlace | null; revise_to_lead?: boolean;
 };
 

@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const source = (await readFile(new URL('../src/features/briefs/brief.ts', import.meta.url), 'utf8')).replace(/^import .*$/m, 'const statusLabels = {};');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { parts, changedKeys, stillUnsaved, filled, daysLeft } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { parts, changedKeys, openChanges, stillUnsaved, filled, daysLeft } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -17,6 +17,11 @@ test('the form asks for exactly the fields the API knows', async () => {
 
 test('an update marks what the other side changed, never what is being typed', () => {
   assert.deepEqual(changedKeys({ focus: 'a', budget: '1', platforms: ['IG'] }, { focus: 'b', budget: '2', platforms: ['IG'] }, { budget: '3' }), ['focus']);
+});
+
+test('a proposal stays open only where the brief says something else', () => {
+  assert.deepEqual(openChanges({ scope: '1 คลิป', platforms: ['IG'] }, { scope: '2 คลิป', platforms: ['IG'], caption: '' }), ['scope']);
+  assert.deepEqual(openChanges({ scope: '1 คลิป' }), []);
 });
 
 test('words typed while a save is on its way stay unsaved', () => {

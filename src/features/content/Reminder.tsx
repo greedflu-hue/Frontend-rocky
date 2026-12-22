@@ -23,6 +23,18 @@ export function WaitingForLead({ overview }: { overview?: Overview }) {
   </div>;
 }
 
+/** Briefs whose next step is this person's. Unlike the popup it stays until the step is done. */
+export function BriefWaiting({ overview }: { overview?: Overview }) {
+  const { pathname } = useLocation();
+  const waiting = overview?.brief_waiting;
+  if (!waiting || pathname === '/briefs') return null;
+  return <div className="content-reminder" role="status">
+    <p><b>{waiting.answer ? `มี ${waiting.count} บรีฟรอคุณกดรับงาน` : `มี ${waiting.count} บรีฟที่ KOL ขอให้แก้`}</b>
+      <small>{waiting.answer ? 'กดรับงานแล้ว งานจะเข้าปฏิทินคอนเทนต์ให้เอง' : 'แก้แล้วส่งอีกครั้ง เพื่อให้ KOL รับงาน'}</small></p>
+    <Link className="btn btn--primary" to={waiting.count > 1 ? '/briefs' : `/briefs?id=${waiting.id}`}>เปิดบรีฟ</Link>
+  </div>;
+}
+
 /** Posts old enough to be judged, still without numbers. */
 export function ResultsDue({ overview }: { overview?: Overview }) {
   if (!overview?.results_due) return null;
@@ -84,7 +96,8 @@ export function SiteReminder({ calendar }: { calendar: boolean }) {
   }, []);
   return <>
     <Notices notices={overview?.notices} />
-    {!calendar && !!(overview?.reminder || overview?.waiting_for_lead || overview?.results_due) && <div className="home-wrap home-alert">
+    {!calendar && !!(overview?.reminder || overview?.waiting_for_lead || overview?.results_due || overview?.brief_waiting) && <div className="home-wrap home-alert">
+      <BriefWaiting overview={overview} />
       <WaitingForLead overview={overview} />
       <ResultsDue overview={overview} />
       {overview.reminder && <Reminder reminder={overview.reminder} link />}

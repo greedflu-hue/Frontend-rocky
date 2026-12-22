@@ -7,7 +7,7 @@ export type BriefSummary = {
   post_at: string; draft_due: string; item: { id: number; month: string; status: ContentStatus } | null;
 };
 export type Brief = BriefSummary & {
-  data: BriefData; tag: string; version: number; updated_at: string; updated_by: string | null;
+  data: BriefData; proposal?: BriefData; tag: string; version: number; updated_at: string; updated_by: string | null;
   messages: { id: number; author: string; text: string; created_at: string }[];
 };
 export type BriefList = { briefs: BriefSummary[]; kols: { id: number; username: string }[] };
@@ -56,6 +56,10 @@ export function filled(part: (typeof parts)[number], data: BriefData) {
 /** What someone else changed since this page last looked, leaving out what is being typed here. */
 export const changedKeys = (before: BriefData, after: BriefData, typing: BriefData) => [...new Set([...Object.keys(before), ...Object.keys(after)])]
   .filter((key) => !(key in typing) && JSON.stringify(before[key]) !== JSON.stringify(after[key]));
+
+/** The fields where a proposal still says something else than the brief. An empty field equals one never filled. */
+export const openChanges = (data: BriefData, proposal: BriefData = {}) => Object.keys(proposal)
+  .filter((key) => JSON.stringify(proposal[key]) !== JSON.stringify(data[key] ?? (Array.isArray(proposal[key]) ? [] : '')));
 
 /** After a save: keep only what was typed since it was sent. */
 export const stillUnsaved = (typing: BriefData, sent: BriefData): BriefData =>

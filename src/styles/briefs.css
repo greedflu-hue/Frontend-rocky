@@ -32,6 +32,15 @@
 .briefs .brief-parts [data-marked] { box-shadow: none; }
 .brief-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .retro.workspace-theme .briefs .brief-suggest .btn[aria-pressed="true"] { border-color: var(--sv-red); background: var(--sv-soft); color: var(--sv-red-700); }
+.brief-offer { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 8px 8px 12px; border-radius: 8px; background: #fff4d6; }
+.brief-offer p { min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.brief-offer .btn { flex: none; }
+.brief-proposed { display: grid; gap: 12px; margin: 0; }
+.brief-proposed dt { color: var(--sv-ink-2); font-size: .875rem; }
+.brief-proposed dd { display: grid; gap: 2px; margin: 2px 0 0; }
+.brief-proposed :is(del, ins) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
+.brief-proposed del { color: var(--sv-ink-2); }
+.brief-proposed ins { color: var(--sv-ink); font-weight: 600; text-decoration: none; }
 .brief-side { display: grid; gap: 16px; }
 .brief-side p { margin: 0; color: var(--sv-ink-2); }
 .brief-side form { display: grid; gap: 8px; }
