@@ -110,6 +110,9 @@
 .retro.workspace-theme .content.run-page:has(dialog.job[open]) .confirm-dialog::backdrop { background: rgb(36 20 26 / 24%); }
 /* a long form keeps its save button in sight */
 .content .confirm-dialog__actions { position: sticky; bottom: 0; background: #fff; }
+/* This window is shorter than the KOL list, which it would cut off; the item form is long and has to keep scrolling. */
+.retro.workspace-theme .briefs .confirm-dialog:has(.sv-select[data-open="true"]) { overflow: visible; }
+.retro.workspace-theme .briefs .confirm-dialog__titlebar { border-radius: 9px 9px 0 0; }
 .job__body { display: grid; gap: 24px; padding: 0 28px 32px; }
 .job__head { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 0 -28px; padding: 20px 28px 16px; background: #fff; }
 .retro.workspace-theme .job__head h2 { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
@@ -153,6 +156,7 @@
 .content-more > summary small { margin-left: auto; color: var(--sv-ink-2); font-size: .875rem; font-weight: 400; }
 .content-more > :not(summary) + * { margin-top: 16px; }
 .content-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 480px) { .content-pair { grid-template-columns: minmax(0, 1fr); } }
 .content-platforms label { min-height: 44px; margin: 0; padding: 0 14px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--sv-line); transition: box-shadow .15s var(--sv-ease), background .15s; }
 .content-platforms label:has(input:checked) { background: var(--sv-soft); box-shadow: inset 0 0 0 1.5px var(--sv-red); color: var(--sv-red-700); font-weight: 600; }
 .sv-form__field.content-platforms, .briefs .content-platforms { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -74,11 +74,14 @@ function AuthenticatedApp() {
   }, [sessionAttempt]);
 
   async function logout() {
+    setError('');
+    setUser(undefined); // the opening screen comes up at once, so nobody presses a second time
+    const problem = await post('auth/logout/').then(() => '', errorMessage);
     try {
-      await post('auth/logout/');
-      setError('');
-      setUser(undefined);
-      setSessionAttempt((attempt) => attempt + 1);
+      // Being signed out already, in another tab for example, is what was asked for: only a session that is still open is a problem.
+      const session = await api<{ user: User | null }>('auth/session/');
+      setError(session.user ? problem : '');
+      setUser(session.user);
     } catch (failure) {
       setError(errorMessage(failure));
     }
