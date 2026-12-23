@@ -94,7 +94,9 @@ export function ContentPage({ user }: { user: User }) {
     if (await run(async () => { const saved = await post<ContentItem>(item ? `content/items/${item.id}/` : 'content/items/', input); setSelected(saved.id); }, 'บันทึกร่างแล้ว')) { // a new job opens on its next step
       setForm(null);
       setMonth(input.plan_date.slice(0, 7)); // show the month the work was saved in
+      return true;
     }
+    return false;
   }
 
   const move = (item: ContentItem, plan_date: string) => void run(() => post(`content/items/${item.id}/`, { plan_date }), `ย้าย "${item.concept_name || 'ร่างที่ยังไม่ตั้งชื่อ'}" ไปวันที่ ${formatDay(plan_date)} แล้ว`);
@@ -113,6 +115,12 @@ export function ContentPage({ user }: { user: User }) {
     title: 'ส่งดราฟต์ให้ AI ตรวจ', confirmLabel: 'ส่งตรวจ',
     description: `ดราฟต์ของ "${item.concept_name}" (${item.assets.length} ไฟล์) จะถูกส่งให้ AI ดูและตรวจ ระหว่างตรวจจะเพิ่มหรือลบไฟล์ไม่ได้ และมีค่าใช้จ่าย Gemini ตามขนาดวิดีโอ`,
     onConfirm: () => { void run(() => post(`content/items/${item.id}/draft-submit/`), 'ส่งดราฟต์ให้ AI ตรวจแล้ว'); },
+  });
+  const withdraw = (item: ContentItem) => void run(() => post(`content/items/${item.id}/withdraw/`), 'ดึงกลับมาแล้ว แก้เสร็จแล้วส่งใหม่ได้เลย');
+  const skipAi = (item: ContentItem) => ask({
+    title: 'ไม่รอ AI', confirmLabel: user.owner ? 'ตรวจเอง' : 'ส่งให้อนุมัติ',
+    description: `"${item.concept_name}" ของ ${item.creator} จะไปรออนุมัติทันที โดยไม่มีคะแนนและคำแนะนำจาก AI`,
+    onConfirm: () => { void run(() => post(`content/items/${item.id}/skip-ai/`), user.owner ? 'รอคุณอ่านและอนุมัติ' : 'ส่งให้ผู้ดูแลหลักแล้ว'); },
   });
   const remove = (item: ContentItem) => ask({
     title: 'ลบร่างนี้', confirmLabel: 'ลบร่าง', description: `ลบ "${item.concept_name || 'ร่างที่ยังไม่ตั้งชื่อ'}" ถาวร กู้คืนไม่ได้`,
@@ -168,12 +176,13 @@ export function ContentPage({ user }: { user: User }) {
       {items && (view === 'month' ? <Calendar month={month} items={items} selected={selected} stepOf={stepOf} onSelect={select} onAdd={add}
         canMove={(item) => !busy && item.creator === user.username && canEdit(item)} onMove={move} />
         : <Board items={items} stepOf={stepOf} onSelect={select} showCreator={user.operator} owner={user.owner} busy={busy} onApprove={approve} />)}
-      <ItemDrawer item={picked} onClose={() => setSelected(undefined)} step={picked ? stepOf(picked) : { turn: 'done', text: '' }} mine={picked?.creator === user.username} owner={user.owner}
+      <ItemDrawer item={picked} onClose={() => setSelected(undefined)} step={picked ? stepOf(picked) : { turn: 'done', text: '' }} mine={picked?.creator === user.username} operator={user.operator} owner={user.owner}
         direct={!!picked && straightToLead(picked, overview?.revise_to_lead)} showCreator={user.operator} busy={busy} error={form || rejecting ? '' : error} onChanged={() => load()}
         onDraftSubmit={() => picked && submitDraft(picked)} onEdit={() => { setError(''); setForm({ item: picked }); }} onSubmit={() => picked && submit(picked)}
-        onDelete={() => picked && remove(picked)} onApprove={() => picked && approve(picked)} onReject={() => { setError(''); setRejecting(picked ?? null); }}>{picked && toast}</ItemDrawer>
+        onDelete={() => picked && remove(picked)} onApprove={() => picked && approve(picked)} onReject={() => { setError(''); setRejecting(picked ?? null); }}
+        onWithdraw={() => picked && withdraw(picked)} onSkipAi={() => picked && skipAi(picked)}>{picked && toast}</ItemDrawer>
     </>}
-    {form && <ItemFormDialog item={form.item} date={form.date} month={month} busy={busy} error={error} onClose={() => setForm(null)} onSave={(input) => void save(input)} />}
+    {form && <ItemFormDialog item={form.item} date={form.date} month={month} who={user.username} busy={busy} error={error} onClose={() => setForm(null)} onSave={save} />}
     {rejecting && <FormDialog title="ส่งกลับให้แก้" submitLabel="ส่งกลับ" busyLabel="กำลังส่ง…" busy={busy} onClose={() => setRejecting(null)} onSubmit={(element) => void reject(element)}>
       <div className="sv-form__field"><label htmlFor="content-comment">เหตุผลที่ส่งกลับ ({rejecting.creator} จะเห็นข้อความนี้)</label>
         <textarea id="content-comment" name="comment" className="textarea" rows={4} maxLength={2000} /></div>

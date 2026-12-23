@@ -87,3 +87,21 @@ test('an empty month points to the next month with work, or else the latest one 
   assert.deepEqual(['2027-01', '2027-02', '2027-03', '2026-11'].map((month) => nearestMonth(months, month)), ['2027-02', '2026-12', '2027-02', '2026-12']);
   assert.equal(nearestMonth([], '2027-01'), undefined);
 });
+
+const typing = await readFile(new URL('../src/features/content/typing.ts', import.meta.url), 'utf8');
+const { changed } = await import('data:text/javascript;base64,' + Buffer.from(ts.transpileModule(typing.replace(/^import .*$/m, ''), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+}).outputText).toString('base64'));
+
+test('only typing that differs from what is saved is kept and asked about', () => {
+  const saved = { caption: 'เดิม', platforms: ['TikTok'], ads: false };
+  assert.deepEqual(changed(saved, {}), {});
+  assert.deepEqual(changed(saved, { caption: 'เดิม', platforms: ['TikTok'], ads: false }), {});
+  assert.deepEqual(changed(saved, { caption: '', platforms: ['TikTok', 'IG'], ads: false }), { caption: '', platforms: ['TikTok', 'IG'] });
+});
+
+test('every way to close a form goes through the same question', async () => {
+  const form = await readFile(new URL('../src/components/FormDialog.tsx', import.meta.url), 'utf8');
+  assert.equal(form.match(/onClose\(\)/g).length, 1); // only inside close(), which asks first
+  assert.doesNotMatch(form, /onClick=\{onClose\}/);
+});

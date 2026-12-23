@@ -3,6 +3,7 @@ import { Download, Send, Trash2, Upload } from 'lucide-react';
 import { api, post } from '../../api';
 import { errorMessage, formatDate, formatDay } from '../../lib/presentation';
 import { chosenPlatforms, draftStatuses, lackingProof, type Asset, type ContentItem } from './content';
+import { useTyping } from './typing';
 
 type Upload = { asset: Asset; upload_url: string };
 const size = (bytes: number) => bytes >= 2 ** 20 ? `${(bytes / 2 ** 20).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -38,15 +39,17 @@ function Files({ item, assets, editable, busy, onRemove }: {
   </li>)}</ul>;
 }
 
+/** Said to the lead before deciding: the AI has no opinion on this work. */
+export const Skipped = ({ by }: { by: string }) => <p className="content-lead">AI ยังไม่ได้ตรวจงานนี้ <b>{by}</b> ส่งต่อให้อนุมัติเพราะ AI ไม่ว่าง</p>;
+
 /** One step of the job: the draft itself, or the proof that it was posted. */
 export function DraftPanel({ item, part, direct, mine, busy, onChanged, onSubmit }: {
   item: ContentItem; part: 'draft' | 'proof'; direct: boolean; mine: boolean; busy: boolean; onChanged: () => Promise<unknown>; onSubmit: () => void;
 }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
-  const [caption, setCaption] = useState(item.draft_caption);
-  const [links, setLinks] = useState<Record<string, string>>(item.post_links);
-  const [date, setDate] = useState(item.actual_post_date ?? '');
+  const { value: { caption, links, date }, unsaved, set, forget } = useTyping(`${item.creator}:${item.id}:${part}`,
+    { caption: item.draft_caption, links: item.post_links, date: item.actual_post_date ?? '' });
   const picker = useRef<HTMLInputElement>(null);
 
   const editing = mine && draftStatuses.includes(item.status);
@@ -55,10 +58,10 @@ export function DraftPanel({ item, part, direct, mine, busy, onChanged, onSubmit
   const proofs = item.assets.filter((asset) => asset.kind === 'proof');
   const off = busy || working;
 
-  async function attempt(action: () => Promise<unknown>) {
+  async function attempt(action: () => Promise<unknown>, done?: () => void) {
     setWorking(true);
     setError('');
-    try { await action(); await onChanged(); }
+    try { await action(); await onChanged(); done?.(); }
     catch (reason) { setError(errorMessage(reason)); }
     finally { setWorking(false); }
   }
@@ -73,6 +76,7 @@ export function DraftPanel({ item, part, direct, mine, busy, onChanged, onSubmit
     {part === 'draft' && <>
     {item.draft_lead_comment && <p className="content-lead"><b>{item.draft_decided_by}</b> {['draft_approved', 'posted'].includes(item.status) ? 'อนุมัติ' : 'ส่งกลับ'}
       {item.draft_decided_at && ` (${formatDate(item.draft_decided_at)})`}: {item.draft_lead_comment}</p>}
+    {item.draft_ai_feedback.skipped && <Skipped by={item.draft_ai_feedback.skipped} />}
     {item.draft_ai_feedback.error && <p className="content-error">AI ตรวจดราฟต์ไม่สำเร็จ: {item.draft_ai_feedback.error}</p>}
     {item.draft_ai_feedback.score !== undefined && <div className="content-review" data-tone={item.draft_ai_feedback.pass ? 'pass' : 'miss'}>
       <h4>ผลตรวจดราฟต์จาก AI {item.draft_ai_feedback.score}/100 · {item.draft_ai_feedback.pass ? 'ผ่าน' : 'ยังไม่ผ่าน'}</h4>
@@ -82,14 +86,15 @@ export function DraftPanel({ item, part, direct, mine, busy, onChanged, onSubmit
     </div>}
     {editing ? <>
       <div className="sv-form__field"><label htmlFor={`caption-${item.id}`}>แคปชันที่จะโพสต์</label>
-        <textarea id={`caption-${item.id}`} className="textarea" rows={3} maxLength={4000} value={caption} onChange={(event) => setCaption(event.target.value)} /></div>
+        <textarea id={`caption-${item.id}`} className="textarea" rows={3} maxLength={4000} value={caption} onChange={(event) => set({ caption: event.target.value })} />
+        {unsaved && <small className="content-draft__hint">เก็บไว้ในเครื่องนี้ให้แล้ว จะส่งไปพร้อมดราฟต์</small>}</div>
       <Files item={item} assets={drafts} editable busy={off} onRemove={remove} />
       <input ref={picker} type="file" multiple hidden accept="video/mp4,video/quicktime,image/jpeg,image/png,image/webp"
         onChange={(event) => { upload(event.target.files, { kind: 'draft' }); event.target.value = ''; }} />
       <div className="content-item__actions">
         <button type="button" className="btn" disabled={off} onClick={() => picker.current?.click()}><Upload size={16} aria-hidden="true" />{working ? 'กำลังอัปโหลด…' : 'เพิ่มไฟล์ (วิดีโอ ≤ 50 MB, ภาพ)'}</button>
         <button type="button" className="btn btn--primary" disabled={off || !drafts.length || !caption.trim()}
-          onClick={() => void attempt(async () => { if (caption !== item.draft_caption) await post(`content/items/${item.id}/`, { draft_caption: caption }); onSubmit(); })}>
+          onClick={() => void attempt(async () => { if (unsaved) await post(`content/items/${item.id}/`, { draft_caption: caption }); }, () => { forget(); onSubmit(); })}>
           <Send size={16} aria-hidden="true" />{direct ? 'ส่งดราฟต์ให้ผู้ดูแลหลัก' : 'ส่งดราฟต์ให้ AI ตรวจ'}</button>
       </div>
     </> : <>
@@ -110,14 +115,14 @@ export function DraftPanel({ item, part, direct, mine, busy, onChanged, onSubmit
                 onChange={(event) => { upload(event.target.files, { kind: 'proof', platform }); event.target.value = ''; }} /></label>
               : <span>ไม่มี</span>}
           {closing ? <input className="input" aria-label={`ลิงก์โพสต์ ${platform}`} placeholder="https://… (ไม่บังคับ)" value={links[platform] ?? ''} maxLength={500}
-            onChange={(event) => setLinks({ ...links, [platform]: event.target.value })} />
+            onChange={(event) => set({ links: { ...links, [platform]: event.target.value } })} />
             : item.post_links[platform] && <a href={item.post_links[platform]} target="_blank" rel="noreferrer">ลิงก์โพสต์</a>}
         </li>;
       })}</ul>
       {closing && <div className="content-item__actions">
-        <label>วันที่โพสต์จริง <input type="date" className="input" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+        <label>วันที่โพสต์จริง <input type="date" className="input" value={date} onChange={(event) => set({ date: event.target.value })} /></label>
         <button type="button" className="btn btn--primary" disabled={off || lackingProof(item).length > 0 || !date}
-          onClick={() => void attempt(() => post(`content/items/${item.id}/post/`, { actual_post_date: date, post_links: filled }))}>ปิดงาน (โพสต์แล้ว)</button>
+          onClick={() => void attempt(() => post(`content/items/${item.id}/post/`, { actual_post_date: date, post_links: filled }), forget)}>ปิดงาน (โพสต์แล้ว)</button>
       </div>}
       {item.status === 'posted' && item.actual_post_date && <p>โพสต์จริงเมื่อ {formatDay(item.actual_post_date)}</p>}
     </>}

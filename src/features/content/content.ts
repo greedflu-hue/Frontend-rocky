@@ -9,6 +9,7 @@ export type Asset = { id: number; kind: 'draft' | 'proof'; platform: string; fil
 
 export type AiFeedback = {
   pass?: boolean; score?: number; summary?: string; strengths?: string[]; fixes?: string[]; error?: string;
+  skipped?: string; // the manager who did not wait for a busy AI
 };
 export type ContentItem = {
   id: number; brief: number | null; creator: string; plan_date: string; pillar: string; platforms: string[]; format: string;
@@ -18,6 +19,7 @@ export type ContentItem = {
   draft_caption: string; draft_ai_feedback: AiFeedback; draft_lead_comment: string; draft_decided_by: string | null;
   draft_decided_at: string | null; actual_post_date: string | null; post_links: Record<string, string>; assets: Asset[];
   metrics: Record<string, Metrics>; performance_feedback: AiFeedback & { pending?: boolean }; draft_due?: string;
+  ai_queued?: boolean; // the AI has not started reading, so the work can be taken back
   ai_retry_at?: string | null; // set while Google is too busy to review
 };
 export type Metrics = Record<'views' | 'likes' | 'comments' | 'shares', number>;
@@ -129,7 +131,7 @@ export function itemStep(item: ContentItem, viewer: Viewer, resultDays = 7, now 
 /** Google was too busy to review. The time may have passed already while the job waits its turn. */
 export function retryText(at: string, now = Date.now()): string {
   const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(at));
-  return `ระบบ${Date.parse(at) > now ? `จะลองใหม่เองราว ${clock} น.` : 'กำลังจะลองใหม่เอง'} ไม่ต้องส่งซ้ำ ระหว่างนี้ยังแก้ไม่ได้`;
+  return `ระบบ${Date.parse(at) > now ? `จะลองใหม่เองราว ${clock} น.` : 'กำลังจะลองใหม่เอง'} ไม่ต้องส่งซ้ำ`;
 }
 
 /** Days until a moment ("2027-01-20" or "2027-01-20T12:00"), counted by Bangkok calendar days. */

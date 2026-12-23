@@ -14,6 +14,8 @@
 .content-error { margin: 0; color: var(--sv-red-700); }
 .content-missing { margin: 0; color: var(--sv-ink-2); }
 .content-missing b { color: var(--sv-ink); font-weight: 600; }
+.content-kept { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; margin: 0; padding: 8px 12px 4px; border-radius: 8px; background: #fdf3e1; }
+.content-kept .link-button { margin-left: -8px; }
 .content__empty { margin: 0 0 12px; padding: 12px 16px; border: 1px dashed #dcc3c2; border-radius: 10px; color: var(--sv-ink-2); }
 .content__empty--go { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; background: #fff; }
 .content__empty--go p { margin: 0; }

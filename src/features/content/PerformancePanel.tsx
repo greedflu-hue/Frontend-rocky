@@ -3,6 +3,7 @@ import { Download, Send } from 'lucide-react';
 import { api, post } from '../../api';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { chosenPlatforms, metricLabels, verdictFor, type ContentItem, type Metrics } from './content';
+import { useTyping } from './typing';
 
 const names = Object.keys(metricLabels) as (keyof Metrics)[];
 type Typed = Record<string, Partial<Record<keyof Metrics, string>>>;
@@ -13,7 +14,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
   const [filled, setFilled] = useState('');
-  const [typed, setTyped] = useState<Typed>(() => Object.fromEntries(Object.entries(item.metrics).map(([platform, numbers]) =>
+  const { value: typed, set, forget } = useTyping<Typed>(`${item.creator}:${item.id}:metrics`, Object.fromEntries(Object.entries(item.metrics).map(([platform, numbers]) =>
     [platform, Object.fromEntries(names.map((name) => [name, String(numbers[name])]))])));
   if (item.status !== 'posted') return null;
   const feedback = item.performance_feedback;
@@ -32,6 +33,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
         [platform, Object.fromEntries(names.map((name) => [name, Number(typed[platform]?.[name])]))]));
       await post(`content/items/${item.id}/metrics/`, { metrics });
       await onChanged();
+      forget();
     } catch (reason) { setError(errorMessage(reason)); }
     finally { setWorking(false); }
   }
@@ -43,7 +45,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
     try {
       const { TikTok } = await api<{ TikTok: { checked_at: string; numbers: Metrics } | null }>(`content/items/${item.id}/metrics/`);
       if (!TikTok) return setFilled('ระบบยังไม่มียอดของคลิปนี้ ลองใหม่ภายหลังหรือกรอกเอง');
-      setTyped((all) => ({ ...all, TikTok: Object.fromEntries(names.map((name) => [name, String(TikTok.numbers[name])])) }));
+      set({ TikTok: Object.fromEntries(names.map((name) => [name, String(TikTok.numbers[name])])) });
       setFilled(`ใส่ยอด TikTok ณ ${formatDate(TikTok.checked_at)} แล้ว`);
     } catch (reason) { setError(errorMessage(reason)); }
     finally { setWorking(false); }
@@ -66,7 +68,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
         {names.map((name) => mine
           ? <label key={name}>{metricLabels[name]}<input className="input" type="text" inputMode="numeric" maxLength={10} disabled={off}
             value={typed[platform]?.[name] ?? ''}
-            onChange={(event) => setTyped({ ...typed, [platform]: { ...typed[platform], [name]: event.target.value.replace(/\D/g, '') } })} /></label>
+            onChange={(event) => set({ [platform]: { ...typed[platform], [name]: event.target.value.replace(/\D/g, '') } })} /></label>
           : <span key={name}>{metricLabels[name]} {saved[name].toLocaleString('th-TH')}</span>)}
       </li>;
     })}</ul>
