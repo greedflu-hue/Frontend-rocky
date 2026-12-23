@@ -18,6 +18,7 @@ export type ContentItem = {
   draft_caption: string; draft_ai_feedback: AiFeedback; draft_lead_comment: string; draft_decided_by: string | null;
   draft_decided_at: string | null; actual_post_date: string | null; post_links: Record<string, string>; assets: Asset[];
   metrics: Record<string, Metrics>; performance_feedback: AiFeedback & { pending?: boolean }; draft_due?: string;
+  ai_retry_at?: string | null; // set while Google is too busy to review
 };
 export type Metrics = Record<'views' | 'likes' | 'comments' | 'shares', number>;
 export const metricLabels = { views: 'ยอดวิว', likes: 'ไลก์', comments: 'คอมเมนต์', shares: 'แชร์' } as const;
@@ -98,30 +99,37 @@ export type Viewer = { username: string; owner: boolean };
 export const turnLabels: Record<Step['turn'], string> = { me: 'ถึงตาคุณ', wait: 'รอคนอื่น', done: 'โพสต์แล้ว' };
 
 /** `missing` and `lacking` count empty concept fields and platforms without proof; leave out what is not known. */
-export function nextStep(job: { status: ContentStatus; creator: string; missing?: number; lacking?: number; results?: 'due' | 'reading' | 'failed' | 'in' }, viewer: Viewer): Step {
-  const { status, creator, missing, lacking, results } = job;
+export function nextStep(job: { status: ContentStatus; creator: string; missing?: number; lacking?: number; results?: 'due' | 'reading' | 'failed' | 'in'; retry?: string | null }, viewer: Viewer): Step {
+  const { status, creator, missing, lacking, results, retry } = job;
+  const reading = (text: string): Step => ({ turn: 'wait', text: retry ? 'AI ไม่ว่าง รอลองใหม่' : text });
   const theirs = (mine: string, other: string): Step => creator === viewer.username ? { turn: 'me', text: mine } : { turn: 'wait', text: `รอ ${creator} ${other}` };
   const lead = (what: string): Step => viewer.owner ? { turn: 'me', text: `อ่านแล้วอนุมัติ ${what}` } : { turn: 'wait', text: `รออนุมัติ ${what}` };
   switch (status) {
     case 'draft': return theirs(missing === undefined ? 'เขียน concept แล้วส่งตรวจ' : missing ? `กรอก concept อีก ${missing} ช่อง` : 'ส่ง concept ให้ตรวจ', 'ส่ง concept');
-    case 'ai_reviewing': return { turn: 'wait', text: 'AI กำลังตรวจ concept' };
+    case 'ai_reviewing': return reading('AI กำลังตรวจ concept');
     case 'need_revision': return theirs('แก้ concept แล้วส่งใหม่', 'แก้ concept');
     case 'pending_lead': return lead('concept');
     case 'concept_approved': return theirs('ทำดราฟต์แล้วส่งตรวจ', 'ส่งดราฟต์');
-    case 'draft_ai_reviewing': return { turn: 'wait', text: 'AI กำลังตรวจดราฟต์' };
+    case 'draft_ai_reviewing': return reading('AI กำลังตรวจดราฟต์');
     case 'draft_need_revision': return theirs('แก้ดราฟต์แล้วส่งใหม่', 'แก้ดราฟต์');
     case 'draft_pending_lead': return lead('ดราฟต์');
     case 'draft_approved': return theirs(lacking === 0 ? 'ใส่วันที่โพสต์แล้วปิดงาน' : 'โพสต์ แล้วแนบหลักฐาน', 'โพสต์');
     case 'posted': return results === 'due' ? theirs('กรอกยอดหลังโพสต์', 'กรอกยอด') : results === 'failed' ? theirs('ส่งยอดให้ AI อีกครั้ง', 'ส่งยอดอีกครั้ง')
-      : results === 'reading' ? { turn: 'wait', text: 'AI กำลังสรุปผล' } : { turn: 'done', text: results === 'in' ? 'สรุปผลแล้ว' : 'โพสต์แล้ว' };
+      : results === 'reading' ? reading('AI กำลังสรุปผล') : { turn: 'done', text: results === 'in' ? 'สรุปผลแล้ว' : 'โพสต์แล้ว' };
   }
 }
 /** Numbers are asked for once a post is `resultDays` old. */
 export function itemStep(item: ContentItem, viewer: Viewer, resultDays = 7, now = today()): Step {
   const { pending, error, score } = item.performance_feedback;
   const old = item.actual_post_date ? (Date.parse(now) - Date.parse(item.actual_post_date)) / 86400000 >= resultDays : false;
-  return nextStep({ status: item.status, creator: item.creator, missing: missingFields(item).length, lacking: lackingProof(item).length,
+  return nextStep({ status: item.status, creator: item.creator, missing: missingFields(item).length, lacking: lackingProof(item).length, retry: item.ai_retry_at,
     results: pending ? 'reading' : error ? 'failed' : score !== undefined ? 'in' : old && !Object.keys(item.metrics).length ? 'due' : undefined }, viewer);
+}
+
+/** Google was too busy to review. The time may have passed already while the job waits its turn. */
+export function retryText(at: string, now = Date.now()): string {
+  const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(at));
+  return `ระบบ${Date.parse(at) > now ? `จะลองใหม่เองราว ${clock} น.` : 'กำลังจะลองใหม่เอง'} ไม่ต้องส่งซ้ำ ระหว่างนี้ยังแก้ไม่ได้`;
 }
 
 /** Days until a moment ("2027-01-20" or "2027-01-20T12:00"), counted by Bangkok calendar days. */

@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/content/content.ts', impo
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { monthDays, boardColumns, stageOf, nextStep, itemStep, daysUntil, dueText, reminderText, nearestMonth, missingFields } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { monthDays, boardColumns, stageOf, nextStep, itemStep, retryText, daysUntil, dueText, reminderText, nearestMonth, missingFields } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 const statuses = [...source.match(/type ContentStatus = ([^;]+);/)[1].matchAll(/'(\w+)'/g)].map((entry) => entry[1]);
 const mook = { username: 'mook', owner: false }, nate = { username: 'nate', owner: true }, other = { username: 'other', owner: false };
@@ -28,6 +28,16 @@ test('the numbers are asked for once the post is old enough, and only until they
   assert.deepEqual([turn('2027-01-16'), turn('2027-01-17')], ['done', 'me']);
   assert.equal(turn('2027-01-20', { performance_feedback: { pending: true }, metrics: { IG: {} } }), 'wait');
   assert.equal(turn('2027-01-20', { performance_feedback: { score: 82 }, metrics: { IG: {} } }), 'done');
+});
+
+test('a busy AI is named, with the time of the next try until that time has passed', () => {
+  const retry = '2026-12-23T09:15:23Z';
+  for (const job of [{ status: 'ai_reviewing' }, { status: 'draft_ai_reviewing' }, { status: 'posted', results: 'reading' }]) {
+    assert.deepEqual(nextStep({ ...job, creator: 'mook', retry }, mook), { turn: 'wait', text: 'AI ไม่ว่าง รอลองใหม่' });
+    assert.match(nextStep({ ...job, creator: 'mook', retry: null }, mook).text, /^AI กำลัง/);
+  }
+  assert.match(retryText(retry, Date.parse('2026-12-23T09:01:00Z')), /ราว 16:15 น\. ไม่ต้องส่งซ้ำ/);
+  assert.match(retryText(retry, Date.parse('2026-12-23T09:16:00Z')), /^ระบบกำลังจะลองใหม่เอง ไม่ต้องส่งซ้ำ/);
 });
 
 test('due days follow the Bangkok calendar', () => {

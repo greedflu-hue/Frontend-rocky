@@ -4,7 +4,7 @@ export type BriefStatus = 'draft' | 'sent' | 'changes_requested' | 'accepted';
 export type BriefData = { platforms?: string[] } & { [key: string]: string | string[] | undefined };
 export type BriefSummary = {
   id: number; kol: string; manager: string; status: BriefStatus; campaign: string; main_product: string; platforms: string[];
-  post_at: string; draft_due: string; item: { id: number; month: string; status: ContentStatus } | null;
+  post_at: string; draft_due: string; item: { id: number; month: string; status: ContentStatus; ai_retry_at?: string | null } | null;
 };
 export type Angle = Record<'title' | 'audience' | 'hook' | 'proof' | 'why', string>;
 export type AiDraft = {
@@ -96,7 +96,7 @@ export const stillUnsaved = (typing: BriefData, sent: BriefData): BriefData =>
 /** Once accepted, the job's own step in the calendar says whose turn it is. */
 export function briefStep(brief: BriefSummary, viewer: Viewer): Step {
   const { kol, manager, status, item } = brief;
-  if (item) return nextStep({ status: item.status, creator: kol }, viewer);
+  if (item) return nextStep({ status: item.status, creator: kol, retry: item.ai_retry_at }, viewer);
   if (status === 'accepted') return { turn: 'done', text: 'รับงานแล้ว' };
   if (status === 'sent') return kol === viewer.username ? { turn: 'me', text: 'อ่านบรีฟ แล้วตอบรับ' } : { turn: 'wait', text: `รอ ${kol} ตอบรับ` };
   if (manager !== viewer.username) return { turn: 'wait', text: `รอ ${manager} ${status === 'draft' ? 'ส่งบรีฟ' : 'แก้บรีฟ'}` };

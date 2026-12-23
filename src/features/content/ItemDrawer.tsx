@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Check, FileText, Pencil, Send, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate, formatDay } from '../../lib/presentation';
-import { canEdit, dueText, missingFields, stageOf, type AiFeedback, type ContentItem, type ContentStatus, type Step } from './content';
+import { canEdit, dueText, missingFields, retryText, stageOf, type AiFeedback, type ContentItem, type ContentStatus, type Step } from './content';
 import { DraftPanel } from './DraftPanel';
 import { PerformancePanel } from './PerformancePanel';
 import { DayTile, Road } from './Progress';
@@ -41,7 +41,7 @@ function Job({ item, step, mine, owner, direct, showCreator, busy, error, onChan
   const missing = editable ? missingFields(item) : [];
   const deciding = owner && (item.status === 'pending_lead' || item.status === 'draft_pending_lead');
   const due = item.draft_due && stage < 3 ? dueText('ส่งดราฟต์', item.draft_due) : stage < 4 ? dueText('โพสต์', item.plan_date) : '';
-  const hint = missing.length ? `ยังขาด ${missing.map(({ label }) => label).join(', ')}` : hints[item.status]?.[step.turn === 'me' ? 0 : 1];
+  const hint = missing.length ? `ยังขาด ${missing.map(({ label }) => label).join(', ')}` : item.ai_retry_at ? retryText(item.ai_retry_at) : hints[item.status]?.[step.turn === 'me' ? 0 : 1];
   const writeFirst = !!missing.length || item.status === 'need_revision'; // sent back: change it before sending it again
   const edit = <button type="button" className={writeFirst ? 'btn btn--primary' : 'btn'} disabled={busy} onClick={onEdit}><Pencil size={16} aria-hidden="true" />{missing.length ? 'กรอกช่องที่ขาด' : writeFirst ? 'แก้ concept' : 'แก้ไข'}</button>;
   const draft = (part: 'draft' | 'proof') => <DraftPanel key={`${item.id}-${part}`} item={item} part={part} direct={direct} mine={mine} busy={busy} onChanged={onChanged} onSubmit={onDraftSubmit} />;
