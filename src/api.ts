@@ -232,7 +232,11 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     throw failure instanceof TypeError ? new Error(unreachable) : failure;
   });
   if (response.status === 204) return undefined as T;
-  const result = await response.json().catch(() => ({}));
+  const result = await response.json().catch((failure) => {
+    // An answer cut off halfway must not pass for an empty one: pages keep what they get.
+    if (response.ok) throw failure?.name === 'AbortError' ? failure : new Error(unreachable);
+    return {};
+  });
   if (!response.ok) {
     if (response.status === 404 && typeof result.detail !== 'string') {
       throw new Error('ไม่พบข้อมูลหรือ API ที่ร้องขอ ตรวจสอบว่า API อัปเดตแล้ว');
