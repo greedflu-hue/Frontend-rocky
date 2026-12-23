@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { brandModels } from '../features/sugar/brandModels';
+import { useShots } from '../features/sugar/ProductViewer';
+import { BrandStage, brandTint, heroModel } from '../features/brands/BrandStage';
+import { BrandHero, Shot } from '../features/brands/BrandHero';
+import { BrandIdentity } from '../features/brands/BrandScene';
+import { brandIdentity } from '../features/brands/identity';
+import { MarketActions, MarketSections, useHomeBrands } from '../features/brands/MarketSections';
+import { ownItems } from '../features/brands/showcase';
 import { api, post, type User } from '../api';
 import { Alert } from '../components/Alert';
 import { FormDialog } from '../components/FormDialog';
@@ -13,14 +21,19 @@ import { errorMessage, formatDate } from '../lib/presentation';
 import '../styles/retro-library.css';
 import '../styles/content.css';
 import '../styles/briefs.css';
+import '../styles/sight-look.css';
 
 type Form = { title: string; path: string; fields: FieldSpec[]; values: Record<string, string>; done: string };
 const brandName: FieldSpec = { key: 'name', label: 'ชื่อแบรนด์', max: 100 };
 
+/** The last list, so coming back shows the shelf at once and refreshes behind it. */
+let kept: BrandProfile[] | undefined;
+
 export function BrandsPage({ user }: { user: User }) {
   const [params, setParams] = useSearchParams();
   const id = Number(params.get('id')) || undefined;
-  const [brands, setBrands] = useState<BrandProfile[]>();
+  const allowed = user.operator || user.creator;
+  const [brands, setBrands] = useState(allowed ? kept : undefined);
   const [failure, setFailure] = useState('');
   const [form, setForm] = useState<Form>();
   const [search, setSearch] = useState('');
@@ -29,7 +42,9 @@ export function BrandsPage({ user }: { user: User }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [ask, askDialog] = useConfirm();
-  const allowed = user.operator || user.creator;
+  const [picked, setPicked] = useState('');
+  const market = useHomeBrands();
+  useEffect(() => { kept = brands ?? kept; }, [brands]);
   const brand = brands?.find((entry) => entry.id === id);
 
   const load = useCallback(() => api<{ brands: BrandProfile[] }>('content/brands/').then((result) => { setBrands(result.brands); setFailure(''); },
@@ -65,28 +80,43 @@ export function BrandsPage({ user }: { user: User }) {
   const missing = brand ? contextFields.filter((field) => !brand.data[field.key]).map((field) => field.label) : [];
   const facts = brand ? contextFields.filter((field) => ['audience', 'tone', 'avoid'].includes(field.key) && brand.data[field.key]) : [];
   const sources = brand ? [...new Set(brand.products.map((product) => product.source).filter(Boolean))] : [];
-  return <div className="home-wrap run-page content briefs">
-    {brand && <><div className="brief-bar"><button type="button" className="btn" onClick={() => { setSearch(''); setCategory(''); setParams({}); }}><ArrowLeft size={16} aria-hidden="true" />แบรนด์ทั้งหมด</button>
-      <p>{brand.updated_by ? `${brand.updated_by} แก้ล่าสุด ${formatDate(brand.updated_at)}` : 'ข้อมูลเริ่มต้นจากเว็บแบรนด์และร้านในไทย'}</p></div>
-      <header className="brief-head brand-head"><div><h1>{brand.name}{isOwnBrand(brand) && <span className="brand-own">ร้านของเรา</span>}</h1>{brand.data.about && <p>{brand.data.about}</p>}
-        {!!lines(brand.data.links).length && <ul className="brand-links" aria-label="ช่องทางของแบรนด์">{lines(brand.data.links).map((line) => { const label = channelLabel(line);
-          return <li key={line}>{label ? <a href={line} target="_blank" rel="noreferrer noopener">{label}</a> : line}</li>; })}</ul>}</div>
-        {user.operator && <div className="content-actions">
-          <button type="button" className="btn" onClick={() => removeBrand(brand)}><Trash2 size={16} aria-hidden="true" />ลบแบรนด์</button>
+  const items = brand ? ownItems(brand, brandModels(brand.name)) : [];
+  const shots = useShots((brands ?? []).flatMap((entry) => brandModels(entry.name).map((model) => model.id))) // all at once, so a brand opens with its pictures ready;
+  const current = items.find((item) => item.key === picked) ?? items[0];
+  const pains = items.filter((item) => item.problem);
+  const sold = brand && market.brands?.find((entry) => entry.own_profile_id === brand.id);
+  const pick = (key: string) => { setPicked(key); document.querySelector('.brand-hero')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  const cards = <ul className="brand-cards">{ownFirst(brands ?? []).map((entry) => {
+      const priced = entry.products.filter((product) => product.price).length;
+      const model = brandModels(entry.name)[0];
+      return <li key={entry.id}><Link to={`/brands?id=${entry.id}`}>{model && <Shot item={{ model: model.id, tint: model.tint }} shots={shots} />}<b>{entry.name}{isOwnBrand(entry) && <span className="brand-own">ร้านของเรา</span>}</b><p>{entry.data.about || 'ยังไม่มีคำอธิบาย'}</p>
+        <small>{entry.products.length ? `สินค้า ${entry.products.length} รายการ` : 'ยังไม่มีรายการสินค้า'}{!!priced && ` · มีราคาไทย ${priced} รายการ`}</small></Link></li>;
+    })}</ul>;
+  const addBrand = user.operator && <button type="button" className="btn btn--primary" onClick={() => open({ title: 'เพิ่มแบรนด์', path: 'content/brands/', fields: [brandName], values: {}, done: 'เพิ่มแบรนด์แล้ว' })}><Plus size={16} aria-hidden="true" />เพิ่มแบรนด์</button>;
+  return <>
+    {!!brands?.length && <BrandStage brands={brands} open={brand} tint={brand && (current?.tint ?? brandTint(brand))} action={addBrand}
+      model={brand && current ? current.model ?? `plain|${brand.id}|${brand.name}` : undefined} onOpen={(next) => setParams({ id: String(next) })} flat={<div className="home-wrap brand-flat"><header><h1>Our Brand</h1>{addBrand}</header>{cards}</div>}>
+      {brand && <BrandHero key={brand.id} name={brand.name} badge={isOwnBrand(brand) && <span className="brand-own">ร้านของเรา</span>} lead={brand.data.about}
+      items={items} current={current} standIn={heroModel(brand)} staged shots={shots} onPick={setPicked}
+      bar={<><button type="button" className="btn" onClick={() => { setSearch(''); setCategory(''); setParams({}); }}><ArrowLeft size={16} aria-hidden="true" />แบรนด์ทั้งหมด</button>
+        <p>{brand.updated_by ? `${brand.updated_by} แก้ล่าสุด ${formatDate(brand.updated_at)}` : 'ข้อมูลเริ่มต้นจากเว็บแบรนด์และร้านในไทย'}</p>
+        {user.operator && <><button type="button" className="btn" onClick={() => removeBrand(brand)}><Trash2 size={16} aria-hidden="true" />ลบแบรนด์</button>
           <button type="button" className="btn" onClick={() => open({ title: `แก้ข้อมูล ${brand.name}`, path: `content/brands/${brand.id}/`, fields: [brandName, ...contextFields], values: { ...brand.data, name: brand.name }, done: 'บันทึกข้อมูลแบรนด์แล้ว' })}>
-            <Pencil size={16} aria-hidden="true" />แก้ข้อมูลแบรนด์</button></div>}</header></>}
-    {!brand && <header className="library-head"><div className="library-head__copy"><h1>ข้อมูลแบรนด์</h1><p>รู้จักแบรนด์และสินค้าก่อนเขียนบรีฟหรือทำคอนเทนต์</p></div>
-      {user.operator && <button type="button" className="btn btn--primary" onClick={() => open({ title: 'เพิ่มแบรนด์', path: 'content/brands/', fields: [brandName], values: {}, done: 'เพิ่มแบรนด์แล้ว' })}><Plus size={16} aria-hidden="true" />เพิ่มแบรนด์</button>}</header>}
+            <Pencil size={16} aria-hidden="true" />แก้ข้อมูลแบรนด์</button></>}</>}>
+      {sold && <MarketActions brand={sold} />}</BrandHero>}</BrandStage>}
+    <div className="home-wrap run-page content briefs sight-look brand-page" data-bare={!brand || undefined}>
+    {brands && !brands.length && <p className="content__empty">ยังไม่มีแบรนด์ {addBrand}</p>}
     {!allowed && <p className="content__empty">หน้านี้สำหรับ KOL และผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p>}
     {failure && <div className="content__failure"><Alert className="mb-0">{failure}</Alert><button type="button" className="btn" onClick={() => void load()}>โหลดอีกครั้ง</button></div>}
     {allowed && !brands && !failure && <Loading label="กำลังโหลดข้อมูลแบรนด์" />}
     {brands && id && !brand && <p className="content__empty">ไม่พบแบรนด์นี้ อาจถูกลบไปแล้ว</p>}
-    {brands && !id && <ul className="brand-cards">{ownFirst(brands).map((entry) => {
-      const priced = entry.products.filter((product) => product.price).length;
-      return <li key={entry.id}><Link to={`/brands?id=${entry.id}`}><b>{entry.name}{isOwnBrand(entry) && <span className="brand-own">ร้านของเรา</span>}</b><p>{entry.data.about || 'ยังไม่มีคำอธิบาย'}</p>
-        <small>{entry.products.length ? `สินค้า ${entry.products.length} รายการ` : 'ยังไม่มีรายการสินค้า'}{!!priced && ` · มีราคาไทย ${priced} รายการ`}</small></Link></li>;
-    })}</ul>}
     {brand && <>
+      {pains.length > 1 && <section className="brand-block"><h2>เลือกสินค้าจากปัญหาของลูกค้า</h2>
+        <ul className="brand-pains">{pains.map((item) => <li key={item.key}><button type="button" onClick={() => pick(item.key)}><Shot item={item} shots={shots} />
+          <b>{item.problem}</b><span><b>{item.name}</b>{item.benefit}</span></button></li>)}</ul></section>}
+      {!!lines(brand.data.links).length && <ul className="brand-links" aria-label="ช่องทางของแบรนด์">{lines(brand.data.links).map((line) => { const label = channelLabel(line);
+        return <li key={line}>{label ? <a href={line} target="_blank" rel="noreferrer noopener">{label}</a> : line}</li>; })}</ul>}
+      {brandIdentity(brand.name) && <BrandIdentity name={brand.name} look={brandIdentity(brand.name)!} />}
       <div className="brief-groups brand-context">
         {brand.data.highlights && <section><h2>ไลน์สินค้าและจุดเด่น</h2><dl className="brand-lines">{lines(brand.data.highlights).map((line) => { const { name, text } = namedLine(line);
           return <div key={line} data-plain={!name || undefined}>{name && <dt>{name}</dt>}<dd><LinkedText text={text} /></dd></div>; })}</dl></section>}
@@ -94,6 +124,7 @@ export function BrandsPage({ user }: { user: User }) {
           <dd>{lines(brand.data[field.key]).map((line) => <p key={line}><LinkedText text={line} /></p>)}</dd></div>)}</dl>
           {user.operator && !!missing.length && <p className="brand-missing">ยังไม่ได้ใส่{missing.join(', ')} เพิ่มได้ที่ปุ่มแก้ข้อมูลแบรนด์</p>}</section>}
       </div>
+      {sold && <MarketSections brand={sold} />}
       <div className="brand-products__head"><div><h2>สินค้า {brand.products.length} รายการ</h2>{!!sources.length && <p>{sources.join(' · ')}</p>}</div>
         {!!brand.products.length && <input type="search" className="input" aria-label="ค้นหาสินค้า" placeholder="ค้นหาสินค้า" value={search} onChange={(event) => setSearch(event.target.value)} />}
         {user.operator && <button type="button" className="btn btn--primary" onClick={() => open({ title: 'เพิ่มสินค้า', path: `content/brands/${brand.id}/products/`, fields: productFields, values: {}, done: 'เพิ่มสินค้าแล้ว' })}><Plus size={16} aria-hidden="true" />เพิ่มสินค้า</button>}</div>
@@ -119,5 +150,6 @@ export function BrandsPage({ user }: { user: User }) {
           {field.rows ? <textarea {...shared} className="textarea" rows={field.rows} /> : <input {...shared} className="input" />}</div>; })}
       {error && <p role="alert" className="content-error">{error}</p>}</FormDialog>}
     {askDialog}<Toast message={notice} onClose={() => setNotice('')} />
-  </div>;
+    </div>
+  </>;
 }

@@ -1,14 +1,15 @@
-import { ChevronDown, Globe, Lightbulb, Package, PlayCircle, Send, Sparkles } from 'lucide-react';
-import { Fragment, useMemo, useState, type CSSProperties } from 'react';
+import { ArrowRight, ChevronDown, Lightbulb, Send, Sparkles } from 'lucide-react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ScrollHint } from '../../components/ScrollHint';
 import { homeInsightSource } from '../brand-summary/homeInsightStatus';
 import { formatDate } from '../../lib/presentation';
-import { ProductList } from './ProductPreview';
-import { DataBar, DetailRow, SkeletonRows, SortHeader, SortSelect, useFlipRows, StatusPill } from './HomeParts';
+import { brandModels } from '../sugar/brandModels';
+import { useShots } from '../sugar/ProductViewer';
+import { DetailRow, Meter, SkeletonRows, SortHeader, SortSelect, useFlipRows, StatusPill } from './HomeParts';
 import { durationRange, durationText } from '../../lib/clipMetrics';
 import '../../styles/clip-info.css';
-import { barShare, itemsPerThousandViews, nextSort, percent, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
+import '../../styles/sight-data.css';
+import { barShare, itemsPerThousandViews, nextSort, shortNumber, rowStatus, sortRows, type SortState } from './homeTable';
 
 export type HomeBrand = {
   brand_id: number; brand_name: string; run_id: string | null; run_date: string | null;
@@ -21,7 +22,9 @@ export type HomeBrand = {
   clip_count: number; analyzed_count: number;
   analysis?: BrandAnalysis | null; job_created_at?: string | null; profile?: BrandProfile | null;
   products?: BrandProduct[];
-  all_clips?: { id: number; title: string }[];
+  all_clips?: { id: number; title: string; views?: number | null; sales?: number | null; cover?: string }[];
+  /** Our own page for this brand, when it is one of ours. */
+  own_profile_id?: number | null;
 };
 
 /** A product the brand's clips sell; revenue, units and conversion are the product's own over date_label, not the clip's. */
@@ -38,23 +41,33 @@ export type BrandProfile = {
   strengths: string[]; why: string; caveat: string; sources: [string, string][];
 };
 
-const confidenceLabels = { high: 'แหล่งข้อมูลตรงกัน', medium: 'ข้อมูลบางส่วนไม่ตรงกัน', low: 'ยังยืนยันไม่ได้' };
-
 export type BrandAnalysis = {
   runDate: string; total: number; selling: string[]; headline: string;
   hooks?: [string, number][]; formats?: [string, number][];
   points: { text: string; count: number }[]; tryNext: { open: string; show: string; close: string };
 };
 
-type SortKey = 'name' | 'views' | 'sales' | 'revenue' | 'seconds' | 'coverage';
-const COLUMNS = 9;
+type SortKey = 'name' | 'views' | 'sales' | 'revenue' | 'rate' | 'seconds' | 'coverage';
+const COLUMNS = 8;
 /** Nothing is wrong or in progress, so the row needs no status label. */
 const quietStatuses = ['ready', 'complete', 'analyzed', 'cancelled'];
 
-export function BrandTable({ brands, loading, featuredRank, onLine }: {
-  brands: HomeBrand[]; loading: boolean; featuredRank: (name: string) => number; onLine: (brandId: number) => void;
+/** The picture of what a brand sells, else our 3D model of it, or its initial on a tint when no round has read one. */
+export function BrandPicture({ brand, shot }: { brand: HomeBrand; shot?: string }) {
+  const url = brand.products?.find((product) => product.image_url)?.image_url ?? shot;
+  const [broken, setBroken] = useState<string>();
+  return <span className="sv-pack" data-tint={brand.brand_id % 5} aria-hidden="true">{url && broken !== url
+    ? <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(url)} /> : brand.brand_name.trim().charAt(0).toUpperCase()}</span>;
+}
+
+/** Shown under a figure only when some clips lack that number. */
+const partOf = (count: number | undefined, brand: HomeBrand) => (count ?? 0) > 0 && count! < brand.clip_count
+  ? <small>จาก {count} ใน {brand.clip_count} คลิป</small> : null;
+
+export function BrandTable({ brands, loading, team, featuredRank, onLine }: {
+  brands: HomeBrand[]; loading: boolean; team: boolean; featuredRank: (name: string) => number; onLine: (brandId: number) => void;
 }) {
-  const [sort, setSort] = useState<SortState<SortKey>>(null);
+  const [sort, setSort] = useState<SortState<SortKey>>({ key: 'views', direction: 'desc' });
   const [open, setOpen] = useState<number | null>(null);
 
   const rows = useMemo(() => {
@@ -64,120 +77,71 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
       views: (brand: HomeBrand) => brand.average_views,
       sales: (brand: HomeBrand) => brand.sales_total,
       revenue: (brand: HomeBrand) => brand.revenue_total ?? null,
+      rate: itemsPerThousandViews,
       seconds: (brand: HomeBrand) => brand.average_seconds ?? null,
       coverage: (brand: HomeBrand) => brand.clip_count ? brand.analyzed_count / brand.clip_count : null,
     }[sort.key];
     return sortRows(brands, value, sort.direction);
   }, [brands, sort]);
-  const maxViews = Math.max(0, ...brands.map((brand) => brand.average_views ?? 0));
-  const maxSales = Math.max(0, ...brands.map((brand) => brand.sales_total ?? 0));
-  const maxRevenue = Math.max(0, ...brands.map((brand) => brand.revenue_total ?? 0));
-  const leaderViews = maxViews > 0 ? brands.find((brand) => brand.average_views === maxViews)?.brand_id : undefined;
-  const leaderSales = maxSales > 0 ? brands.find((brand) => brand.sales_total === maxSales)?.brand_id : undefined;
+  const most = (value: (brand: HomeBrand) => number | null | undefined) => Math.max(0, ...brands.map((brand) => value(brand) ?? 0));
+  const max = { views: most((brand) => brand.average_views), sales: most((brand) => brand.sales_total), revenue: most((brand) => brand.revenue_total), rate: most(itemsPerThousandViews) };
+  const shots = useShots(brands.flatMap((brand) => brandModels(brand.brand_name)[0]?.id ?? []));
   const body = useFlipRows([...rows.map((brand) => brand.brand_id), open].join('|'));
   const onSort = (key: SortKey) => setSort((current) => nextSort(current, key, key === 'name' ? 'asc' : 'desc'));
+  const figure = (label: string, text: string, value: number | null | undefined, highest: number, note?: ReactNode) => <td data-align="end" data-label={label}>
+    <strong title={value?.toLocaleString('th-TH')}>{value == null ? '—' : text}</strong><Meter share={barShare(value, highest)} />{note}</td>;
 
   // The "main brand" tag only says something when other brands are on screen with them.
-  const mixed = brands.some((brand) => featuredRank(brand.brand_name) < 0);
+  const mixed = brands.some((brand) => featuredRank(brand.brand_name) < 0 && !brand.own_profile_id);
 
   return <><SortSelect sort={sort} onChange={setSort} columns={[
-    { key: 'name', label: 'ชื่อแบรนด์', first: 'asc' }, { key: 'views', label: 'วิวเฉลี่ย/คลิป' }, { key: 'sales', label: 'ยอดขายรวม' },
-    { key: 'revenue', label: 'รายได้รวม' }, { key: 'seconds', label: 'ความยาวคลิปเฉลี่ย' }, { key: 'coverage', label: 'วิเคราะห์แล้ว' },
+    { key: 'name', label: 'ชื่อแบรนด์', first: 'asc' }, { key: 'views', label: 'วิวเฉลี่ย' }, { key: 'sales', label: 'ยอดขาย' },
+    { key: 'revenue', label: 'รายได้' }, { key: 'rate', label: 'ขายต่อพันวิว' }, { key: 'seconds', label: 'ความยาวเฉลี่ย' }, { key: 'coverage', label: 'วิเคราะห์แล้ว' },
   ]} />
-  <ScrollHint><div className="lux-table-wrap" role="region" aria-label="ตารางสรุปแบรนด์ เลื่อนแนวนอนได้" tabIndex={0}>
-    <table className="lux-table lux-brand-table">
-      <caption className="sr-only">สรุปแบรนด์: ยอดวิวเฉลี่ย ยอดขายรวม รายได้รวม ความยาวคลิปเฉลี่ย ความครอบคลุมของบทวิเคราะห์ และจุดเด่น กดแถวเพื่อดูไอเดียและคลิปอ้างอิง</caption>
-      <colgroup><col className="c-rank" /><col className="c-brand" /><col className="c-num" /><col className="c-num" /><col className="c-num" /><col className="c-num" />
-        <col className="c-cover" /><col className="c-text" /><col className="c-toggle" /></colgroup>
+    <table className="sv-brands">
+      <caption className="sr-only">สรุปแบรนด์: วิวเฉลี่ย ยอดขาย รายได้ ชิ้นที่ขายได้ต่อ 1,000 วิว ความยาวคลิปเฉลี่ย และจำนวนคลิปที่วิเคราะห์แล้ว กดแถวเพื่อดูจุดเด่นจากคลิปและไอเดียน่าลอง</caption>
       <thead><tr>
-        <th scope="col" className="lux-rank-head"><span className="sr-only">ลำดับ</span>#</th>
         <SortHeader label="แบรนด์" column="name" sort={sort} onSort={onSort} hint="เรียงตามชื่อแบรนด์" />
-        <SortHeader label="วิวเฉลี่ย/คลิป" column="views" sort={sort} onSort={onSort} align="end" />
-        <SortHeader label="ยอดขายรวม (ชิ้น)" column="sales" sort={sort} onSort={onSort} align="end" />
-        <SortHeader label="รายได้รวม (บาท)" column="revenue" sort={sort} onSort={onSort} align="end" hint="เรียงตามรายได้รวมของคลิปในรอบล่าสุด" />
-        <SortHeader label="ความยาวคลิปเฉลี่ย" column="seconds" sort={sort} onSort={onSort} align="end" hint="เรียงตามความยาวคลิปเฉลี่ย (ไม่ใช่เวลาที่คนดู)" />
-        <SortHeader label="วิเคราะห์แล้ว" column="coverage" sort={sort} onSort={onSort} hint="เรียงตามสัดส่วนคลิปที่วิเคราะห์แล้ว" />
-        <th scope="col">จุดเด่นแบรนด์</th>
+        <SortHeader label="วิวเฉลี่ย" column="views" sort={sort} onSort={onSort} align="end" hint="วิวเฉลี่ยต่อคลิป" />
+        <SortHeader label="ยอดขาย" column="sales" sort={sort} onSort={onSort} align="end" hint="ชิ้นที่ขายได้รวมทุกคลิปในรอบล่าสุด" />
+        <SortHeader label="รายได้" column="revenue" sort={sort} onSort={onSort} align="end" hint="รายได้รวมของคลิปในรอบล่าสุด (บาท)" />
+        <SortHeader label="ขายต่อพันวิว" column="rate" sort={sort} onSort={onSort} align="end" hint="ชิ้นที่ขายได้ต่อ 1,000 วิว คิดเฉพาะแบรนด์ที่ทุกคลิปมีครบทั้งวิวและยอดขาย" />
+        <SortHeader label="ความยาวเฉลี่ย" column="seconds" sort={sort} onSort={onSort} align="end" hint="ความยาวคลิปเฉลี่ย ไม่ใช่เวลาที่คนดู" />
+        <SortHeader label="วิเคราะห์แล้ว" column="coverage" sort={sort} onSort={onSort} align="end" hint="จำนวนคลิปที่ AI วิเคราะห์แล้ว" />
         <th scope="col"><span className="sr-only">รายละเอียด</span></th>
       </tr></thead>
       <tbody ref={body}>
         {loading && <SkeletonRows rows={6} columns={COLUMNS} />}
-        {rows.map((brand, index) => {
+        {rows.map((brand) => {
           const expanded = open === brand.brand_id;
           const detailId = `brand-detail-${brand.brand_id}`;
-          const coverage = percent(brand.analyzed_count, brand.clip_count);
           const featured = featuredRank(brand.brand_name) >= 0;
           const toggle = () => setOpen(expanded ? null : brand.brand_id);
           const trial = brand.analysis;
-          const profile = brand.profile;
+          const rate = itemsPerThousandViews(brand);
           return <Fragment key={brand.brand_id}>
-            <tr className="lux-row" data-open={expanded} data-flip={`row-${brand.brand_id}`} style={{ '--i': index } as CSSProperties}
+            <tr className="sv-brands__row" data-open={expanded} data-flip={`row-${brand.brand_id}`}
               onClick={(event) => { if (!(event.target as HTMLElement).closest('a, button')) toggle(); }}>
-              <td className="lux-rank">{String(index + 1).padStart(2, '0')}</td>
-              <th scope="row" className="lux-brand">
-                <span className="lux-brand__name">{brand.brand_name}</span>
-                {featured && mixed && <span className="lux-tag lux-tag--gold" title="แบรนด์หลักที่ทีมติดตาม">หลัก</span>}
-                <span className="lux-brand__meta">{brand.run_date ? `รอบ ${formatDate(brand.run_date)}` : 'ยังไม่มีรอบที่เสร็จ'}</span>
-                {!quietStatuses.includes(rowStatus(brand)) && <StatusPill status={rowStatus(brand)} />}
-              </th>
-              <td className="lux-metric" data-align="end" data-label="วิวเฉลี่ย/คลิป">
-                <strong title={brand.average_views?.toLocaleString('th-TH')}>{shortNumber(brand.average_views)}{brand.average_views != null && <span className="lux-unit"> วิว</span>}</strong>
-                {brand.brand_id === leaderViews && <span className="lux-crown">สูงสุด</span>}
-                <DataBar share={barShare(brand.average_views, maxViews)} />
-                <small>จาก {brand.views_count}/{brand.clip_count} คลิป</small>
-              </td>
-              <td className="lux-metric" data-align="end" data-label="ยอดขายรวม">
-                <strong title={brand.sales_total?.toLocaleString('th-TH')}>{shortNumber(brand.sales_total)}{brand.sales_total != null && <span className="lux-unit"> ชิ้น</span>}</strong>
-                {brand.brand_id === leaderSales && <span className="lux-crown">สูงสุด</span>}
-                <DataBar share={barShare(brand.sales_total, maxSales)} />
-                <small>{conversion(brand) ?? `จาก ${brand.sales_count}/${brand.clip_count} คลิป`}</small>
-              </td>
-              <td className="lux-metric" data-align="end" data-label="รายได้รวม">
-                <strong title={brand.revenue_total?.toLocaleString('th-TH')}>{brand.revenue_total != null && '฿'}{shortNumber(brand.revenue_total ?? null)}</strong>
-                <DataBar share={barShare(brand.revenue_total ?? null, maxRevenue)} />
-                <small>จาก {brand.revenue_count ?? 0}/{brand.clip_count} คลิป</small>
-              </td>
-              <td className="lux-metric" data-align="end" data-label="ความยาวคลิปเฉลี่ย">
-                <strong className="lux-length">{brand.average_seconds ? durationText(brand.average_seconds) : '—'}</strong>
-                <small>{durationRange(brand.shortest_seconds, brand.longest_seconds)}</small>
-                <small>จาก {brand.seconds_count ?? 0}/{brand.clip_count} คลิป</small>
-              </td>
-              <td className="lux-cover" data-label="วิเคราะห์แล้ว">
-                <strong data-partial={coverage < 100}>{brand.analyzed_count}/{brand.clip_count} คลิป</strong>
-                {coverage < 100 && <small>วิเคราะห์แล้ว {coverage}%</small>}
-              </td>
-              <td className="lux-text" data-label="จุดเด่นแบรนด์">
-                {profile?.character ? <><p className="lux-clamp" title={profile.character}>{profile.character}</p>
-                    <small className="lux-muted" data-confidence={profile.confidence}>ข้อมูลออนไลน์ · {confidenceLabels[profile.confidence]}</small></>
-                  : trial ? <><ul className="lux-selling">{trial.selling.map((line) => <li key={line} title={line}>{line}</li>)}</ul>
-                    <small className="lux-muted">จากคลิป · ข้อมูลทดลอง</small></>
-                  : brand.highlight ? <><p className="lux-clamp" title={brand.highlight}>{brand.highlight}</p><small className="lux-muted">จากคลิปตัวอย่าง</small></>
-                  : <span className="lux-muted">{brand.message || 'ยังไม่มีสรุปที่แสดง'}</span>}
-              </td>
-              <td className="lux-toggle-cell">
-                <button type="button" className="lux-toggle" aria-expanded={expanded} aria-controls={detailId}
+              <th scope="row"><div className="sv-who"><BrandPicture brand={brand} shot={shots[brandModels(brand.brand_name)[0]?.id]} />
+                <span><b>{brand.brand_name}</b>{brand.own_profile_id ? <span className="lux-tag">ของเรา</span> : featured && mixed && <span className="lux-tag lux-tag--gold" title="แบรนด์หลักที่ทีมติดตาม">หลัก</span>}
+                  <small title={brand.products?.[0]?.name}>{brand.products?.[0]?.name ?? (brand.run_date ? `รอบ ${formatDate(brand.run_date)}` : 'ยังไม่มีรอบที่เสร็จ')}</small>
+                  {!quietStatuses.includes(rowStatus(brand)) && <StatusPill status={rowStatus(brand)} />}</span></div></th>
+              {figure('วิวเฉลี่ย', shortNumber(brand.average_views), brand.average_views, max.views, partOf(brand.views_count, brand))}
+              {figure('ยอดขาย', `${shortNumber(brand.sales_total)} ชิ้น`, brand.sales_total, max.sales, partOf(brand.sales_count, brand))}
+              {figure('รายได้', `฿${shortNumber(brand.revenue_total)}`, brand.revenue_total, max.revenue, partOf(brand.revenue_count, brand))}
+              {figure('ขายต่อพันวิว', `${rate?.toLocaleString('th-TH', { maximumFractionDigits: 2 })} ชิ้น`, rate, max.rate)}
+              <td data-align="end" data-label="ความยาวเฉลี่ย">{brand.average_seconds ? durationText(brand.average_seconds) : '—'}
+                {!!brand.average_seconds && <small>{durationRange(brand.shortest_seconds, brand.longest_seconds)}</small>}</td>
+              <td data-align="end" data-label="วิเคราะห์แล้ว">{brand.clip_count ? `${brand.analyzed_count} จาก ${brand.clip_count}` : '—'}</td>
+              <td className="sv-brands__toggle">
+                <button type="button" aria-expanded={expanded} aria-controls={detailId}
                   aria-label={`${expanded ? 'ซ่อน' : 'ดู'}รายละเอียด ${brand.brand_name}`} onClick={toggle}>
-                  <ChevronDown size={18} aria-hidden="true" />
+                  <ChevronDown size={20} aria-hidden="true" />
                 </button>
               </td>
             </tr>
             <DetailRow id={detailId} open={expanded} colSpan={COLUMNS} flipKey={`detail-${brand.brand_id}`}>
               <div className="lux-detail-grid">
-                {profile && <section className="lux-profile">
-                  <h3><Globe size={15} aria-hidden="true" /> จุดเด่นแบรนด์จากข้อมูลออนไลน์</h3>
-                  <span className="lux-tag" data-confidence={profile.confidence}>{confidenceLabels[profile.confidence]} · ค้นเมื่อ {new Date(profile.checked).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                  {profile.character && <p><strong>{profile.character}</strong></p>}
-                  {profile.strengths.length > 0 && <ul className="lux-points">{profile.strengths.map((point) => <li key={point}>{point}</li>)}</ul>}
-                  {profile.why && <p>{profile.why}</p>}
-                  {profile.caveat && <p className="lux-muted">⚠ {profile.caveat}</p>}
-                  {profile.sources.length > 0 && <p className="lux-sources">ที่มา: {profile.sources.map(([title, url]) =>
-                    <a key={url} href={url} target="_blank" rel="noreferrer">{title}</a>)}</p>}
-                </section>}
-                {brand.products && brand.products.length > 0 && <section className="lux-products">
-                  <h3><Package size={15} aria-hidden="true" /> สินค้าที่ขายในคลิป</h3>
-                  <ProductList products={brand.products} />
-                  <small className="lux-muted">กดที่สินค้าเพื่อดูรายละเอียด · ยอดทุกช่องทาง 30 วัน</small>
-                </section>}
                 <section>
                   <h3><Sparkles size={15} aria-hidden="true" /> จุดเด่นจากคลิป</h3>
                   {trial ? <>
@@ -207,25 +171,14 @@ export function BrandTable({ brands, loading, featuredRank, onLine }: {
                   </dl> : brand.idea ? <blockquote className="lux-quote">{brand.idea}</blockquote>
                     : <p className="lux-muted">ยังไม่มีไอเดียจากรายงานของแบรนด์นี้</p>}
                 </section>
-                <section>
-                  <h3><PlayCircle size={15} aria-hidden="true" /> คลิปของแบรนด์</h3>
-                  {brand.all_clips?.length ? <ol className="lux-clip-list">{brand.all_clips.map((clip) => <li key={clip.id}>
-                    <Link to={`/clips/${clip.id}?report=run:${brand.run_id}`}>{clip.title || 'คลิปไม่มีชื่อ'}</Link>
-                  </li>)}</ol> : <p className="lux-muted">ยังไม่มีคลิป · วิเคราะห์แล้ว {brand.analyzed_count}/{brand.clip_count} คลิป</p>}
-                  {brand.source_url && <Link className="lux-link" to={brand.source_url}>ดูรายงานต้นทาง →</Link>}
-                  {brand.run_id && <div><button type="button" className="lux-line-open" onClick={() => onLine(brand.brand_id)}>
-                    <Send size={14} aria-hidden="true" /> ส่งการ์ดแบรนด์นี้ทาง LINE</button></div>}
-                </section>
+              </div>
+              <div className="sv-brands__more">
+                <Link className="btn btn--primary" to={team && brand.own_profile_id ? `/brands?id=${brand.own_profile_id}` : `/brand/${brand.brand_id}`}>รายละเอียดเพิ่มเติม<ArrowRight size={16} aria-hidden="true" /></Link>
+                {brand.run_id && <button type="button" className="btn" onClick={() => onLine(brand.brand_id)}><Send size={16} aria-hidden="true" />ส่งการ์ดทาง LINE</button>}
               </div>
             </DetailRow>
           </Fragment>;
         })}
       </tbody>
-    </table>
-  </div></ScrollHint></>;
-}
-
-function conversion(brand: HomeBrand): string | null {
-  const rate = itemsPerThousandViews(brand);
-  return rate == null ? null : `ขาย ${rate.toLocaleString('th-TH', { maximumFractionDigits: 1 })} ชิ้น / 1,000 วิว`;
+    </table></>;
 }

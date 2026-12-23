@@ -49,9 +49,7 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
     finally { setWorking(false); }
   }
 
-  return <section className="content-draft" aria-label="ผลหลังโพสต์">
-    <h3>ผลหลังโพสต์</h3>
-    {feedback.pending && <p role="status">AI กำลังประเมินผล…</p>}
+  return <div className="content-draft">
     {feedback.error && <p className="content-error">AI ประเมินผลไม่สำเร็จ: {feedback.error}</p>}
     {feedback.score !== undefined && <div className="content-review" data-tone={feedback.score >= 60 ? 'pass' : 'miss'}>
       <h4>คะแนน {feedback.score}/100 · {verdictFor(feedback.score)}</h4>
@@ -80,5 +78,5 @@ export function PerformancePanel({ item, mine, busy, onChanged }: {
         <Send size={16} aria-hidden="true" />ให้ AI ประเมินผล</button>
     </div>}
     {error && <p role="alert" className="content-error">{error}</p>}
-  </section>;
+  </div>;
 }

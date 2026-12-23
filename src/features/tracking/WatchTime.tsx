@@ -5,9 +5,9 @@ import { Button } from '../../components/Button';
 import { controlStyles } from '../../components/uiStyles';
 import { watchedText } from '../../lib/clipMetrics';
 import { errorMessage } from '../../lib/presentation';
-import type { TrackedPost } from './tracking';
+import { platforms, type TrackedPost } from './tracking';
 
-/** The real average watch time of our own clip, copied from TikTok Studio. */
+/** The real average watch time of our own clip, copied from the platform's own studio. */
 export function WatchTime({ item, onSaved }: { item: TrackedPost; onSaved: () => void }) {
   const [value, setValue] = useState(item.average_watch_seconds?.toString() ?? '');
   const [busy, setBusy] = useState(false);
@@ -41,7 +41,7 @@ export function WatchTime({ item, onSaved }: { item: TrackedPost; onSaved: () =>
       </label>
       <Button type="submit" variant="primary" disabled={busy || (!value.trim() && item.average_watch_seconds == null)}>บันทึก</Button>
     </form>
-    <p className="mt-2 text-xs leading-5 text-muted">ดูได้ใน TikTok Studio › โพสต์ › ดูข้อมูลวิเคราะห์ · เว้นว่างแล้วกดบันทึกเพื่อลบ</p>
+    <p className="mt-2 text-xs leading-5 text-muted">ดูได้ใน {platforms[item.platform]?.studio} · เว้นว่างแล้วกดบันทึกเพื่อลบ</p>
     {error && <div className="mt-3"><Alert>{error}</Alert></div>}
     {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}
   </section>;

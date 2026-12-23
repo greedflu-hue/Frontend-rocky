@@ -18,8 +18,8 @@ import { TeamLessons } from '../features/tracking/TeamLessons';
 import { TrackedPostCard } from '../features/tracking/TrackedPostCard';
 import { TrackingOverview } from '../features/tracking/TrackingOverview';
 import { TrackingStatus } from '../features/tracking/TrackingStatus';
-import { colors, feedbackDue, metrics, postTitle, startingClips, toggleClip } from '../features/tracking/tracking';
-import type { Alignment, Metric, TrackedPost, TrackingData } from '../features/tracking/tracking';
+import { colors, feedbackDue, fromSource, metrics, platformName, postTitle, startingClips, toggleClip } from '../features/tracking/tracking';
+import type { Alignment, Metric, Source, TrackedPost, TrackingData } from '../features/tracking/tracking';
 import '../styles/retro-tracking.css';
 import { Select } from '../components/Select';
 
@@ -61,6 +61,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const [search, setSearch] = useState('');
   const [showAdd, setShowAdd] = useState(() => params.has('report'));
   const [onlyDue, setOnlyDue] = useState(false);
+  const [source, setSource] = useState<Source>('all');
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState<TrackedPost | null>(null);
   const [sortMode, setSortMode] = useState<'default' | 'growth'>('default');
@@ -93,7 +94,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   }
 
   async function addLink(input: {
-    url: string; kolName: string; sourceClipId: string; baselineObservationId: string;
+    url: string; account: string; kolName: string; sourceClipId: string; baselineObservationId: string;
     sourceReportId: string; recommendation: string; adaptation: string;
   }) {
     setBusy(true);
@@ -101,7 +102,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     setNotice('');
     try {
       await post<TrackedPost>('jsw/tracking/posts/add/', {
-        url: input.url, kol_name: input.kolName,
+        url: input.url, account: input.account, kol_name: input.kolName,
         source_clip_id: input.sourceClipId || null,
         baseline_observation_id: input.baselineObservationId || null,
         source_summary_job_id: input.sourceReportId || null,
@@ -160,7 +161,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const undated = alignment === 'age' ? compared.filter((item) => !item.published_at).length : 0;
   const query = search.trim().toLocaleLowerCase();
   const due = posts.filter((item) => feedbackDue(item));
-  const filtered = (onlyDue && due.length ? due : posts).filter((item) => `${item.title} ${item.url} ${item.video_id} ${item.kol_name} ${item.campaign}`.toLocaleLowerCase().includes(query));
+  const filtered = (onlyDue && due.length ? due : posts).filter((item) => fromSource(item, source) && `${item.title} ${item.url} ${item.video_id} ${platformName(item)} ${item.page_name} ${item.kol_name} ${item.campaign}`.toLocaleLowerCase().includes(query));
   const orderedPosts = sortMode === 'growth'
     ? filtered.map((item, index) => {
       const current = item.snapshots.at(-1)?.views;
@@ -188,23 +189,32 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     {actionError && <Alert>{actionError}</Alert>}
     <Toast message={notice} onClose={() => setNotice('')} />
     <ConfirmDialog open={!!removing} title="ลบคลิปออกจากการติดตาม?"
-      description={removing ? `ลบ "${postTitle(removing)}" และประวัติยอดทั้งหมดถาวร กู้คืนไม่ได้ การลบนี้ไม่ลบคลิปจาก TikTok` : ''}
+      description={removing ? `ลบ "${postTitle(removing)}" และประวัติยอดทั้งหมดถาวร กู้คืนไม่ได้ การลบนี้ไม่ลบโพสต์จาก ${platformName(removing)}` : ''}
       cancelLabel="ไม่ลบ" confirmLabel="ลบถาวร" pendingLabel="กำลังลบ" pending={busy}
       onClose={() => setRemoving(null)} onConfirm={() => { if (removing) void deletePost(removing); }} />
     <TrackingStatus online={Boolean(data?.worker_online && !loadError)} unavailable={Boolean(loadError)} loading={!data && !loadError} />
     {gallery && data && <TrackingOverview posts={posts} />}
     {gallery && due.length > 0 && <div role="status" className="track-notice flex flex-wrap items-center justify-between gap-3">
       <p><strong>{due.length} คลิปครบ 48 ชั่วโมงแล้ว ยังไม่มี feedback</strong><br />เปิดคลิปเพื่อบันทึกว่าได้ผลไหมและจะลองอะไรต่อ</p>
-      <Button aria-pressed={onlyDue} onClick={() => setOnlyDue((value) => !value)}>{onlyDue ? 'แสดงทุกคลิป' : 'ดูเฉพาะที่รอ feedback'}</Button>
+      <Button aria-pressed={onlyDue} onClick={() => { setOnlyDue((value) => !value); setSource('all'); }}>{onlyDue ? 'แสดงทุกคลิป' : 'ดูเฉพาะที่รอ feedback'}</Button>
     </div>}
     {gallery && showAdd && operator && <AddTrackedPostForm busy={busy} canSubmit={Boolean(data) && !loadError}
       onCancel={closeAdd} initialReportId={params.get('report') ?? ''} onSubmit={addLink} />}
 
     {gallery && <section className="track-list" aria-labelledby="tracking-list">
       <div className="track-list__head">
-        <div><h2 id="tracking-list">คลิปทั้งหมด <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
-          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดง 100 คลิปล่าสุด</p></div>
+        <div><h2 id="tracking-list">คลิปทั้งหมด <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue || source !== 'all' ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
+          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดงคลิปที่เพิ่มเองและโพสต์จากเพจของเรา อย่างละไม่เกิน 100 รายการล่าสุด</p></div>
         <div className="track-list__tools">
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-muted">ที่มา</span>
+            <Select value={source} onChange={(event) => setSource(event.target.value as Source)}
+              className={`${controlStyles} w-full text-sm`}>
+              <option value="all">ทั้งหมด</option>
+              <option value="page">เพจของเรา</option>
+              <option value="added">เพิ่มเอง</option>
+            </Select>
+          </label>
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-muted">เรียงตาม</span>
             <Select value={sortMode} onChange={(event) => setSortMode(event.target.value === 'growth' ? 'growth' : 'default')}
@@ -225,8 +235,9 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         : posts.length === 0 ? <div className={`${panelStyles} border-dashed p-8 text-center text-sm text-muted`}>
           <Video aria-hidden="true" className="mx-auto mb-2 h-7 w-7" />
           <p className="font-semibold text-ink">ยังไม่มีคลิปที่ติดตาม</p>
-          <p className="mt-1">{operator ? 'กด “เพิ่มคลิป” แล้ววางลิงก์ TikTok เพื่อเริ่มติดตาม' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
-        </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">ไม่พบคลิปที่ตรงกับ “{search.trim()}” ลองใช้ชื่อคลิป ชื่อ KOL แคมเปญ หรือลิงก์</p>
+          <p className="mt-1">{operator ? 'กด “เพิ่มคลิป” แล้ววางลิงก์เพื่อเริ่มติดตาม โพสต์ใหม่บนเพจของเราจะเพิ่มเข้ามาเอง' : 'ผู้ดูแลสามารถเพิ่มลิงก์เพื่อเริ่มติดตามได้'}</p>
+        </div> : filtered.length === 0 ? <p className="rounded-xl border border-dashed border-line p-6 text-sm text-muted">{query ? `ไม่พบคลิปที่ตรงกับ “${search.trim()}” ลองใช้ชื่อคลิป ชื่อ KOL แคมเปญ หรือลิงก์`
+          : source === 'page' ? 'ยังไม่มีโพสต์ใหม่จากเพจของเรา ถ้ามี ระบบจะเพิ่มให้เอง' : 'ไม่มีคลิปในกลุ่มนี้'}</p>
           : <ul className="tk-wall" aria-label="คลิปที่ติดตาม">
             {orderedPosts.map((item) => <TrackedPostCard key={item.id} item={item}
               onOpen={(element) => { previewOpener.current = element; }} />)}
@@ -238,7 +249,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     {gallery && data && <KolPerformanceSummary posts={posts} />}
 
     {postParam && !detail && <div className={`${panelStyles} p-6 text-sm text-muted`} role="status">
-      {!data ? loadError ? 'ไม่สามารถโหลดรายละเอียดคลิปได้' : 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 คลิปล่าสุด'}
+      {!data ? loadError ? 'ไม่สามารถโหลดรายละเอียดคลิปได้' : 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการล่าสุด'}
     </div>}
 
     {previewParam && gallery && <PreviewDrawer onClose={() => setParams({})} opener={previewOpener.current}>
@@ -259,7 +270,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}
         onCompare={posts.length > 1 ? () => compareFrom(preview.id) : undefined} />
-        : <div id="preview-title" className="p-5 text-sm text-muted" role="status">{!data ? 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการ 100 คลิปล่าสุด'}</div>}
+        : <div id="preview-title" className="p-5 text-sm text-muted" role="status">{!data ? 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการล่าสุด'}</div>}
     </PreviewDrawer>}
 
     {detail && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="detail-heading">

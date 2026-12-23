@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { Link, Outlet, Route, Routes } from 'react-router-dom';
 import { api, post, type User } from './api';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
@@ -11,20 +11,35 @@ import './styles/retro-system.css';
 import './styles/workspace-theme.css';
 import './styles/sv-shell.css';
 import { Loading } from './components/Loading';
+import { usePageFade } from './lib/usePageFade';
 
-// Pages other than home and login load on first visit, so the first screen downloads less.
-const RunsPage = lazy(() => import('./pages/RunsPage').then((module) => ({ default: module.RunsPage })));
-const ClipsPage = lazy(() => import('./pages/ClipsPage').then((module) => ({ default: module.ClipsPage })));
-const ComparePage = lazy(() => import('./pages/ComparePage').then((module) => ({ default: module.ComparePage })));
-const ClipReportPage = lazy(() => import('./pages/ClipReportPage').then((module) => ({ default: module.ClipReportPage })));
-const ClipDetailPage = lazy(() => import('./pages/ClipDetailPage').then((module) => ({ default: module.ClipDetailPage })));
-const BrandSummaryPage = lazy(() => import('./pages/BrandSummaryPage').then((module) => ({ default: module.BrandSummaryPage })));
-const ComparisonPage = lazy(() => import('./pages/ComparisonPage').then((module) => ({ default: module.ComparisonPage })));
-const TrackingPage = lazy(() => import('./pages/TrackingPage').then((module) => ({ default: module.TrackingPage })));
-const BrandsPage = lazy(() => import('./pages/BrandsPage').then((module) => ({ default: module.BrandsPage })));
-const BriefsPage = lazy(() => import('./pages/BriefsPage').then((module) => ({ default: module.BriefsPage })));
-const ContentPage = lazy(() => import('./pages/ContentPage').then((module) => ({ default: module.ContentPage })));
-const MembersPage = lazy(() => import('./pages/MembersPage').then((module) => ({ default: module.MembersPage })));
+const ahead: (() => Promise<unknown>)[] = [];
+/** Pages other than home and login load after the first screen; one that has arrived opens at once, without the loading step. */
+function page<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+  let ready: ComponentType<P> | undefined;
+  const fetch = async () => ready = await load();
+  const Later = lazy(async () => ({ default: await fetch() })) as unknown as ComponentType<P>;
+  ahead.push(fetch);
+  return function Page(props: P) {
+    // Chosen once: changing it while the page is open would throw away what was typed there.
+    const [Chosen] = useState(() => ready ?? Later);
+    return <Chosen {...props} />;
+  };
+}
+
+const RunsPage = page(() => import('./pages/RunsPage').then((module) => module.RunsPage));
+const ClipsPage = page(() => import('./pages/ClipsPage').then((module) => module.ClipsPage));
+const ComparePage = page(() => import('./pages/ComparePage').then((module) => module.ComparePage));
+const ClipReportPage = page(() => import('./pages/ClipReportPage').then((module) => module.ClipReportPage));
+const ClipDetailPage = page(() => import('./pages/ClipDetailPage').then((module) => module.ClipDetailPage));
+const BrandSummaryPage = page(() => import('./pages/BrandSummaryPage').then((module) => module.BrandSummaryPage));
+const ComparisonPage = page(() => import('./pages/ComparisonPage').then((module) => module.ComparisonPage));
+const TrackingPage = page(() => import('./pages/TrackingPage').then((module) => module.TrackingPage));
+const BrandsPage = page(() => import('./pages/BrandsPage').then((module) => module.BrandsPage));
+const MarketBrandPage = page(() => import('./pages/MarketBrandPage').then((module) => module.MarketBrandPage));
+const BriefsPage = page(() => import('./pages/BriefsPage').then((module) => module.BriefsPage));
+const ContentPage = page(() => import('./pages/ContentPage').then((module) => module.ContentPage));
+const MembersPage = page(() => import('./pages/MembersPage').then((module) => module.MembersPage));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then((module) => ({ default: module.PrivacyPage })));
 const LineSharePage = lazy(() => import('./pages/LineSharePage').then((module) => ({ default: module.LineSharePage })));
 
@@ -41,6 +56,13 @@ function AuthenticatedApp() {
   const [registrationEnabled, setRegistrationEnabled] = useState(false);
   const [error, setError] = useState('');
   const [sessionAttempt, setSessionAttempt] = useState(0);
+  const { location, type } = usePageFade();
+
+  useEffect(() => {
+    if (!user) return;
+    const timer = window.setTimeout(() => ahead.forEach((fetch) => void fetch().catch(() => {})), 2500);
+    return () => window.clearTimeout(timer);
+  }, [!user]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -84,9 +106,9 @@ function AuthenticatedApp() {
   }
   if (!user) return <LoginPage onLogin={setUser} registrationEnabled={registrationEnabled} />;
 
-  return <Routes>
-    <Route element={<RetroLayout user={user} onLogout={() => void logout()} error={error}><PageErrorBoundary><Suspense fallback={<PageLoading />}><Outlet /></Suspense></PageErrorBoundary></RetroLayout>}>
-      <Route path="/" element={<HomePage />} />
+  return <Routes location={location}>
+    <Route element={<RetroLayout user={user} arrival={type} onLogout={() => void logout()} error={error}><PageErrorBoundary><Suspense fallback={<PageLoading />}><Outlet /></Suspense></PageErrorBoundary></RetroLayout>}>
+      <Route path="/" element={<HomePage team={user.operator || user.creator} />} />
       <Route path="/clip-report" element={<ClipReportPage />} />
       <Route path="/compare" element={<ComparePage />} />
       <Route path="/brand-comparisons" element={<ComparisonPage operator={user.operator} />} />
@@ -95,6 +117,7 @@ function AuthenticatedApp() {
       <Route path="/runs" element={<RunsPage operator={user.operator} />} />
       <Route path="/content" element={<ContentPage user={user} />} />
       <Route path="/brands" element={<BrandsPage user={user} />} />
+      <Route path="/brand/:id" element={<MarketBrandPage />} />
       <Route path="/briefs" element={<BriefsPage user={user} />} />
       <Route path="/members" element={<MembersPage operator={user.operator} />} />
       <Route path="/clips" element={<ClipsPage />} />

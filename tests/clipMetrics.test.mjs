@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/lib/clipMetrics.ts', import.meta.u
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { amount, durationBadge, durationRange, durationText, price, watchedText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { amount, amountNumber, durationBadge, durationRange, durationText, price, watchedText } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('figures get even spacing and a unit, whichever way Kalodata wrote them', () => {
   assert.equal(amount('1.72ล้าน', 'วิว'), '1.72 ล้านวิว');
@@ -60,4 +60,13 @@ test('writes a single price out in full', () => {
   assert.equal(price('฿299.00'), amount('฿299.00'));
   assert.equal(price('฿100 - ฿200'), '฿100 - ฿200');
   assert.equal(price(null), '—');
+});
+
+test('reads a figure as a number whichever way the round wrote it', () => {
+  assert.equal(amountNumber('฿180.73K'), 180730);
+  assert.equal(amountNumber('3.45แสน'), 345000);
+  assert.equal(amountNumber('1,131'), 1131);
+  assert.equal(amountNumber('0'), 0);
+  assert.equal(amountNumber('฿100 - ฿200'), null);
+  assert.equal(amountNumber(''), null);
 });

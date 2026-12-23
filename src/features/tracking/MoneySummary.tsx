@@ -16,7 +16,7 @@ export function MoneySummary({ posts }: { posts: TrackedPost[] }) {
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 id="money-title" className="font-semibold">ต้นทุนและยอดขาย</h2>
-        <p className="mt-1 text-xs leading-5 text-muted">รวมจากคลิปของทีมใน 100 คลิปล่าสุด · ยอดขายต่อ 1 บาทคิดเฉพาะคลิปที่ใส่ทั้งต้นทุนและยอดขาย</p>
+        <p className="mt-1 text-xs leading-5 text-muted">รวมจากคลิปของทีมที่แสดงในหน้านี้ · ยอดขายต่อ 1 บาทคิดเฉพาะคลิปที่ใส่ทั้งต้นทุนและยอดขาย</p>
       </div>
       <label className="block">
         <span className="mb-1 block text-xs font-semibold text-muted">ดูแยกตาม</span>

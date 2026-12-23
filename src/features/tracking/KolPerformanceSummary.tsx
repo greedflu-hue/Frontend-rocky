@@ -1,13 +1,9 @@
 import { ScrollHint } from '../../components/ScrollHint';
 import { panelStyles } from '../../components/uiStyles';
-import { number } from './tracking';
+import { number, viewsAt48Hours } from './tracking';
 import type { TrackedPost } from './tracking';
 
 type KolSummary = { name: string; posts: number; checkpointViews: number[] };
-
-function viewsAtCheckpoint(post: TrackedPost) {
-  return post.checkpoint.status === 'captured' ? post.checkpoint.snapshot?.views ?? null : null;
-}
 
 export function KolPerformanceSummary({ posts }: { posts: TrackedPost[] }) {
   const groups = new Map<string, KolSummary>();
@@ -17,7 +13,7 @@ export function KolPerformanceSummary({ posts }: { posts: TrackedPost[] }) {
     const key = name.toLocaleLowerCase();
     const group = groups.get(key) ?? { name, posts: 0, checkpointViews: [] };
     group.posts += 1;
-    const views = viewsAtCheckpoint(post);
+    const views = viewsAt48Hours(post);
     if (views != null) group.checkpointViews.push(views);
     groups.set(key, group);
   }
@@ -32,13 +28,13 @@ export function KolPerformanceSummary({ posts }: { posts: TrackedPost[] }) {
   if (!summaries.length) return null;
 
   return <section className={`${panelStyles} track-panel mb-6 p-4 sm:p-5`} aria-labelledby="kol-performance-title">
-    <h2 id="kol-performance-title" className="font-semibold">ยอดวิวเฉลี่ยที่ 48 ชั่วโมง แยกตาม KOL หรือช่อง</h2>
+    <h2 id="kol-performance-title" className="font-semibold">ยอดวิวเฉลี่ยที่ 48 ชั่วโมงหลังโพสต์ แยกตาม KOL หรือช่อง</h2>
     <p className="mt-1 text-xs leading-5 text-muted">
-      คิดเฉพาะคลิปที่เก็บยอดได้ตรงเวลา 48 ชั่วโมง ยิ่งมีหลายคลิปยิ่งเชื่อถือได้
+      คิดเฉพาะคลิปที่มียอดช่วง 48 ชั่วโมงหลังโพสต์ คลิปที่เพิ่มช้ากว่านั้นไม่นำมาคิด ยิ่งมีหลายคลิปยิ่งเชื่อถือได้
     </p>
     <div className="mt-4"><ScrollHint><div className="overflow-x-auto">
       <table className="w-full min-w-[520px] text-left text-sm">
-        <caption className="sr-only">ยอดวิวเฉลี่ยที่ 48 ชั่วโมงของแต่ละ KOL หรือช่อง</caption>
+        <caption className="sr-only">ยอดวิวเฉลี่ยที่ 48 ชั่วโมงหลังโพสต์ของแต่ละ KOL หรือช่อง</caption>
         <thead className="bg-canvas text-xs text-muted">
           <tr>
             <th scope="col" className="p-3">KOL / ช่อง</th>

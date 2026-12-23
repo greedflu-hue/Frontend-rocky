@@ -1,4 +1,4 @@
-export type BrandProduct = { id: number; category: string; name: string; price: string; info: string; selling: string; link: string; source: string };
+export type BrandProduct = { id: number; category: string; name: string; price: string; info: string; selling: string; problem: string; benefit: string; proof: string; link: string; source: string };
 export type BrandProfile = {
   id: number; name: string; data: Record<string, string>; products: BrandProduct[]; updated_at: string; updated_by: string | null;
 };
@@ -16,7 +16,10 @@ export const contextFields: FieldSpec[] = [
 export const productFields: FieldSpec[] = [
   { key: 'name', label: 'ชื่อสินค้า', max: 200 }, { key: 'category', label: 'หมวด', max: 100, hint: 'เช่น ลิป, กันแดด' },
   { key: 'price', label: 'ราคาในไทย', max: 50, hint: '590 บาท (ลดเหลือ 415)' }, { key: 'info', label: 'ข้อมูลสินค้า', max: 2000, rows: 3 },
-  { key: 'selling', label: 'จุดขาย', max: 2000, rows: 3 }, { key: 'link', label: 'ลิงก์สินค้า', max: 500 },
+  { key: 'selling', label: 'จุดขาย', max: 2000, rows: 3, hint: 'บรรทัดละ 1 ข้อ' },
+  { key: 'problem', label: 'ปัญหาของลูกค้า', max: 300, rows: 2, hint: 'ใส่แล้วสินค้านี้จะขึ้นเป็นสินค้าเด่นบนหน้าแบรนด์' },
+  { key: 'benefit', label: 'สินค้าช่วยอย่างไร', max: 500, rows: 2 }, { key: 'proof', label: 'ที่มาของจุดขาย', max: 200, hint: 'เช่น เว็บของแบรนด์' },
+  { key: 'link', label: 'ลิงก์สินค้า', max: 500 },
   { key: 'source', label: 'ที่มาของข้อมูล', max: 200, hint: 'เช่น ราคาจาก Watsons 22 ธ.ค. 2569' },
 ];
 

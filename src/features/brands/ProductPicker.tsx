@@ -11,7 +11,7 @@ export function ProductPicker({ slot, brands, brandName, productName, onPick }: 
   const brand = brands.find((entry) => chosen ? String(entry.id) === chosen : entry.name === brandName);
   const product = brand?.products.find((entry) => entry.name === productName);
   return <div className="brief-picker">
-    <div className="sv-form__field"><label htmlFor={`pick-brand-${slot}`}>เลือกจากข้อมูลแบรนด์</label>
+    <div className="sv-form__field"><label htmlFor={`pick-brand-${slot}`}>เลือกจาก Our Brand</label>
       <Select id={`pick-brand-${slot}`} value={brand ? String(brand.id) : ''} onChange={(event) => setChosen(event.target.value)}>
         <option value="">เลือกแบรนด์</option>{brands.filter((entry) => entry.products.length).map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}</Select></div>
     {brand && <><div className="sv-form__field"><label htmlFor={`pick-product-${slot}`}>สินค้า</label>

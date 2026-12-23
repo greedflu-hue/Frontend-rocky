@@ -6,6 +6,7 @@ import { ProviderIcon } from '../features/auth/ProviderIcon';
 import { providerNames, takeSocialResult, type Provider, type SocialState } from '../features/auth/social';
 import { errorMessage } from '../lib/presentation';
 import '../styles/retro-theme.css';
+import { SugarField } from '../features/sugar/SugarField';
 import '../styles/sv-auth.css';
 
 export function LoginPage({ onLogin, registrationEnabled }: {
@@ -83,24 +84,7 @@ export function LoginPage({ onLogin, registrationEnabled }: {
 
   return <main className="retro workspace-theme sv-auth">
     <section className="sv-auth__scene" aria-hidden="true">
-      <svg className="sv-auth__art" viewBox="0 0 800 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="sv-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fbe3e4" /><stop offset=".55" stopColor="#fdf1ef" /><stop offset="1" stopColor="#f7d9da" />
-          </linearGradient>
-          <linearGradient id="sv-hill-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e9a2a5" /><stop offset="1" stopColor="#d9767a" /></linearGradient>
-          <linearGradient id="sv-hill-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#cf4a50" /><stop offset="1" stopColor="#b3262c" /></linearGradient>
-          <linearGradient id="sv-hill-3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a81c21" /><stop offset="1" stopColor="#6f1216" /></linearGradient>
-        </defs>
-        <rect width="800" height="900" fill="url(#sv-sky)" />
-        <g className="sv-auth__clouds" fill="#fff" opacity=".7">
-          <ellipse cx="140" cy="250" rx="160" ry="14" /><ellipse cx="560" cy="330" rx="200" ry="12" /><ellipse cx="300" cy="400" rx="140" ry="10" />
-        </g>
-        <circle className="sv-auth__sun" cx="600" cy="300" r="58" fill="#fff" />
-        <path className="sv-auth__hill sv-auth__hill--1" fill="url(#sv-hill-1)" d="M0 560 C120 500 220 470 330 520 S560 600 800 500 L800 900 L0 900Z" />
-        <path className="sv-auth__hill sv-auth__hill--2" fill="url(#sv-hill-2)" d="M0 650 C140 560 260 540 380 610 S620 700 800 620 L800 900 L0 900Z" />
-        <path className="sv-auth__hill sv-auth__hill--3" fill="url(#sv-hill-3)" d="M0 760 C160 690 300 700 420 750 S660 820 800 760 L800 900 L0 900Z" />
-      </svg>
+      <SugarField />
       <div className="sv-auth__scene-copy">
         <div className="sv-auth__brand">
           <span className="sv-brand__mark"><span>SHU</span><span>GAR</span></span>
@@ -109,7 +93,6 @@ export function LoginPage({ onLogin, registrationEnabled }: {
         <h1>ทุกคลิปมีเรื่องเล่า<br /><span>มาหาคำตอบกัน</span></h1>
       </div>
     </section>
-    <span className="sv-auth__dot" aria-hidden="true" />
 
     <section className="sv-auth__side" aria-labelledby="auth-heading">
       <div className="sv-auth__card">

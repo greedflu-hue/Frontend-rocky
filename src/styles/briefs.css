@@ -1,27 +1,5 @@
-.briefs .content-platforms { display: flex; }
-.retro .brief-list a { display: grid; grid-template-columns: minmax(0, 1fr) 176px 176px 160px; align-items: center; gap: 12px 24px; min-height: 84px; padding: 16px 20px; color: var(--sv-ink); text-decoration: none; }
-.brief-list li + li { border-top: 1px solid var(--sv-line); }
-.brief-list a:hover { background: var(--sv-hover); }
-.brief-date small { display: block; color: var(--sv-ink-2); font-size: .875rem; }
-.brief-list .content-status { justify-self: end; }
-.brief-key { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 24px; margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--sv-line); border-radius: 12px; background: #fff; }
-.brief-key dt { color: var(--sv-ink-2); font-size: .875rem; }
-.brief-key dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
-.brief-key small { display: block; color: var(--sv-red-700); font-size: .875rem; font-weight: 400; }
-.briefs .brief-blank { margin: 16px 0 0; color: var(--sv-ink-2); font-size: .9375rem; }
-.brief-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 24px; }
-.brief-bar p { margin: 0; color: var(--sv-ink-2); font-size: .875rem; }
-.brief-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
-.retro.workspace-theme .brief-head h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); overflow-wrap: anywhere; }
-.brief-head p { margin: 4px 0 0; color: var(--sv-ink-2); }
-.brief-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 24px; }
-.brief-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 16px; padding: 4px; border-radius: 10px; background: #eceef2; }
-.brief-parts button { display: grid; justify-items: start; gap: 2px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--sv-ink-2); font: inherit; text-align: left; cursor: pointer; }
-.brief-parts b { font-weight: 600; }
-.brief-parts small { font-size: .8125rem; }
-.brief-parts button[aria-current] { background: #fff; color: var(--sv-red-700); box-shadow: 0 1px 3px rgb(16 24 40 / 12%); }
 .brief-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.briefs :is(.brief-groups, .brief-side) > section { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 20px; border: 1px solid var(--sv-line); border-radius: 12px; background: #fff; }
+.brief-groups > section { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 20px; border: 1px solid var(--sv-line); border-radius: 12px; background: #fff; }
 .retro.workspace-theme .briefs section > h2 { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--sv-ink); }
 .brief-groups .textarea { width: 100%; box-sizing: border-box; }
 .brief-groups dl { display: grid; gap: 16px; margin: 0; }
@@ -29,7 +7,6 @@
 .brief-field dd { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .brief-none { color: var(--sv-ink-2); }
 .briefs [data-marked] { border-radius: 8px; background: #fff4d6; box-shadow: 0 0 0 6px #fff4d6; transition: background-color .3s var(--sv-ease), box-shadow .3s var(--sv-ease); }
-.briefs .brief-parts [data-marked] { box-shadow: none; }
 .brief-suggest { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .retro.workspace-theme .briefs .brief-suggest .btn[aria-pressed="true"] { border-color: var(--sv-red); background: var(--sv-soft); color: var(--sv-red-700); }
 .brief-offer { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 8px 8px 12px; border-radius: 8px; background: #fff4d6; }
@@ -68,25 +45,13 @@
 .brief-proposed :is(del, ins) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; }
 .brief-proposed del { color: var(--sv-ink-2); }
 .brief-proposed ins { color: var(--sv-ink); font-weight: 600; text-decoration: none; }
-.brief-side { display: grid; gap: 16px; }
-.brief-side p { margin: 0; color: var(--sv-ink-2); }
-.brief-side form { display: grid; gap: 8px; }
-.brief-side .textarea { width: 100%; box-sizing: border-box; }
 .brief-log { display: grid; gap: 8px; max-height: 320px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
-.brief-log li { padding: 8px 12px; border-radius: 8px; background: #f1f2f5; }
+.brief-log li { padding: 8px 12px; border-radius: 8px; background: #f5eeed; }
 .brief-log li[data-mine] { background: var(--sv-soft); }
 .brief-log small { color: var(--sv-ink-2); font-size: .8125rem; }
 .brief-log p { color: var(--sv-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (max-width: 1000px) { .brief-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 640px) {
-  .brief-groups { grid-template-columns: minmax(0, 1fr); }
-  .brief-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .retro .brief-list a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .retro .brief-list .content-item__name { grid-column: 1 / -1; }
-  .brief-list .content-status { justify-self: start; }
-  .brief-key { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.brief-picker { display: grid; gap: 12px; padding: 16px; border-radius: 8px; background: #f1f2f5; }
+@media (max-width: 640px) { .brief-groups { grid-template-columns: minmax(0, 1fr); } }
+.brief-picker { display: grid; gap: 12px; padding: 16px; border-radius: 8px; background: #f5eeed; }
 .brief-picker a { font-size: .875rem; }
 .brand-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .brand-cards li { border-radius: 12px; background: #fff; }

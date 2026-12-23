@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/home/homeTable.ts', impor
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { sortRows, nextSort, barShare, percent, statusTone, shortNumber, cleanHookLine, rowStatus } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { sortRows, nextSort, barShare, percent, statusTone, shortNumber, cleanHookLine, rowStatus, rankThemes, compareVerdict, bestSeller } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('sorts numbers both ways and always keeps empty values last', () => {
   const rows = [{ v: 5 }, { v: null }, { v: 20 }, { v: 5 }, { v: 1 }];
@@ -45,6 +45,23 @@ test('status tones and Thai short numbers', () => {
   assert.equal(shortNumber(12_400), '1.2 หมื่น');
   assert.equal(shortNumber(250_000), '2.5 แสน');
   assert.equal(shortNumber(3_450_000), '3.5 ล้าน');
+});
+
+test('themes rank by sales per view, and by views until the server sends sales', () => {
+  const themes = [{ key: 'a', median_views: 900, sales_per_1000_views: null }, { key: 'b', median_views: 100, sales_per_1000_views: 2 }, { key: 'c', median_views: 500, sales_per_1000_views: 1 }];
+  const keys = (list) => rankThemes(list).ranked.map((theme) => theme.key).join('');
+  assert.equal(keys(themes), 'bca');
+  assert.equal(keys(themes.map(({ key, median_views }) => ({ key, median_views }))), 'acb');
+});
+
+test('the compare verdict needs two brands with complete figures', () => {
+  const brand = (name, average_views, sales_total, sales_count = 2) => ({ name, average_views, views_count: 2, sales_total, sales_count, clip_count: 2 });
+  const verdict = compareVerdict([brand('watched', 5000, 10), brand('seller', 1000, 20)]);
+  assert.deepEqual([verdict.seller.name, verdict.watched.name, verdict.last.name], ['seller', 'watched', 'watched']);
+  assert.equal(compareVerdict([brand('one', 5000, 10), brand('partial', 1000, 20, 1)]), null);
+  assert.equal(compareVerdict([brand('same', 1000, 10), brand('tie', 1000, 10)]), null);
+  assert.equal(bestSeller([{ id: 1, views: 1000, sales: 5 }, { id: 2, views: 100, sales: 3 }, { id: 3, views: null, sales: 99 }]).id, 2);
+  assert.equal(bestSeller([{ id: 1, views: 1000, sales: 0 }]), undefined);
 });
 
 test('cleanHookLine strips the report scaffolding before the hook itself', () => {

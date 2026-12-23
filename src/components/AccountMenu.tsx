@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, KeyRound, Link2, LogOut, Users } from 'lucide-react';
+import { KeyRound, Link2, LogOut, Users } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import type { User } from '../api';
 import { useMenu } from '../lib/useMenu';
@@ -31,8 +31,6 @@ export function AccountMenu({ user, onLogout }: { user: User; onLogout: () => vo
     <button ref={button} type="button" className="sv-user" aria-label={`บัญชี ${user.username}`} aria-haspopup="menu"
       aria-expanded={open} onClick={() => setOpen((value) => !value)}>
       <span className="sv-user__avatar" aria-hidden="true">{initial}</span>
-      <span className="sv-user__name">{user.username}</span>
-      <ChevronDown size={14} aria-hidden="true" />
     </button>
     {open && <div className="sv-menu">
       <div className="sv-account__who">

@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { AccountMenu } from './AccountMenu';
-import { ScrollHint } from './ScrollHint';
-import { ArrowUp, ChevronDown } from 'lucide-react';
-import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowUp, ChevronDown, Menu, Search } from 'lucide-react';
+import { Link, useLocation, type NavigationType } from 'react-router-dom';
 import type { User } from '../api';
-import { SiteReminder } from '../features/content/Reminder';
-import { glide } from '../lib/motion';
+import { NoticeBell, SiteReminder, useOverview } from '../features/content/Reminder';
+import { currentSection, onPage, sectionsFor, type Section } from '../lib/navigation';
 import { useMenu } from '../lib/useMenu';
+import { AccountMenu } from './AccountMenu';
+import { MoreMenu, SearchDialog } from './SiteDialogs';
 import '../styles/retro-theme.css';
 import '../styles/retro-home.css';
 import '../styles/retro-comparison.css';
@@ -14,68 +14,57 @@ import '../styles/retro-summary.css';
 import '../styles/luxury-home.css';
 import '../styles/sv-shell.css';
 
-const navigation = [
-  ['/', 'หน้าแรก'], ['/clip-report', 'Clip Report'], ['/compare', 'เปรียบเทียบแบรนด์'], ['/clips', 'คลังคลิป'],
-] as const;
-/** Working pages the team opens less often, grouped behind one menu button. */
-const tools = [
-  ['/runs', 'รอบการทำงาน', 'ดึงข้อมูลและดูประวัติแต่ละรอบ'], ['/brand-summary', 'สรุปแบรนด์', 'สร้างรายงานสรุปทีละแบรนด์'],
-  ['/brand-comparisons', 'บทวิเคราะห์รวม', 'เทียบหลายแบรนด์ด้วย AI'], ['/tracking', 'ติดตามคลิป', 'ติดตามยอดคลิปที่ลงแล้ว'],
-] as const;
-/** For the content team and operators only: daily work sits on the bar, reference pages in the menu. */
-const contentNavigation = [['/content', 'ปฏิทินคอนเทนต์'], ['/briefs', 'บรีฟ KOL']] as const;
-const contentTools = [['/brands', 'ข้อมูลแบรนด์', 'รู้จักแบรนด์และรายการสินค้า']] as const;
+/** The pages that do not fit the five main links. */
+function MorePages({ sections, pathname }: { sections: Section[]; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useMenu(open, () => setOpen(false), button, menu);
+  const pages = sections.flatMap((section) => section.pages);
+  return <div className="sv-more">
+    <button ref={button} type="button" aria-haspopup="menu" aria-expanded={open} aria-current={pages.some(([path]) => onPage(path, pathname)) || undefined}
+      onClick={() => setOpen((value) => !value)}>More<ChevronDown size={16} aria-hidden="true" /></button>
+    {open && <div ref={menu} className="sv-menu" role="menu" aria-label="เมนูเพิ่มเติม">{pages.map(([path, label]) =>
+      <Link key={path} to={path} role="menuitem" aria-current={onPage(path, pathname) ? 'page' : undefined} onClick={() => setOpen(false)}>{label}</Link>)}</div>}
+  </div>;
+}
 
-export function RetroLayout({ user, onLogout, error, children }: {
+export function RetroLayout({ user, arrival, onLogout, error, children }: {
   user: User;
+  /** How this page was reached. */
+  arrival: NavigationType;
   onLogout: () => void;
   error: string;
   children: ReactNode;
 }) {
   const { pathname } = useLocation();
-  const navigationType = useNavigationType();
-  const [scrolled, setScrolled] = useState(false);
-  const nav = useRef<HTMLElement>(null);
+  const [dialog, setDialog] = useState<'find' | 'more' | null>(null);
   const contentTeam = user.operator || user.creator;
-  const shownNavigation: ReadonlyArray<readonly [string, string]> = contentTeam ? [...navigation, ...contentNavigation] : navigation;
-  const shownTools: ReadonlyArray<readonly [string, string, string]> = contentTeam ? [...tools, ...contentTools] : tools;
-  const pill = useRef<HTMLSpanElement>(null);
+  const overview = useOverview(contentTeam, pathname);
+  const sections = sectionsFor(contentTeam);
+  const section = currentSection(sections, pathname);
+  const main = sections.filter(({ more }) => !more);
+  const here = (item: Section) => item === section ? 'page' as const : undefined;
 
   // A page opened from a link starts at the top; back and forward keep the browser's own position.
-  useLayoutEffect(() => { if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
-
-  // The brand shrinks and the header gains a soft shadow once the page moves under it.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // A soft pill glides to the hovered menu item and settles back on the current page.
-  const moveTo = useCallback((target: Element | null | undefined, instant = false) => {
-    const bar = nav.current, mark = pill.current;
-    if (!bar || !mark) return;
-    if (!(target instanceof HTMLElement)) { mark.style.opacity = '0'; return; }
-    glide(mark, target, instant);
-    mark.style.opacity = '1';
-  }, []);
-  const settle = useCallback((instant = false) => moveTo(nav.current?.querySelector('.active'), instant), [moveTo]);
-  useLayoutEffect(() => {
-    settle(true);
-    const onResize = () => settle(true);
-    window.addEventListener('resize', onResize);
-    document.fonts?.ready.then(() => settle(true));
-    return () => window.removeEventListener('resize', onResize);
-  }, [settle]);
-  useEffect(() => { settle(); nav.current?.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [pathname, settle]);
+  useLayoutEffect(() => { if (arrival !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' }); }, [pathname]);
 
   useEffect(() => {
     const base = document.title;
-    const page = [...shownNavigation, ...shownTools, ['/members', 'จัดการสมาชิก']].find(([path]) => pathname === path || (path !== '/' && pathname.startsWith(`${path}/`)));
+    const page = section?.pages.find(([path]) => onPage(path, pathname)) ?? (pathname === '/members' ? ['', 'จัดการสมาชิก'] : pathname.startsWith('/brand/') ? ['', 'รายละเอียดแบรนด์'] : undefined);
     if (page) document.title = `${page[1]} · ShugarVibe Sight`;
     return () => { document.title = base; };
   }, [pathname]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      if (!document.querySelector('dialog[open]')) setDialog('find');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const [farDown, setFarDown] = useState(false);
   useEffect(() => {
@@ -89,76 +78,40 @@ export function RetroLayout({ user, onLogout, error, children }: {
   const home = pathname === '/';
   return <div className={`retro retro-home workspace-theme${home ? ' luxury-home' : ''}`}>
     <a className="skip" href="#home-main">ข้ามไปที่เนื้อหา</a>
-    <header className="sv-header" data-scrolled={scrolled}>
-      <div className="sv-header__top">
-        <span className="sv-header__side" aria-hidden="true" />
+    <header className="sv-header">
+      <div className="sv-header__row">
         <Link className="sv-brand" to="/" aria-label="ShugarVibe Sight หน้าแรก">
           <span className="sv-brand__mark" aria-hidden="true"><span>SHU</span><span>GAR</span></span>
-          <span className="sv-brand__name">ShugarVibe <em>Sight</em></span>
+          <span className="sv-brand__name">ShugarVibe Sight</span>
         </Link>
-        <div className="sv-header__side sv-header__user">
+        <nav className="sv-nav" aria-label="เมนูหลัก">{main.map((item) =>
+          <Link key={item.label} to={item.pages[0][0]} aria-current={here(item)}>{item.label}</Link>)}
+          <MorePages sections={sections.filter(({ more }) => more)} pathname={pathname} /></nav>
+        <div className="sv-header__user">
+          <button type="button" className="sv-header__find" aria-label="ค้นหา" title="ค้นหา (Ctrl K)" onClick={() => setDialog('find')}><Search size={20} aria-hidden="true" /></button>
+          {contentTeam && <NoticeBell notices={overview?.notices} />}
           <AccountMenu user={user} onLogout={onLogout} />
         </div>
       </div>
-      <ScrollHint><nav ref={nav} className="sv-nav" aria-label="เมนูหลัก" onMouseLeave={() => settle()}>
-        <span ref={pill} className="sv-nav__pill" aria-hidden="true" />
-        {shownNavigation.map(([path, label]) => <NavLink key={path} to={path} end={path === '/'}
-          onMouseEnter={(event) => moveTo(event.currentTarget)} onFocus={(event) => moveTo(event.currentTarget)}
-          onBlur={() => settle()}>{label}</NavLink>)}
-        <ToolsMenu tools={shownTools} pathname={pathname} onHover={moveTo} onLeave={() => settle()} />
-      </nav></ScrollHint>
     </header>
+    {section && section.pages.length > 1 && <nav className="sv-tabs home-wrap" aria-label={`หน้าในหมวด${section.label}`}>{section.pages.map(([path, label]) =>
+      <Link key={path} to={path} aria-current={onPage(path, pathname) ? 'page' : undefined}>{label}</Link>)}</nav>}
     <main id="home-main" key={pathname} className="page-enter">
       {error && <div className="home-wrap home-alert"><div className="alert alert--error" role="alert">{error}</div></div>}
-      {contentTeam && <SiteReminder calendar={pathname === '/content'} />}
+      {pathname !== '/content' && <SiteReminder overview={overview} />}
       {children}
     </main>
     <footer className="home-note">
       <div className="home-wrap">รายงาน AI ต้องตรวจตัวเลข หลักฐาน และข้อสันนิษฐานก่อนนำไปใช้ ยอดวิวไม่ใช่ยอดขาย และข้อมูลชุดนี้ยังพิสูจน์เหตุและผลไม่ได้</div>
     </footer>
+    <nav className="sv-bar" aria-label="เมนูล่าง">
+      {main.filter(({ wide }) => !wide).map((item) => <Link key={item.label} to={item.pages[0][0]} aria-current={here(item)}>
+        {item.icon && <item.icon size={20} aria-hidden="true" />}{item.label}</Link>)}
+      <button type="button" aria-haspopup="dialog" aria-current={section?.more || section?.wide} onClick={() => setDialog('more')}><Menu size={20} aria-hidden="true" />More</button>
+    </nav>
+    {dialog === 'find' && <SearchDialog sections={sections} operator={user.operator} onClose={() => setDialog(null)} />}
+    {dialog === 'more' && <MoreMenu sections={sections} operator={user.operator} onClose={() => setDialog(null)} />}
     {farDown && <button type="button" className="sv-to-top" aria-label="กลับขึ้นบนสุด" title="กลับขึ้นบนสุด" onClick={toTop}>
       <ArrowUp size={18} aria-hidden="true" /></button>}
   </div>;
-}
-
-
-/** "เครื่องมือ" button with a dropdown; the menu is fixed-positioned so the scrolling nav bar cannot clip it. */
-function ToolsMenu({ tools, pathname, onHover, onLeave }: {
-  tools: ReadonlyArray<readonly [string, string, string]>; pathname: string; onHover: (target: Element) => void; onLeave: () => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [place, setPlace] = useState({ top: 0, left: 0 });
-  const button = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const current = tools.find(([path]) => pathname.startsWith(path));
-
-  useEffect(() => setOpen(false), [pathname]);
-  useMenu(open, () => setOpen(false), button, menu);
-  useLayoutEffect(() => {
-    if (!open) return;
-    const place = () => {
-      const rect = button.current!.getBoundingClientRect();
-      setPlace({ top: rect.bottom + 6, left: Math.min(Math.max(8, rect.left + rect.width / 2 - 140), window.innerWidth - 288) });
-    };
-    place();
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, { passive: true });
-    return () => {
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place);
-    };
-  }, [open]);
-
-  return <>
-    <button ref={button} type="button" className={`sv-nav__more${current ? ' active' : ''}`} aria-haspopup="menu" aria-expanded={open}
-      onClick={() => setOpen((value) => !value)} onMouseEnter={(event) => onHover(event.currentTarget)}
-      onFocus={(event) => onHover(event.currentTarget)} onBlur={onLeave}>
-      {current ? current[1] : 'เครื่องมือ'} <ChevronDown size={14} aria-hidden="true" />
-    </button>
-    {open && <div ref={menu} className="sv-tools" role="menu" style={place}>
-      {tools.map(([path, label, hint]) => <NavLink key={path} to={path} role="menuitem" onClick={() => setOpen(false)}>
-        <b>{label}</b><small>{hint}</small>
-      </NavLink>)}
-    </div>}
-  </>;
 }

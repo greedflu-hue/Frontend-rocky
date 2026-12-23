@@ -3,9 +3,12 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import ts from 'typescript';
 
-const source = (await readFile(new URL('../src/features/briefs/brief.ts', import.meta.url), 'utf8')).replace(/^import .*$/m, 'const statusLabels = {};');
-const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { parts, changedKeys, openChanges, stillUnsaved, filled, daysLeft, needed, aiFields, aiEmpty, aiUntouched } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const load = async (path, change = (text) => text) => {
+  const source = change(await readFile(new URL(path, import.meta.url), 'utf8'));
+  return 'data:text/javascript;base64,' + Buffer.from(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText).toString('base64');
+};
+const content = await load('../src/features/content/content.ts');
+const { parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, filled, needed, aiFields, aiEmpty, aiUntouched } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -32,9 +35,18 @@ test('blank text does not count as filled', () => {
   assert.equal(filled(parts[0], { campaign: ' ', main_product: 'ลิป', platforms: [] }).done, 1);
 });
 
-test('days left follow Bangkok calendar days and stop once the day has passed', () => {
-  const now = new Date('2026-12-22T18:00:00Z'); // already the 23rd in Bangkok
-  assert.deepEqual(['2026-12-22T23:00', '2026-12-23T08:00', '2026-12-25T00:00', ''].map((value) => daysLeft(value, now)), ['', 'วันนี้', 'อีก 2 วัน', '']);
+test('the reading view leaves no field out', () => {
+  const read = new Set([...Object.values(sheet).flat(), 'campaign', 'main_product']);
+  const lost = parts.flatMap((part) => part.groups.flatMap((group) => group.fields.map((field) => field.key))).filter((key) => !read.has(key) && !/^(product_\d_(brand|name|price|info|selling|link)|scene_\d_(points|hook|visual|ref))$/.test(key));
+  assert.deepEqual(lost, []);
+});
+
+test('a brief waits for one side at a time, then follows the job in the calendar', () => {
+  const at = (status, item = null) => ['demo', 'mook', 'boss'].map((username) => briefStep({ status, item, kol: 'mook', manager: 'demo' }, { username, owner: username === 'boss' }).turn).join(' ');
+  assert.deepEqual(['draft', 'sent', 'changes_requested'].map((status) => at(status)), ['me wait wait', 'wait me wait', 'me wait wait']);
+  assert.equal(at('accepted', { status: 'draft' }), 'wait me wait');
+  assert.equal(at('accepted', { status: 'pending_lead' }), 'wait wait me');
+  assert.deepEqual([briefStage({ item: null }), briefStage({ item: { status: 'posted' } })], [0, 4]);
 });
 
 test('an AI draft goes in together only where nobody wrote since', () => {

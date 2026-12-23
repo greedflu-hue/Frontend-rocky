@@ -37,6 +37,9 @@ export function themeIdeaBlocks(text: string): ({ kind: 'text'; text: string } |
   });
 }
 
+/** Report lines often start with their own list mark, which reads as noise inside a cell. */
+export const unmarked = (text: string) => text.replace(/^[ \t]*[·•*\-–][ \t]+/gm, '');
+
 export function clipAnalysis(text: string): ClipAnalysis {
   const result: ClipAnalysis = { summary: '', hook: '', highlights: '', hypothesis: '', idea: '' };
   const headings: { key: keyof ClipAnalysis; title: RegExp }[] = [

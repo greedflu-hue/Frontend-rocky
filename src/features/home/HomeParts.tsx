@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { glide, reducedMotion } from '../../lib/motion';
 import { Select } from '../../components/Select';
@@ -24,37 +24,33 @@ export function StatusPill({ status }: { status: string }) {
   </span>;
 }
 
-/** Grey, except the largest value in its column, which gets the brand red. */
-export function DataBar({ share, label }: { share: number; label?: string }) {
-  return <span className="lux-bar" data-top={share === 100} aria-hidden={label ? undefined : true}
-    role={label ? 'img' : undefined} aria-label={label}>
-    <span style={{ width: `${share}%` }} />
-  </span>;
+/** A thin bar under a figure; the largest value in its column stands out. */
+export function Meter({ share }: { share: number }) {
+  return <span className="sv-meter" data-top={share === 100 || undefined} aria-hidden="true"><i style={{ width: `${share}%` }} /></span>;
 }
 
 export function SortHeader<K extends string>({ label, column, sort, onSort, align, hint }: {
   label: string; column: K; sort: SortState<K>; onSort: (key: K) => void; align?: 'end'; hint?: string;
 }) {
   const active = sort?.key === column;
-  const Icon = !active ? ArrowUpDown : sort.direction === 'desc' ? ArrowDown : ArrowUp;
   return <th scope="col" data-align={align} aria-sort={active ? (sort.direction === 'desc' ? 'descending' : 'ascending') : 'none'}>
-    <button type="button" className="lux-sort" data-active={active} onClick={() => onSort(column)}
+    <button type="button" data-active={active} onClick={() => onSort(column)}
       title={hint ?? `เรียงตาม${label}`}>
-      {label}<Icon size={13} aria-hidden="true" />
+      {label}{active && <span aria-hidden="true">{sort.direction === 'desc' ? ' ↓' : ' ↑'}</span>}
     </button>
   </th>;
 }
 
 /** On phones the table header is hidden and this one menu does the sorting. */
-export function SortSelect<K extends string>({ columns, sort, onChange }: {
-  columns: { key: K; label: string; first?: 'asc' | 'desc' }[]; sort: SortState<K>; onChange: (sort: SortState<K>) => void;
+export function SortSelect<K extends string>({ columns, sort, onChange, unsorted = 'ลำดับแบรนด์หลัก' }: {
+  columns: { key: K; label: string; first?: 'asc' | 'desc' }[]; sort: SortState<K>; onChange: (sort: SortState<K>) => void; unsorted?: string;
 }) {
   return <div className="lux-sort-menu">
     <Select aria-label="เรียงตาม" value={sort?.key ?? ''} onChange={(event) => {
       const column = columns.find((option) => option.key === event.target.value);
       onChange(column ? { key: column.key, direction: column.first ?? 'desc' } : null);
     }}>
-      <option value="">เรียงตาม: ลำดับเดิม</option>
+      <option value="">{`เรียงตาม: ${unsorted}`}</option>
       {columns.map((option) => <option key={option.key} value={option.key}>{`เรียงตาม: ${option.label}`}</option>)}
     </Select>
     {sort && <button type="button" className="lux-icon-btn" aria-label="สลับมากไปน้อยหรือน้อยไปมาก"

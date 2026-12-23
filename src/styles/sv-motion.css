@@ -7,10 +7,16 @@ button[aria-busy="true"]::before { content: ""; display: inline-block; flex: non
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
 
 .sv-toast { position: fixed; z-index: 60; left: 50%; bottom: 20px; translate: -50% 0; display: flex; align-items: center; gap: 12px;
-  width: max-content; max-width: calc(100vw - 32px); padding: 12px 12px 12px 16px; border-radius: 12px; background: #1d2130; color: #fff; box-shadow: 0 10px 30px rgb(29 33 48 / 30%); }
+  width: max-content; max-width: calc(100vw - 32px); padding: 12px 12px 12px 16px; border-radius: 12px; background: #24141a; color: #fff; box-shadow: 0 10px 30px rgb(94 13 20 / 30%); }
 .sv-toast button { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: inherit; }
 .sv-to-top { position: fixed; z-index: 30; right: 16px; bottom: 16px; display: grid; place-items: center; width: 44px; height: 44px;
-  border: 1px solid #d7d9df; border-radius: 50%; background: #fff; color: #1d2130; box-shadow: 0 6px 18px rgb(29 33 48 / 18%); }
+  border: 1px solid #d7d9df; border-radius: 50%; background: #fff; color: #24141a; box-shadow: 0 6px 18px rgb(94 13 20 / 18%); }
+
+/* Changing pages (lib/usePageFade.ts): the old page's picture fades out on top while the new one makes its own entrance below. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { z-index: 1; animation: sv-leave .22s ease-out both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@keyframes sv-leave { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
   [popover]:popover-open, dialog[open], .sv-to-top { animation: sv-appear .16s ease-out; }

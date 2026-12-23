@@ -6,7 +6,6 @@ import { chosenPlatforms, draftStatuses, lackingProof, type Asset, type ContentI
 
 type Upload = { asset: Asset; upload_url: string };
 const size = (bytes: number) => bytes >= 2 ** 20 ? `${(bytes / 2 ** 20).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-const stages = new Set(['concept_approved', 'draft_ai_reviewing', 'draft_need_revision', 'draft_pending_lead', 'draft_approved', 'posted']);
 
 // The browser sends the file straight to storage; the server then checks what arrived.
 async function send(item: ContentItem, file: File, fields: { kind: 'draft' | 'proof'; platform?: string }) {
@@ -39,8 +38,9 @@ function Files({ item, assets, editable, busy, onRemove }: {
   </li>)}</ul>;
 }
 
-export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
-  item: ContentItem; direct: boolean; mine: boolean; busy: boolean; onChanged: () => Promise<unknown>; onSubmit: () => void;
+/** One step of the job: the draft itself, or the proof that it was posted. */
+export function DraftPanel({ item, part, direct, mine, busy, onChanged, onSubmit }: {
+  item: ContentItem; part: 'draft' | 'proof'; direct: boolean; mine: boolean; busy: boolean; onChanged: () => Promise<unknown>; onSubmit: () => void;
 }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +48,6 @@ export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
   const [links, setLinks] = useState<Record<string, string>>(item.post_links);
   const [date, setDate] = useState(item.actual_post_date ?? '');
   const picker = useRef<HTMLInputElement>(null);
-  if (!stages.has(item.status)) return null;
 
   const editing = mine && draftStatuses.includes(item.status);
   const closing = mine && item.status === 'draft_approved';
@@ -70,14 +69,15 @@ export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
   const remove = (asset: Asset) => void attempt(() => api(`content/items/${item.id}/assets/${asset.id}/`, { method: 'DELETE' }));
   const filled = Object.fromEntries(Object.entries(links).filter(([, url]) => url.trim()));
 
-  return <section className="content-draft" aria-label="ดราฟต์และหลักฐานการโพสต์">
-    <h3>ดราฟต์</h3>
+  return <div className="content-draft">
+    {part === 'draft' && <>
     {item.draft_lead_comment && <p className="content-lead"><b>{item.draft_decided_by}</b> {['draft_approved', 'posted'].includes(item.status) ? 'อนุมัติ' : 'ส่งกลับ'}
       {item.draft_decided_at && ` (${formatDate(item.draft_decided_at)})`}: {item.draft_lead_comment}</p>}
     {item.draft_ai_feedback.error && <p className="content-error">AI ตรวจดราฟต์ไม่สำเร็จ: {item.draft_ai_feedback.error}</p>}
     {item.draft_ai_feedback.score !== undefined && <div className="content-review" data-tone={item.draft_ai_feedback.pass ? 'pass' : 'miss'}>
       <h4>ผลตรวจดราฟต์จาก AI {item.draft_ai_feedback.score}/100 · {item.draft_ai_feedback.pass ? 'ผ่าน' : 'ยังไม่ผ่าน'}</h4>
       <p>{item.draft_ai_feedback.summary}</p>
+      {!!item.draft_ai_feedback.fixes?.length && <h4>ควรแก้</h4>}
       {!!item.draft_ai_feedback.fixes?.length && <ul>{item.draft_ai_feedback.fixes.map((line) => <li key={line}>{line}</li>)}</ul>}
     </div>}
     {editing ? <>
@@ -93,13 +93,13 @@ export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
           <Send size={16} aria-hidden="true" />{direct ? 'ส่งดราฟต์ให้ผู้ดูแลหลัก' : 'ส่งดราฟต์ให้ AI ตรวจ'}</button>
       </div>
     </> : <>
-      {item.draft_caption && <p className="content-draft__caption">{item.draft_caption}</p>}
+      {item.draft_caption && <div><p className="content-draft__hint">แคปชันที่จะโพสต์</p><p className="content-draft__caption">{item.draft_caption}</p></div>}
       {!!drafts.length && <Files item={item} assets={drafts} editable={false} busy={off} onRemove={remove} />}
-      {item.status === 'draft_approved' || item.status === 'posted' ? <p>ไฟล์ดราฟต์ถูกลบออกจากที่เก็บหลังอนุมัติ ใช้ลิงก์โพสต์จริงแทน</p> : null}
+      {item.status === 'draft_approved' || item.status === 'posted' ? <p className="content-draft__hint">ไฟล์ดราฟต์ถูกลบออกจากที่เก็บหลังอนุมัติ ใช้ลิงก์โพสต์จริงแทน</p> : null}
     </>}
-    {(item.status === 'draft_approved' || item.status === 'posted') && <>
-      <h3>หลักฐานการโพสต์</h3>
-      <p className="content-draft__hint">แนบภาพหน้าจอให้ครบทุกแพลตฟอร์มที่เลือก (jpg, png, webp ไม่เกิน 10 MB) จึงปิดงานได้</p>
+    </>}
+    {part === 'proof' && <>
+      {closing && <p className="content-draft__hint">แนบภาพหน้าจอให้ครบทุกแพลตฟอร์มที่เลือก (jpg, png, webp ไม่เกิน 10 MB) จึงปิดงานได้</p>}
       <ul className="content-proofs">{chosenPlatforms(item).map((platform) => {
         const proof = proofs.find((asset) => asset.platform === platform);
         return <li key={platform}>
@@ -122,5 +122,5 @@ export function DraftPanel({ item, direct, mine, busy, onChanged, onSubmit }: {
       {item.status === 'posted' && item.actual_post_date && <p>โพสต์จริงเมื่อ {formatDay(item.actual_post_date)}</p>}
     </>}
     {error && <p role="alert" className="content-error">{error}</p>}
-  </section>;
+  </div>;
 }

@@ -22,6 +22,14 @@ export function amount(raw: string | null | undefined, unit = ''): string {
   return `${baht}${number}${(scale && scale.trim() !== '%') || unit ? ' ' : ''}${scale.trim()}${unit}`;
 }
 
+/** The same figure as a plain number, for sorting and comparing: "฿180.73K" → 180730. Null when it is not a single number. */
+export function amountNumber(raw: string | null | undefined): number | null {
+  const match = /^฿?\s*([\d,]+(?:\.\d+)?)\s*(k|m|b|พัน|หมื่น|แสน|ล้าน)?$/i.exec(raw?.trim() ?? '');
+  if (!match) return null;
+  const scale = match[2] ? englishScales[match[2].toLowerCase()] ?? thaiScales.find(([, name]) => name === match[2])![0] : 1;
+  return Math.round(Number(match[1].replaceAll(',', '')) * scale * 100) / 100;
+}
+
 /** What one item costs, written out in full: "฿3.00พัน" → "฿3,000". Anything that is not a single price stays as `amount` shows it. */
 export function price(raw: string | null | undefined): string {
   const match = /^฿?\s*([\d,]+(?:\.\d+)?)\s*(k|m|พัน|หมื่น|แสน|ล้าน)$/i.exec(raw?.trim() ?? '');

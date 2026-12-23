@@ -7,13 +7,33 @@ const source = await readFile(new URL('../src/features/content/content.ts', impo
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { stepsDone, monthDays, boardColumns, statusLabels, reminderText, nearestMonth, missingFields } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { monthDays, boardColumns, stageOf, nextStep, itemStep, daysUntil, dueText, reminderText, nearestMonth, missingFields } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
-test('the track moves with the workflow and counts proofs', () => {
-  const at = (status, ...proofs) => stepsDone({ status, platforms: ['FB', 'IG'], assets: proofs.map((platform) => ({ kind: 'proof', platform })) });
-  assert.deepEqual(['draft', 'pending_lead', 'concept_approved', 'draft_need_revision', 'draft_pending_lead', 'posted'].map((s) => at(s)), [0, 0, 1, 1, 2, 5]);
-  assert.equal(at('draft_approved', 'IG'), 3);
-  assert.equal(at('draft_approved', 'IG', 'FB'), 4); // only the chosen platforms
+const statuses = [...source.match(/type ContentStatus = ([^;]+);/)[1].matchAll(/'(\w+)'/g)].map((entry) => entry[1]);
+const mook = { username: 'mook', owner: false }, nate = { username: 'nate', owner: true }, other = { username: 'other', owner: false };
+
+test('each step belongs to exactly the person who has to act', () => {
+  const turns = (status, extra) => [mook, nate, other].map((viewer) => nextStep({ status, creator: 'mook', ...extra }, viewer).turn).join(' ');
+  for (const status of ['draft', 'need_revision', 'concept_approved', 'draft_need_revision', 'draft_approved']) assert.equal(turns(status), 'me wait wait', status);
+  for (const status of ['pending_lead', 'draft_pending_lead']) assert.equal(turns(status), 'wait me wait', status);
+  for (const status of ['ai_reviewing', 'draft_ai_reviewing']) assert.equal(turns(status), 'wait wait wait', status);
+  assert.equal(turns('posted'), 'done done done');
+  assert.equal(turns('posted', { results: 'due' }), 'me wait wait');
+  assert.ok(statuses.every((status) => nextStep({ status, creator: 'mook' }, mook).text));
+});
+
+test('the numbers are asked for once the post is old enough, and only until they are in', () => {
+  const item = { status: 'posted', creator: 'mook', platforms: ['IG'], plan_date: '2027-01-10', pillar: '', format: '', concept_name: '', caption: '', hashtags: '', storyboard: '', assets: [], metrics: {}, performance_feedback: {}, actual_post_date: '2027-01-10' };
+  const turn = (now, change) => itemStep({ ...item, ...change }, mook, 7, now).turn;
+  assert.deepEqual([turn('2027-01-16'), turn('2027-01-17')], ['done', 'me']);
+  assert.equal(turn('2027-01-20', { performance_feedback: { pending: true }, metrics: { IG: {} } }), 'wait');
+  assert.equal(turn('2027-01-20', { performance_feedback: { score: 82 }, metrics: { IG: {} } }), 'done');
+});
+
+test('due days follow the Bangkok calendar', () => {
+  const now = new Date('2026-12-22T18:00:00Z'); // already the 23rd in Bangkok
+  assert.deepEqual(['2026-12-22T23:00', '2026-12-23', '2026-12-25T00:00'].map((value) => daysUntil(value, now)), [-1, 0, 2]);
+  assert.deepEqual(['2026-12-22T23:00', '2026-12-23', '2026-12-25', ''].map((value) => dueText('โพสต์', value, now)), ['เลยวันโพสต์มา 1 วัน', 'โพสต์วันนี้', 'โพสต์อีก 2 วัน', '']);
 });
 
 test('a job from a brief says which fields are still empty before it can be sent', async () => {
@@ -41,7 +61,8 @@ test('each reminder day says what the brief asks for', () => {
 });
 
 test('every status has exactly one board column', () => {
-  assert.deepEqual(boardColumns.flatMap((column) => column.statuses).sort(), Object.keys(statusLabels).sort());
+  assert.deepEqual(boardColumns.flatMap((column) => column.statuses).sort(), [...statuses].sort());
+  assert.deepEqual(['draft', 'draft_pending_lead', 'draft_approved', 'posted'].map(stageOf), [1, 2, 3, 4]);
 });
 
 test('a month starts on its weekday with Monday first', () => {

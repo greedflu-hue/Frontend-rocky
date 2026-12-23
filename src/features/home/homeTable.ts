@@ -60,6 +60,27 @@ export function itemsPerThousandViews(brand: {
   return sales * 1000 / (views * views_count);
 }
 
+/** Themes by items sold per 1,000 views; by typical views when no theme has sales to compare. */
+export function rankThemes<T extends { median_views: number | null; sales_per_1000_views?: number | null }>(themes: T[]) {
+  const bySales = themes.some((theme) => theme.sales_per_1000_views != null);
+  const value = (theme: T) => bySales ? theme.sales_per_1000_views : theme.median_views;
+  return { bySales, value, ranked: sortRows(themes, value, 'desc') };
+}
+
+type Rated = Parameters<typeof itemsPerThousandViews>[0];
+/** Who turns views into sales best and who is watched most, once two brands have complete figures. */
+export function compareVerdict<T extends Rated>(brands: T[]) {
+  const rated = sortRows(brands.filter((brand) => itemsPerThousandViews(brand) != null), itemsPerThousandViews, 'desc');
+  if (rated.length < 2 || itemsPerThousandViews(rated[0]) === itemsPerThousandViews(rated[1])) return null;
+  const [watched] = sortRows(rated, (brand) => brand.average_views, 'desc');
+  return { seller: rated[0], last: rated.at(-1)!, watched };
+}
+
+/** The clip that sold the most per view, among those with both numbers. */
+export function bestSeller<T extends { views?: number | null; sales?: number | null }>(clips: T[] | undefined): T | undefined {
+  return sortRows((clips ?? []).filter((clip) => clip.views && clip.sales), (clip) => clip.sales! / clip.views!, 'desc')[0];
+}
+
 /** Drops the report's scaffolding ("(3 วินาทีแรก):", "- เห็น/ได้ยินอะไร:") so a hook line starts with what happens. */
 export function cleanHookLine(line: string): string {
   return line

@@ -4,12 +4,6 @@ export const platformList = ['FB', 'IG', 'TikTok', 'X', 'YouTube'] as const;
 
 export type ContentStatus = 'draft' | 'ai_reviewing' | 'need_revision' | 'pending_lead' | 'concept_approved'
   | 'draft_ai_reviewing' | 'draft_need_revision' | 'draft_pending_lead' | 'draft_approved' | 'posted';
-export const statusLabels: Record<ContentStatus, string> = {
-  draft: 'ร่าง', ai_reviewing: 'AI กำลังตรวจ', need_revision: 'ต้องแก้ไข',
-  pending_lead: 'รอผู้ดูแลหลักอนุมัติ', concept_approved: 'Concept อนุมัติแล้ว — รอส่งดราฟต์',
-  draft_ai_reviewing: 'AI กำลังตรวจดราฟต์', draft_need_revision: 'ดราฟต์ต้องแก้ไข',
-  draft_pending_lead: 'ดราฟต์รอผู้ดูแลหลักอนุมัติ', draft_approved: 'ดราฟต์อนุมัติแล้ว — รอโพสต์', posted: 'โพสต์แล้ว',
-};
 export const draftStatuses: ContentStatus[] = ['concept_approved', 'draft_need_revision'];
 export type Asset = { id: number; kind: 'draft' | 'proof'; platform: string; filename: string; content_type: string; size: number };
 
@@ -23,7 +17,7 @@ export type ContentItem = {
   lead_comment: string; decided_by: string | null; decided_at: string | null; submitted_at: string | null;
   draft_caption: string; draft_ai_feedback: AiFeedback; draft_lead_comment: string; draft_decided_by: string | null;
   draft_decided_at: string | null; actual_post_date: string | null; post_links: Record<string, string>; assets: Asset[];
-  metrics: Record<string, Metrics>; performance_feedback: AiFeedback & { pending?: boolean };
+  metrics: Record<string, Metrics>; performance_feedback: AiFeedback & { pending?: boolean }; draft_due?: string;
 };
 export type Metrics = Record<'views' | 'likes' | 'comments' | 'shares', number>;
 export const metricLabels = { views: 'ยอดวิว', likes: 'ไลก์', comments: 'คอมเมนต์', shares: 'แชร์' } as const;
@@ -37,7 +31,10 @@ export type Overview = {
   notices?: { id: number; text: string; created_at: string; automatic?: boolean; item?: ItemPlace | null; brief?: number | null }[]; // absent until the API has them
   brief_waiting?: { count: number; id: number; answer: boolean } | null;
   waiting_item?: ItemPlace | null; results_due?: number; results_item?: ItemPlace | null; revise_to_lead?: boolean;
+  todo?: Todo[]; result_days?: number;
 };
+/** One of the person's own jobs, in any month, that waits for them. */
+export type Todo = { id: number; month: string; name: string; plan_date: string; status: ContentStatus; missing: number; draft_due: string };
 
 /** The lead sent it back after the AI passed it, and the settings let it skip the AI this time. */
 export const straightToLead = (item: ContentItem, setting?: boolean) => !!setting
@@ -76,28 +73,71 @@ export function reminderText({ due_at, target_month, days_left }: NonNullable<Ov
   if (days_left > 0) return { title: `เหลือเวลาอีก ${days_left} วัน ถึงกำหนดส่งงาน`, detail: `${work} ${detail}` };
   return { title: `วันนี้ถึงกำหนดส่งงาน ก่อนเวลา ${hour}.${minute} น.`, detail: work };
 }
-export const currentMonth = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date());
+export const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+export const currentMonth = () => today().slice(0, 7);
 
 /** Proof, links and numbers are asked only for the platforms the job was planned for. */
 export const chosenPlatforms = (item: Pick<ContentItem, 'platforms'>) => platformList.filter((name) => item.platforms.includes(name));
 export const lackingProof = (item: Pick<ContentItem, 'platforms' | 'assets'>) => chosenPlatforms(item)
   .filter((name) => !item.assets.some((asset) => asset.kind === 'proof' && asset.platform === name));
 
-export const steps = ['concept ผ่าน', 'ส่งดราฟต์ผ่าน AI', 'ดราฟต์อนุมัติ', 'แนบหลักฐานครบ', 'โพสต์แล้ว'] as const;
-export function stepsDone(item: Pick<ContentItem, 'status' | 'platforms' | 'assets'>) {
-  if (item.status === 'posted') return 5;
-  if (item.status === 'draft_approved') return lackingProof(item).length ? 3 : 4;
-  if (item.status === 'draft_pending_lead') return 2;
-  return draftStatuses.includes(item.status) || item.status === 'draft_ai_reviewing' ? 1 : 0;
+/** The four steps a job takes in the calendar. A brief, when there is one, comes before them. */
+export const boardColumns: { title: string; statuses: ContentStatus[] }[] = [
+  { title: 'Concept', statuses: ['draft', 'ai_reviewing', 'need_revision', 'pending_lead'] },
+  { title: 'ดราฟต์', statuses: ['concept_approved', 'draft_ai_reviewing', 'draft_need_revision', 'draft_pending_lead'] },
+  { title: 'โพสต์', statuses: ['draft_approved'] },
+  { title: 'ผลลัพธ์', statuses: ['posted'] },
+];
+export const road = ['บรีฟ', ...boardColumns.map((column) => column.title)];
+/** Where a job stands on the road, 1 to 4. */
+export const stageOf = (status: ContentStatus) => boardColumns.findIndex((column) => column.statuses.includes(status)) + 1;
+
+/** Whose move it is, and what the move is. */
+export type Step = { turn: 'me' | 'wait' | 'done'; text: string };
+export type Viewer = { username: string; owner: boolean };
+export const turnLabels: Record<Step['turn'], string> = { me: 'ถึงตาคุณ', wait: 'รอคนอื่น', done: 'โพสต์แล้ว' };
+
+/** `missing` and `lacking` count empty concept fields and platforms without proof; leave out what is not known. */
+export function nextStep(job: { status: ContentStatus; creator: string; missing?: number; lacking?: number; results?: 'due' | 'reading' | 'failed' | 'in' }, viewer: Viewer): Step {
+  const { status, creator, missing, lacking, results } = job;
+  const theirs = (mine: string, other: string): Step => creator === viewer.username ? { turn: 'me', text: mine } : { turn: 'wait', text: `รอ ${creator} ${other}` };
+  const lead = (what: string): Step => viewer.owner ? { turn: 'me', text: `อ่านแล้วอนุมัติ ${what}` } : { turn: 'wait', text: `รออนุมัติ ${what}` };
+  switch (status) {
+    case 'draft': return theirs(missing === undefined ? 'เขียน concept แล้วส่งตรวจ' : missing ? `กรอก concept อีก ${missing} ช่อง` : 'ส่ง concept ให้ตรวจ', 'ส่ง concept');
+    case 'ai_reviewing': return { turn: 'wait', text: 'AI กำลังตรวจ concept' };
+    case 'need_revision': return theirs('แก้ concept แล้วส่งใหม่', 'แก้ concept');
+    case 'pending_lead': return lead('concept');
+    case 'concept_approved': return theirs('ทำดราฟต์แล้วส่งตรวจ', 'ส่งดราฟต์');
+    case 'draft_ai_reviewing': return { turn: 'wait', text: 'AI กำลังตรวจดราฟต์' };
+    case 'draft_need_revision': return theirs('แก้ดราฟต์แล้วส่งใหม่', 'แก้ดราฟต์');
+    case 'draft_pending_lead': return lead('ดราฟต์');
+    case 'draft_approved': return theirs(lacking === 0 ? 'ใส่วันที่โพสต์แล้วปิดงาน' : 'โพสต์ แล้วแนบหลักฐาน', 'โพสต์');
+    case 'posted': return results === 'due' ? theirs('กรอกยอดหลังโพสต์', 'กรอกยอด') : results === 'failed' ? theirs('ส่งยอดให้ AI อีกครั้ง', 'ส่งยอดอีกครั้ง')
+      : results === 'reading' ? { turn: 'wait', text: 'AI กำลังสรุปผล' } : { turn: 'done', text: results === 'in' ? 'สรุปผลแล้ว' : 'โพสต์แล้ว' };
+  }
+}
+/** Numbers are asked for once a post is `resultDays` old. */
+export function itemStep(item: ContentItem, viewer: Viewer, resultDays = 7, now = today()): Step {
+  const { pending, error, score } = item.performance_feedback;
+  const old = item.actual_post_date ? (Date.parse(now) - Date.parse(item.actual_post_date)) / 86400000 >= resultDays : false;
+  return nextStep({ status: item.status, creator: item.creator, missing: missingFields(item).length, lacking: lackingProof(item).length,
+    results: pending ? 'reading' : error ? 'failed' : score !== undefined ? 'in' : old && !Object.keys(item.metrics).length ? 'due' : undefined }, viewer);
 }
 
-export const boardColumns: { title: string; statuses: ContentStatus[] }[] = [
-  { title: 'ร่าง', statuses: ['draft'] },
-  { title: 'รอตรวจ', statuses: ['ai_reviewing', 'pending_lead', 'draft_ai_reviewing', 'draft_pending_lead'] },
-  { title: 'ต้องแก้', statuses: ['need_revision', 'draft_need_revision'] },
-  { title: 'ทำดราฟต์', statuses: ['concept_approved'] },
-  { title: 'โพสต์', statuses: ['draft_approved', 'posted'] },
-];
+/** Days until a moment ("2027-01-20" or "2027-01-20T12:00"), counted by Bangkok calendar days. */
+export function daysUntil(value: string, now = new Date()): number {
+  const day = (time: number) => Math.floor((time + 7 * 3600000) / 86400000);
+  return day(Date.parse(`${value.slice(0, 10)}T00:00:00+07:00`)) - day(now.getTime());
+}
+export function dueLabel(value: string, now = new Date()): string {
+  const left = daysUntil(value, now);
+  return Number.isNaN(left) ? '' : left > 0 ? `อีก ${left} วัน` : left === 0 ? 'วันนี้' : `เลยมา ${-left} วัน`;
+}
+/** The same with what is due: "ส่งดราฟต์อีก 5 วัน". */
+export function dueText(what: string, value: string, now = new Date()): string {
+  const left = daysUntil(value, now);
+  return Number.isNaN(left) ? '' : left < 0 ? `เลยวัน${what}มา ${-left} วัน` : what + dueLabel(value, now);
+}
 
 /** Where to look when this month is empty: the next month with work, or else the latest one before. */
 export const nearestMonth = (months: string[], month: string) => months.find((entry) => entry > month) ?? months.filter((entry) => entry < month).at(-1);

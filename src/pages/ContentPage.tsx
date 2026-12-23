@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Bell, CalendarDays, ChevronLeft, ChevronRight, Columns3, FileUp, List, Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { api, post, type User } from '../api';
 import { Alert } from '../components/Alert';
@@ -7,40 +7,41 @@ import { FormDialog } from '../components/FormDialog';
 import { Loading } from '../components/Loading';
 import { Toast } from '../components/Toast';
 import { useConfirm } from '../components/useConfirm';
-import { currentMonth, monthLabel, nearestMonth, shiftMonth, statusLabels, straightToLead, type ContentItem, type Overview } from '../features/content/content';
+import { CalendarMenu, type Tool } from '../features/content/CalendarMenu';
+import { canEdit, currentMonth, itemStep, monthLabel, nearestMonth, shiftMonth, straightToLead, today, type ContentItem, type Overview } from '../features/content/content';
 import { ImportDialog } from '../features/content/ImportDialog';
-import { ItemCard } from '../features/content/ItemCard';
+import { ItemDrawer } from '../features/content/ItemDrawer';
 import { ItemFormDialog, type ItemInput } from '../features/content/ItemFormDialog';
 import { NoticeDialog } from '../features/content/NoticeDialog';
-import { BriefWaiting, Reminder, ResultsDue, WaitingForLead } from '../features/content/Reminder';
+import { PersonaDialog } from '../features/content/PersonaDialog';
+import { Reminder } from '../features/content/Reminder';
 import { ScheduleSettings } from '../features/content/ScheduleSettings';
+import { TodoPanel } from '../features/content/TodoPanel';
 import { Board, Calendar } from '../features/content/Views';
-import { errorMessage } from '../lib/presentation';
+import { Segmented } from '../features/home/HomeParts';
+import { errorMessage, formatDay } from '../lib/presentation';
 import '../styles/retro-library.css';
 import '../styles/content.css';
-
-const views = [['board', 'บอร์ด', Columns3], ['list', 'รายการ', List], ['calendar', 'ปฏิทิน', CalendarDays]] as const;
+import '../styles/sight-look.css';
+import '../styles/flow.css';
 
 export function ContentPage({ user }: { user: User }) {
   const [params] = useSearchParams();
   const { key: visit } = useLocation(); // new on every click, so the same link works twice
   const linkedMonth = params.get('month'), linkedItem = Number(params.get('item'));
   const [month, setMonth] = useState(currentMonth);
-  const [view, setView] = useState<(typeof views)[number][0]>('board');
   const [selected, setSelected] = useState<number>();
   const [items, setItems] = useState<ContentItem[]>();
   const [months, setMonths] = useState<string[]>([]);
   const [overview, setOverview] = useState<Overview>();
-  const [persona, setPersona] = useState<{ persona: string; editable: boolean }>();
-  const [personaText, setPersonaText] = useState('');
+  const [view, setView] = useState<'month' | 'steps'>('month');
   const [failure, setFailure] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState<{ item?: ContentItem; date?: string } | null>(null);
   const [rejecting, setRejecting] = useState<ContentItem | null>(null);
-  const [notifying, setNotifying] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const [tool, setTool] = useState<Tool>();
   const [ask, askDialog] = useConfirm();
   const allowed = user.operator || user.creator;
 
@@ -64,11 +65,6 @@ export function ContentPage({ user }: { user: User }) {
     return () => controller.abort();
   }, [allowed, load]);
 
-  useEffect(() => {
-    if (!allowed) return;
-    api<{ persona: string; editable: boolean }>('content/persona/').then((result) => { setPersona(result); setPersonaText(result.persona); }).catch(() => undefined);
-  }, [allowed]);
-
   // The AI, the lead and other managers all change items; look again while the page is on screen.
   useEffect(() => {
     if (!allowed) return;
@@ -80,12 +76,10 @@ export function ContentPage({ user }: { user: User }) {
   // A reminder links to one item: show its month and open its details.
   useEffect(() => {
     if (linkedMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(linkedMonth)) setMonth(linkedMonth);
-    if (linkedItem) { setSelected(linkedItem); setView((current) => current === 'list' ? 'board' : current); }
+    if (linkedItem) setSelected(linkedItem);
   }, [visit]);
 
-  // The details open under the board or calendar; bring them into view.
   const picked = items?.find((item) => item.id === selected);
-  useEffect(() => { document.getElementById('content-picked')?.scrollIntoView({ block: 'nearest' }); }, [picked?.id]);
 
   async function run(action: () => Promise<unknown>, done: string) {
     setBusy(true);
@@ -97,11 +91,13 @@ export function ContentPage({ user }: { user: User }) {
 
   async function save(input: ItemInput) {
     const item = form?.item;
-    if (await run(() => item ? post(`content/items/${item.id}/`, input) : post('content/items/', input), 'บันทึกร่างแล้ว')) {
+    if (await run(async () => { const saved = await post<ContentItem>(item ? `content/items/${item.id}/` : 'content/items/', input); setSelected(saved.id); }, 'บันทึกร่างแล้ว')) { // a new job opens on its next step
       setForm(null);
       setMonth(input.plan_date.slice(0, 7)); // show the month the work was saved in
     }
   }
+
+  const move = (item: ContentItem, plan_date: string) => void run(() => post(`content/items/${item.id}/`, { plan_date }), `ย้าย "${item.concept_name || 'ร่างที่ยังไม่ตั้งชื่อ'}" ไปวันที่ ${formatDay(plan_date)} แล้ว`);
 
   const askLead = (item: ContentItem, path: string) => ask({
     title: 'ส่งให้ผู้ดูแลหลัก', confirmLabel: 'ส่ง',
@@ -134,70 +130,48 @@ export function ContentPage({ user }: { user: User }) {
     if (!comment) return setError('เขียนเหตุผลให้ creator ก่อนส่งกลับ');
     if (rejecting && await run(() => post(`content/items/${rejecting.id}/decision/`, { approve: false, comment }), 'ส่งกลับให้ creator แล้ว')) setRejecting(null);
   }
-  async function savePersona() {
-    setBusy(true);
-    setError('');
-    try { setPersona(await post('content/persona/', { persona: personaText })); setNotice('บันทึก Persona แล้ว'); }
-    catch (reason) { setError(errorMessage(reason)); }
-    finally { setBusy(false); }
-  }
 
-  const card = (item: ContentItem, open?: boolean) => <ItemCard key={item.id} item={item} open={open} busy={busy} onChanged={() => load()} onDraftSubmit={() => submitDraft(item)}
-    mine={item.creator === user.username} owner={!!overview?.owner} direct={straightToLead(item, overview?.revise_to_lead)} showCreator={user.operator}
-    onEdit={() => { setError(''); setForm({ item }); }} onSubmit={() => submit(item)} onDelete={() => remove(item)}
-    onApprove={() => approve(item)} onReject={() => { setError(''); setRejecting(item); }} />;
-  const select = (item: ContentItem) => setSelected(item.id === selected ? undefined : item.id);
+  const stepOf = (item: ContentItem) => itemStep(item, user, overview?.result_days);
+  const select = (item: ContentItem) => { setError(''); setSelected(item.id); };
+  const add = (date?: string) => { setError(''); setForm({ date }); };
   const reminder = overview?.reminder;
   const elsewhere = nearestMonth(months, month);
-  const counts = items?.reduce<Record<string, number>>((all, item) => ({ ...all, [item.status]: (all[item.status] ?? 0) + 1 }), {}) ?? {};
-  return <div className="home-wrap run-page content">
-    <header className="library-head">
-      <div className="library-head__copy">
-        <h1>ปฏิทินคอนเทนต์</h1>
-        <p>วางแผนโพสต์ของเดือนถัดไป ส่งให้ AI ตรวจ แล้วรอผู้ดูแลหลักอนุมัติ</p>
+  const now = items?.filter((item) => item.plan_date === today()) ?? [];
+  const summary = !items ? 'กำลังโหลดงานของเดือนนี้' : month === currentMonth() && now.length
+    ? `วันนี้ลง ${now.length} งาน: ${now.map((item) => item.concept_name || 'ยังไม่ตั้งชื่อ').join(', ')}` : items.length ? `${items.length} งานในเดือนนี้` : 'ยังไม่มีงานในเดือนนี้';
+  const toast = <Toast message={notice} onClose={() => setNotice('')} />;
+  return <div className="home-wrap run-page content sight-look">
+    <header className="flow-head">
+      <div>
+        <div className="content-month"><h1>{allowed ? monthLabel(month) : 'ปฏิทิน'}</h1>
+          {allowed && <div role="group" aria-label="เปลี่ยนเดือน">
+            <button type="button" aria-label="เดือนก่อนหน้า" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={22} aria-hidden="true" /></button>
+            <button type="button" aria-label="เดือนถัดไป" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={22} aria-hidden="true" /></button>
+            {month !== currentMonth() && <button type="button" className="link-button" onClick={() => setMonth(currentMonth())}>กลับเดือนนี้</button>}
+          </div>}</div>
+        {allowed && !failure && <p>{summary}</p>}
       </div>
-      {allowed && <div className="content-actions">
-        {user.operator && <button type="button" className="btn" onClick={() => setNotifying(true)}><Bell size={16} aria-hidden="true" />ส่งแจ้งเตือน</button>}
-        <button type="button" className="btn" onClick={() => setImporting(true)}><FileUp size={16} aria-hidden="true" />นำเข้า Excel</button>
-        <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => { setError(''); setForm({}); }}>
-        <Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
+      {allowed && <div className="flow-head__tools">
+        <Segmented label="มุมมอง" value={view} onChange={setView} options={[{ value: 'month', label: 'ปฏิทิน' }, { value: 'steps', label: 'ตามขั้นตอน' }]} />
+        <CalendarMenu operator={user.operator} onPick={setTool} />
+        <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => add()}><Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
     </header>
     {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
-      <BriefWaiting overview={overview} />
-      <WaitingForLead overview={overview} />
-      <ResultsDue overview={overview} />
       {reminder && <Reminder reminder={reminder} />}
+      {overview && <TodoPanel overview={overview} viewer={user} />}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
         <button type="button" className="btn" onClick={() => { setFailure(''); load().catch((reason) => setFailure(errorMessage(reason))); }}>ลองอีกครั้ง</button></div>}
-      {error && !form && !rejecting && <Alert>{error}</Alert>}
-      <div className="content-month">
-        <button type="button" className="btn" aria-label="เดือนก่อนหน้า" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={16} aria-hidden="true" /></button>
-        <h2>{monthLabel(month)}</h2>
-        <button type="button" className="btn" aria-label="เดือนถัดไป" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={16} aria-hidden="true" /></button>
-        {view === 'list' && <p>{Object.entries(counts).map(([status, count]) => `${statusLabels[status as keyof typeof statusLabels]} ${count}`).join(' · ')}</p>}
-        <div className="content-views" role="group" aria-label="มุมมอง">{views.map(([key, label, Icon]) =>
-          <button key={key} type="button" className="btn" aria-pressed={view === key} onClick={() => setView(key)}><Icon size={16} aria-hidden="true" />{label}</button>)}</div>
-      </div>
+      {error && !form && !rejecting && !picked && <Alert>{error}</Alert>}
       {!items && !failure && <Loading label="กำลังโหลดงานของเดือนนี้" />}
-      {items && !items.length && <div className="content__empty content__empty--go"><p>{monthLabel(month)} ยังไม่มีงาน {elsewhere ? `งานที่ใกล้ที่สุดอยู่ในเดือน${monthLabel(elsewhere)}` : 'กด "เพิ่มงาน" เพื่อวางแผนโพสต์แรก'}</p>
+      {items && !items.length && <div className="content__empty content__empty--go"><p>{elsewhere ? `งานที่ใกล้ที่สุดอยู่ในเดือน${monthLabel(elsewhere)}` : 'กดวันที่ในปฏิทินเพื่อวางงานแรก ใส่แค่ชื่อกับวันก่อนได้'}</p>
         {elsewhere && <button type="button" className="btn" onClick={() => setMonth(elsewhere)}>ไปเดือน{monthLabel(elsewhere)}</button>}</div>}
-      {items && <>
-        {view === 'list' && !!items.length && <ul className="content-list">{items.map((item) => card(item))}</ul>}
-        {view === 'board' && <Board items={items} selected={selected} onSelect={select} owner={!!overview?.owner} busy={busy} onApprove={approve} />}
-        {view === 'calendar' && <Calendar month={month} items={items} selected={selected} onSelect={select} onAdd={(date) => { setError(''); setForm({ date }); }} />}
-        {view !== 'list' && picked && <section id="content-picked" className="content-picked" aria-label="รายละเอียดงาน">
-          <button type="button" className="btn" onClick={() => setSelected(undefined)}><X size={16} aria-hidden="true" />ปิดรายละเอียด</button>
-          <ul className="content-list">{card(picked, true)}</ul>
-        </section>}
-      </>}
-      {user.operator && <ScheduleSettings onSaved={() => { setNotice('บันทึกการตั้งค่าแล้ว'); load().catch(() => undefined); }} />}
-      {persona && <details className="content-persona">
-        <summary>Brand Persona ที่ AI ใช้ตรวจ</summary>
-        <textarea className="textarea" rows={8} readOnly={!persona.editable} value={personaText} maxLength={12000}
-          aria-label="Brand Persona" onChange={(event) => setPersonaText(event.target.value)} />
-        {persona.editable ? <button type="button" className="btn btn--primary" disabled={busy || personaText === persona.persona} onClick={() => void savePersona()}>บันทึก Persona</button>
-          : <p>เฉพาะผู้ดูแลหลักที่แก้ได้</p>}
-      </details>}
+      {items && (view === 'month' ? <Calendar month={month} items={items} selected={selected} stepOf={stepOf} onSelect={select} onAdd={add}
+        canMove={(item) => !busy && item.creator === user.username && canEdit(item)} onMove={move} />
+        : <Board items={items} stepOf={stepOf} onSelect={select} showCreator={user.operator} owner={user.owner} busy={busy} onApprove={approve} />)}
+      <ItemDrawer item={picked} onClose={() => setSelected(undefined)} step={picked ? stepOf(picked) : { turn: 'done', text: '' }} mine={picked?.creator === user.username} owner={user.owner}
+        direct={!!picked && straightToLead(picked, overview?.revise_to_lead)} showCreator={user.operator} busy={busy} error={form || rejecting ? '' : error} onChanged={() => load()}
+        onDraftSubmit={() => picked && submitDraft(picked)} onEdit={() => { setError(''); setForm({ item: picked }); }} onSubmit={() => picked && submit(picked)}
+        onDelete={() => picked && remove(picked)} onApprove={() => picked && approve(picked)} onReject={() => { setError(''); setRejecting(picked ?? null); }}>{picked && toast}</ItemDrawer>
     </>}
     {form && <ItemFormDialog item={form.item} date={form.date} month={month} busy={busy} error={error} onClose={() => setForm(null)} onSave={(input) => void save(input)} />}
     {rejecting && <FormDialog title="ส่งกลับให้แก้" submitLabel="ส่งกลับ" busyLabel="กำลังส่ง…" busy={busy} onClose={() => setRejecting(null)} onSubmit={(element) => void reject(element)}>
@@ -205,13 +179,15 @@ export function ContentPage({ user }: { user: User }) {
         <textarea id="content-comment" name="comment" className="textarea" rows={4} maxLength={2000} /></div>
       {error && <p role="alert" className="content-error">{error}</p>}
     </FormDialog>}
-    {importing && <ImportDialog onClose={() => setImporting(false)} onSaved={(count, saved) => {
-      setImporting(false);
+    {tool === 'import' && <ImportDialog onClose={() => setTool(undefined)} onSaved={(count, saved) => {
+      setTool(undefined);
       setNotice(`เพิ่มร่าง ${count} งานแล้ว`);
       if (saved === month) load().catch(() => undefined); else setMonth(saved);
     }} />}
-    {notifying && <NoticeDialog onClose={() => setNotifying(false)} onSent={(count) => { setNotifying(false); setNotice(`ส่งแจ้งเตือนถึง ${count} คนแล้ว`); load().catch(() => undefined); }} />}
+    {tool === 'notify' && <NoticeDialog onClose={() => setTool(undefined)} onSent={(count) => { setTool(undefined); setNotice(`ส่งแจ้งเตือนถึง ${count} คนแล้ว`); load().catch(() => undefined); }} />}
+    {tool === 'schedule' && <ScheduleSettings onClose={() => setTool(undefined)} onSaved={() => { setTool(undefined); setNotice('บันทึกการตั้งค่าแล้ว'); load().catch(() => undefined); }} />}
+    {tool === 'persona' && <PersonaDialog onClose={() => setTool(undefined)} onSaved={() => { setTool(undefined); setNotice('บันทึก Persona แล้ว'); }} />}
     {askDialog}
-    <Toast message={notice} onClose={() => setNotice('')} />
+    {!picked && toast}
   </div>;
 }

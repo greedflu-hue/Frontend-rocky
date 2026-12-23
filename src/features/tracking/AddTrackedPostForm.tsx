@@ -7,11 +7,11 @@ import { CharCount } from '../../components/CharCount';
 import { controlStyles, panelStyles } from '../../components/uiStyles';
 import { errorMessage, formatDate } from '../../lib/presentation';
 import { CompetitorClipPicker } from './CompetitorClipPicker';
-import { linkProblem, type CompetitorClip, type SourceReport } from './tracking';
+import { linkProblem, needsAccount, type CompetitorClip, type SourceReport } from './tracking';
 import { Select } from '../../components/Select';
 
 type NewPost = {
-  url: string; kolName: string; sourceClipId: string; baselineObservationId: string;
+  url: string; account: string; kolName: string; sourceClipId: string; baselineObservationId: string;
   sourceReportId: string; recommendation: string; adaptation: string;
 };
 
@@ -19,6 +19,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
   initialReportId: string; busy: boolean; canSubmit: boolean; onCancel: () => void; onSubmit: (post: NewPost) => Promise<void>;
 }) {
   const [url, setUrl] = useState('');
+  const [account, setAccount] = useState('');
   const [kolName, setKolName] = useState('');
   const [sourceClipId, setSourceClipId] = useState('');
   const [baselineObservationId, setBaselineObservationId] = useState('');
@@ -73,7 +74,7 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
     setAdviceChecked(true);
     if (linkError) { inputRef.current?.focus(); return; }
     if (adviceError) { adviceRef.current?.focus(); return; }
-    void onSubmit({ url, kolName, sourceClipId, baselineObservationId, sourceReportId, recommendation, adaptation });
+    void onSubmit({ url, account: needsAccount(url) ? account : '', kolName, sourceClipId, baselineObservationId, sourceReportId, recommendation, adaptation });
   }
 
   return <section className={`${panelStyles} track-panel mb-6 p-5 shadow-sm sm:p-6`} aria-labelledby="add-post">
@@ -84,19 +85,25 @@ export function AddTrackedPostForm({ initialReportId, busy, canSubmit, onCancel,
     <form noValidate onSubmit={submit} className="grid gap-5">
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="tracking-link" className="text-sm font-semibold">1. ลิงก์คลิป TikTok</label>
+          <label htmlFor="tracking-link" className="text-sm font-semibold">1. ลิงก์โพสต์</label>
           <Button onClick={() => setShowClipPicker((open) => !open)}>
             {showClipPicker ? 'ซ่อนคลังคลิป' : 'เลือกจากข้อมูลแบรนด์'}
           </Button>
         </div>
         <input ref={inputRef} id="tracking-link" type="url" required maxLength={500} value={url}
-          onChange={(event) => setUrl(event.target.value)} placeholder="https://www.tiktok.com/@creator/video/..."
+          onChange={(event) => setUrl(event.target.value)} placeholder="วางลิงก์ TikTok, YouTube, Facebook หรือ Instagram"
           onBlur={() => { if (url.trim()) setLinkChecked(true); }} aria-invalid={showLinkError}
           aria-describedby="tracking-link-help" className={`${controlStyles} w-full`} />
         {/* The error takes the hint's place, so the buttons below do not move under a click. */}
         <p id="tracking-link-help" aria-live="polite"
           className={`text-sm ${showLinkError ? 'font-semibold text-error-ink' : 'text-muted'}`}>
-          {showLinkError ? linkError : 'ใช้ลิงก์เต็มจากหน้าคลิป ลิงก์ย่อ vt.tiktok.com ใช้ไม่ได้'}</p>
+          {showLinkError ? linkError : 'ใช้โพสต์สาธารณะของใครก็ได้ ยกเว้น Facebook ที่ใช้ได้เฉพาะโพสต์ของเพจเรา'}</p>
+        {needsAccount(url) && <label htmlFor="tracking-account" className="grid gap-2 text-sm font-semibold">
+          <span>ชื่อบัญชี Instagram เจ้าของโพสต์ <span className="font-normal text-muted">(เว้นว่างถ้าเป็นบัญชีของเรา)</span></span>
+          <input id="tracking-account" value={account} maxLength={200} autoCapitalize="none" autoComplete="off" spellCheck={false}
+            onChange={(event) => setAccount(event.target.value)} className={controlStyles} placeholder="เช่น @creator" />
+          <span className="font-normal leading-5 text-muted">ลิงก์นี้ไม่ได้บอกชื่อบัญชี ใช้ได้กับบัญชีแบบ Business หรือ Creator และมียอดวิวเฉพาะ Reels</span>
+        </label>}
         <label htmlFor="tracking-kol-name" className="grid gap-2 text-sm font-semibold">
           <span>ชื่อ KOL หรือช่อง <span className="font-normal text-muted">(ไม่บังคับ)</span></span>
           <input id="tracking-kol-name" value={kolName} maxLength={250}

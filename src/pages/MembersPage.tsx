@@ -31,7 +31,7 @@ const changes: Record<Change, { label: string; done: string; body?: object; ask?
   demote: { label: 'ถอนสิทธิ์ผู้ดูแล', done: 'เป็นสมาชิกทั่วไปแล้ว', body: { operator: false },
     ask: { title: 'ถอนสิทธิ์ผู้ดูแลของ', text: 'ยังดูข้อมูลได้ตามเดิม แต่สั่งงานและจัดการสมาชิกไม่ได้' } },
   makeCreator: { label: 'ตั้งเป็น Creator', done: 'เป็น Creator แล้ว', body: { creator: true },
-    ask: { title: 'ตั้งเป็น Creator ให้', text: 'ใช้หน้าปฏิทินคอนเทนต์ วางแผนและส่งงานให้ AI ตรวจได้ เห็นเฉพาะงานของตัวเอง' } },
+    ask: { title: 'ตั้งเป็น Creator ให้', text: 'ใช้หน้าปฏิทิน วางแผนและส่งงานให้ AI ตรวจได้ เห็นเฉพาะงานของตัวเอง' } },
   removeCreator: { label: 'ถอนสิทธิ์ Creator', done: 'เป็นสมาชิกทั่วไปแล้ว', body: { creator: false } },
   close: { label: 'ปิดบัญชี', done: 'ถูกปิดบัญชีแล้ว', body: { active: false },
     ask: { title: 'ปิดบัญชี', text: 'จะถูกออกจากระบบทันทีและเข้าใช้งานไม่ได้ งานที่เคยทำไว้ยังอยู่ครบ และเปิดบัญชีใหม่ได้ภายหลัง' } },

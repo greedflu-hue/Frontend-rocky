@@ -4,8 +4,8 @@ import { amount } from '../../lib/clipMetrics';
 import { ClipMeta } from '../clips/ClipMeta';
 import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
-import { TikTokThumbnail } from './TikTokThumbnail';
-import { changeText, creatorHandle, feedbackDue, isCompetitorClip, metrics, postStatus, postTitle, trackingDone, valueText } from './tracking';
+import { PostThumbnail } from './PostThumbnail';
+import { ageText, changeText, creatorName, feedbackDue, isCompetitorClip, isPublicInstagram, metrics, platformName, postStatus, postTitle, sourceText, trackingDone, valueText } from './tracking';
 import { ClipMoneyForm } from './ClipMoneyForm';
 import { LinkReport } from './LinkReport';
 import { SnapshotHistory } from './SnapshotHistory';
@@ -16,13 +16,13 @@ import type { Metric, TrackedPost } from './tracking';
 function VideoPreview({ item }: { item: TrackedPost }) {
   return <div>
     <div className="relative mx-auto flex min-h-[140px] max-h-[440px] max-w-[248px] items-center justify-center overflow-hidden rounded-xl bg-sky-panel">
-      <TikTokThumbnail src={item.thumbnail_url} alt={`ภาพตัวอย่างจาก TikTok: ${postTitle(item)}`}
+      <PostThumbnail src={item.thumbnail_url} alt={`ภาพตัวอย่าง: ${postTitle(item)}`}
         className="max-h-[440px] max-w-full object-contain"
         fallbackClassName="min-h-[140px] w-full" />
     </div>
-    <p className="mt-3 text-xs leading-5 text-muted">ภาพนิ่งจาก TikTok เปิดใน TikTok เพื่อเล่นคลิป</p>
+    <p className="mt-3 text-xs leading-5 text-muted">ภาพนิ่งจาก {platformName(item)} เปิดใน {platformName(item)} เพื่อดูโพสต์เต็ม</p>
     <a href={item.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-link hover:underline">
-      เล่นบน TikTok <ExternalLink aria-hidden="true" className="h-4 w-4" />
+      ดูบน {platformName(item)} <ExternalLink aria-hidden="true" className="h-4 w-4" />
     </a>
   </div>;
 }
@@ -47,12 +47,12 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
     <div className="p-5 sm:p-6">
       <div className="mt-2 flex items-start gap-4">
         {compact && <div className="relative h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-sky-panel">
-          <TikTokThumbnail src={item.thumbnail_url} alt={`ภาพตัวอย่างจาก TikTok: ${postTitle(item)}`}
+          <PostThumbnail src={item.thumbnail_url} alt={`ภาพตัวอย่าง: ${postTitle(item)}`}
             className="h-full w-full object-contain" />
         </div>}
         <div className="min-w-0">
           <h2 id={compact ? 'preview-title' : 'detail-heading'} className="break-words text-xl font-semibold">{postTitle(item)}</h2>
-          <p className="mt-1 text-xs text-muted">{[creatorHandle(item) || 'TikTok', item.kol_name].filter(Boolean).join(' · ')}</p>
+          <p className="mt-1 text-xs text-muted">{[sourceText(item), platformName(item), creatorName(item), item.kol_name].filter(Boolean).join(' · ')}</p>
           <ClipMeta clip={item} />
         </div>
       </div>
@@ -64,11 +64,12 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
           title?.focus({ preventScroll: true });
           title?.scrollIntoView({ block: 'start' });
         }}>บันทึก feedback</Button>
-        <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[39px] items-center gap-2 rounded-[7px] border border-line bg-paper px-3 text-sm font-semibold text-link hover:underline">เปิดบน TikTok <ExternalLink aria-hidden="true" className="h-4 w-4" /></a>
+        <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[39px] items-center gap-2 rounded-[7px] border border-line bg-paper px-3 text-sm font-semibold text-link hover:underline">เปิดบน {platformName(item)} <ExternalLink aria-hidden="true" className="h-4 w-4" /></a>
         {onCompare && <Button onClick={onCompare}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
         {operator && <>{!trackingDone(item) && <Button disabled={busy || Boolean(loadError)} onClick={() => onActive(item)}>{item.active ? 'หยุดติดตาม' : 'ติดตามต่อ'}</Button>}
-          <Button className="track-delete" disabled={busy || Boolean(loadError)} onClick={() => onDelete(item)}><Trash2 aria-hidden="true" className="h-4 w-4" /> ลบคลิป</Button></>}
+          {item.deletable !== false && <Button className="track-delete" disabled={busy || Boolean(loadError)} onClick={() => onDelete(item)}><Trash2 aria-hidden="true" className="h-4 w-4" /> ลบคลิป</Button>}</>}
       </div>
+      {operator && item.deletable === false && <p className="mt-2 text-xs leading-5 text-muted">โพสต์ใหม่ของเพจเราจะลบได้หลังโพสต์ครบ 48 ชั่วโมง เพราะถ้าลบก่อน ระบบจะเจอแล้วเพิ่มกลับมาเอง</p>}
       {item.source_report && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="ข้อแนะนำต้นทาง">
         <p className="text-xs font-semibold text-link">รายงานอ้างอิง · {item.source_report.brand_name} · {formatDate(item.source_report.created_at)}</p>
         <p className="mt-2 whitespace-pre-wrap text-sm"><strong>ข้อแนะนำที่เลือก:</strong> {item.recommendation}</p>
@@ -94,12 +95,13 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
         <p className="mt-1 text-sm leading-6 text-muted">ชี้หรือแตะที่เส้นเพื่อดูยอดแต่ละรอบ</p>
         <div className="mt-3"><MetricPicker metric={metric} onChange={setMetric} name={compact ? 'preview-metric' : 'detail-metric'} /></div>
         <div className="mt-4"><GrowthChart posts={[item]} metric={metric} alignment="date" postColors={postColors} /></div>
-        <p className="mt-2 text-xs leading-5 text-muted">แสดง 500 ครั้งล่าสุด ช่วงที่เส้นขาดคือเก็บยอดไม่ได้ ไม่ใช่ศูนย์ ตัวเลขจาก TikTok อาจถูกปัดเศษหรืออัปเดตช้า</p>
+        <p className="mt-2 text-xs leading-5 text-muted">แสดง 500 ครั้งล่าสุด ช่วงที่เส้นขาดคือเก็บยอดไม่ได้ ไม่ใช่ศูนย์ ตัวเลขจาก {platformName(item)} อาจ{item.platform === 'tiktok' && 'ถูกปัดเศษหรือ'}อัปเดตช้า{item.platform === 'youtube' && ' และ YouTube ไม่บอกยอดแชร์'}
+          {isPublicInstagram(item) && ' โพสต์นี้เป็นของบัญชีอื่น Instagram จึงให้แค่ไลก์กับจำนวนคอมเมนต์ และยอดวิวเฉพาะ Reels'}</p>
         <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {metrics.map((m) => <div key={m.key} className="rounded-xl border border-line bg-canvas p-4"><p className="text-xs font-semibold text-muted">{m.label}</p><p className="mt-2 text-xl font-semibold">{valueText(last?.[m.key])}</p></div>)}
         </div>
-        <section className="mt-6 rounded-xl border border-line p-4" aria-label="ยอดที่ 48 ชั่วโมง">
-          <h3 className="font-semibold">ยอดที่ 48 ชั่วโมง</h3>
+        <section className="mt-6 rounded-xl border border-line p-4" aria-label="ยอดตอนครบ 48 ชั่วโมงที่ติดตาม">
+          <h3 className="font-semibold">ยอดตอนครบ 48 ชั่วโมงที่ติดตาม</h3>
           {!item.checkpoint.target_at ? <p className="mt-1 text-sm text-muted">ยังไม่ทราบเวลาโพสต์ จึงยังไม่รู้ว่าครบ 48 ชั่วโมงเมื่อไร</p> : <>
             <p className="mt-1 text-sm">{item.checkpoint.status === 'captured' ? 'เก็บได้ตามกำหนด'
               : item.checkpoint.status === 'late' ? 'เก็บได้ล่าช้า'
@@ -107,7 +109,8 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
                   : item.checkpoint.status === 'overdue' ? 'ครบ 48 ชั่วโมงแล้ว ยังเก็บยอดไม่ได้'
                     : 'ยังไม่ครบ 48 ชั่วโมง'}</p>
             <p className="mt-1 text-xs leading-5 text-muted">กำหนด {formatDate(item.checkpoint.target_at)}
-              {item.checkpoint.checked_at && ` · เก็บจริง ${formatDate(item.checkpoint.checked_at)}`}</p>
+              {item.checkpoint.checked_at && ` · เก็บจริง ${formatDate(item.checkpoint.checked_at)}`}
+              {item.published_at && ` · ${ageText(item.published_at, item.checkpoint.checked_at ?? item.checkpoint.target_at)}`}</p>
             {checkpointSnapshot ? <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {metrics.map((metricItem) => <div key={metricItem.key} className="rounded-lg bg-sky-panel p-3">
                 <dt className="text-xs text-muted">{metricItem.label}</dt>
