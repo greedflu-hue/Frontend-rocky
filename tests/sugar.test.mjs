@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const source = await readFile(new URL('../src/features/sugar/brandModels.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-const { brandModels, towerModel, cubeUnit } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { brandModels, towerModel, towerNames, cubeUnit } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('a cube is a round amount and the tallest tower stays within nine cubes', () => {
   assert.equal(cubeUnit(640000), 100000);
@@ -24,6 +24,11 @@ test('brands without a model of their own get a stand-in that carries the name',
   assert.equal(towerModel('3CE', 2), 'plain|2|3CE');
   assert.equal(towerModel('A|B', 0), 'plain|0|A B');
   assert.deepEqual(brandModels('3CE'), []);
+});
+
+test('tower labels drop the country suffix unless two brands would read the same', () => {
+  assert.deepEqual(towerNames(['COSRX Thailand Official', 'Jungsaemmool th', 'SkintificTH', 'Time Phoria', 'Shop']), ['COSRX', 'Jungsaemmool', 'SkintificTH', 'Time Phoria', 'Shop']);
+  assert.deepEqual(towerNames(['Torriden', 'Torriden Thailand']), ['Torriden', 'Torriden Thailand']);
 });
 
 test('every listed product exists as a model', async () => {

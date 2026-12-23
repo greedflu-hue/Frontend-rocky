@@ -14,7 +14,7 @@
 .sugar-shelf__metric { right: max(clamp(16px, 4vw, 40px), (100% - 1360px) / 2); display: grid; justify-items: end; gap: 10px; }
 .sugar-shelf__unit { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 500; }
 .sugar-shelf__unit::before { content: ""; width: 16px; height: 11px; border-radius: 3px; background: #fff; box-shadow: 0 1px 3px rgb(122 28 34 / 33%); }
-.sugar-shelf__labels button { position: absolute; top: 0; left: 0; z-index: 1; width: 116px; margin-left: -58px; padding: 4px 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: center; cursor: pointer; will-change: transform; }
+.sugar-shelf__labels button { position: absolute; top: 0; left: 0; z-index: 1; width: min(116px, 100vw / (var(--towers) + 1.95)); translate: -50%; padding: 4px 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: center; cursor: pointer; will-change: transform; }
 .sugar-shelf__labels b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .875rem; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .sugar-shelf__labels span { color: #5d474d; font-size: .875rem; }
 .sugar-shelf__labels [aria-pressed="true"] b { color: var(--sv-red-700); }
@@ -25,7 +25,7 @@
 .sugar-shelf[data-state="failed"] { height: 420px; }
 .sugar-shelf[data-state="failed"] :is(.sugar-shelf__unit, .sugar-shelf__note) { display: none; }
 .sugar-shelf[data-state="failed"] .sugar-shelf__labels { position: absolute; inset: auto 16px 40px; display: flex; flex-wrap: wrap; }
-.sugar-shelf[data-state="failed"] .sugar-shelf__labels button { position: static; margin: 0; }
+.sugar-shelf[data-state="failed"] .sugar-shelf__labels button { position: static; translate: none; }
 
 
 @media (max-width: 760px) {
@@ -35,7 +35,8 @@
   .sugar-shelf__metric .lux-segment { max-width: 100%; }
   .retro.workspace-theme .sugar-shelf__metric .lux-segment button { padding-inline: 9px; }
   .sugar-shelf__stage { position: relative; inset: auto; height: 440px; overflow: hidden; }
-  .sugar-shelf__labels button { width: 96px; margin-left: -48px; }
+  .sugar-shelf__labels button { width: 82px; }
+  .sugar-shelf__labels b { display: block; white-space: nowrap; text-overflow: ellipsis; }
   .sugar-shelf__labels :is(b, span) { font-size: .8125rem; }
   .sugar-shelf__step { display: flex; justify-content: center; gap: 8px; margin: 8px 16px 12px; }
   .sugar-shelf[data-state="failed"] :is(.sugar-stage, .sugar-shelf__step) { display: none; }

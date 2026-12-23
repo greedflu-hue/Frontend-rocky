@@ -15,6 +15,12 @@ export const brandModels = (name: string): BrandModel[] => models.find(([match])
 /** The model that stands on a brand's tower: its own product, or a plain stand-in that only carries the name. */
 export const towerModel = (name: string, order: number) => brandModels(name)[0]?.id ?? `plain|${order}|${name.replaceAll('|', ' ')}`;
 
+/** Names short enough for the small space under a tower: "COSRX Thailand Official" is "COSRX", unless two brands would read the same. */
+export function towerNames(names: string[]): string[] {
+  const short = names.map((name) => name.replace(/(?:[\s_]+(?:official|thailand|th|store|shop))+$/i, '') || name);
+  return short.map((name, index) => short.some((other, at) => at !== index && other.toLowerCase() === name.toLowerCase()) ? names[index] : name);
+}
+
 /** A round step so the tallest tower is at most nine cubes. */
 export function cubeUnit(highest: number): number {
   if (!(highest > 0)) return 1;

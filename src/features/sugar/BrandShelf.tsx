@@ -1,10 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { HomeBrand } from '../home/BrandTable';
 import { Segmented } from '../home/HomeParts';
 import { itemsPerThousandViews, shortNumber } from '../home/homeTable';
-import { brandModels, cubeUnit, towerModel } from './brandModels';
+import { brandModels, cubeUnit, towerModel, towerNames } from './brandModels';
 import { useStage } from './useStage';
 import '../../styles/sugar.css';
 
@@ -25,6 +25,7 @@ export function BrandShelf({ brands }: { brands: HomeBrand[] }) {
   const { long, read, show } = metrics[metric];
   const ranked = [...brands].sort((a, b) => (read(b) ?? -1) - (read(a) ?? -1));
   const chosen = brands.find((brand) => brand.brand_id === picked) ?? ranked[0];
+  const names = towerNames(brands.map((brand) => brand.brand_name));
   const unit = cubeUnit(read(ranked[0]) ?? 0);
   const values = new Map(brands.map((brand) => [brand.brand_id, read(brand) ?? 0]));
   const value = ({ id }: { id: number }) => values.get(id) ?? 0;
@@ -58,10 +59,10 @@ export function BrandShelf({ brands }: { brands: HomeBrand[] }) {
     </div>
     <div className="sugar-shelf__stage">
       <div ref={host} className="sugar-stage" />
-      <div className="sugar-shelf__labels">{brands.map((brand) => { const own = read(brand);
+      <div className="sugar-shelf__labels" style={{ '--towers': brands.length } as CSSProperties}>{brands.map((brand, index) => { const own = read(brand);
         return <button key={brand.brand_id} type="button" aria-pressed={brand === chosen} title={brand.brand_name} onClick={() => setPicked(brand.brand_id)}
           ref={(element) => { if (element) labels.current.set(brand.brand_id, element); else labels.current.delete(brand.brand_id); }}>
-          <b>{brand.brand_name}</b><span>{own == null ? '—' : show(own)}</span></button>; })}</div>
+          <b>{names[index]}</b><span>{own == null ? '—' : show(own)}</span></button>; })}</div>
     </div>
     <div className="sugar-shelf__step">
       <button type="button" aria-label="แบรนด์ก่อนหน้า" onClick={() => controls.current?.move(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
