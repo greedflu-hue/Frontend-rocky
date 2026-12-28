@@ -138,7 +138,7 @@ export function ComparePage() {
 
   return <section className="sv-compare" aria-labelledby="compare-title">
     <header className="home-wrap sv-compare__intro">
-      <div><h1 id="compare-title">เปรียบเทียบแบรนด์</h1><p>เลือกได้ 2 ถึง {MAX} แบรนด์ ตัวเลขมาจากคลิปอันดับต้นใน Kalodata ไม่เกิน 5 คลิปต่อแบรนด์ ไม่ใช่ยอดทั้งแบรนด์</p>
+      <div><h1 id="compare-title">เปรียบเทียบแบรนด์</h1>
         {shared && <p>{shared}</p>}</div>
       {chosen.length < MAX && brands.length > chosen.length && <button type="button" className="btn"
         onClick={() => setChosen([...chosenIds, brands.find((brand) => !chosenIds.includes(brand.brand_id))!.brand_id])}>
