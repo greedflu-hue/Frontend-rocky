@@ -103,7 +103,7 @@ export function BrandsPage({ user }: { user: User }) {
         {user.operator && <><button type="button" className="btn" onClick={() => removeBrand(brand)}><Trash2 size={16} aria-hidden="true" />ลบแบรนด์</button>
           <button type="button" className="btn" onClick={() => open({ title: `แก้ข้อมูล ${brand.name}`, path: `content/brands/${brand.id}/`, fields: [brandName, ...contextFields], values: { ...brand.data, name: brand.name }, done: 'บันทึกข้อมูลแบรนด์แล้ว' })}>
             <Pencil size={16} aria-hidden="true" />แก้ข้อมูลแบรนด์</button></>}</>}>
-      {sold && <MarketActions brand={sold} />}</BrandHero>}</BrandStage>}
+      {sold?.run_id ? <MarketActions brand={sold} /> : <Link className="btn btn--primary" to={`/compare?brands=-${brand.id}`}>เทียบกับคู่แข่ง</Link>}</BrandHero>}</BrandStage>}
     <div className="home-wrap run-page content briefs sight-look brand-page" data-bare={!brand || undefined}>
     {brands && !brands.length && <p className="content__empty">ยังไม่มีแบรนด์ {addBrand}</p>}
     {!allowed && <p className="content__empty">หน้านี้สำหรับผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็นผู้ดูแล</p>}

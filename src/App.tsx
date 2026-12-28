@@ -113,7 +113,7 @@ function AuthenticatedApp() {
     <Route element={<RetroLayout user={user} arrival={type} onLogout={() => void logout()} error={error}><PageErrorBoundary><Suspense fallback={<PageLoading />}><Outlet /></Suspense></PageErrorBoundary></RetroLayout>}>
       <Route path="/" element={<HomePage team={user.operator} />} />
       <Route path="/clip-report" element={<ClipReportPage />} />
-      <Route path="/compare" element={<ComparePage />} />
+      <Route path="/compare" element={<ComparePage team={user.operator} />} />
       <Route path="/brand-comparisons" element={<ComparisonPage operator={user.operator} />} />
       <Route path="/brand-summary" element={<BrandSummaryPage operator={user.operator} />} />
       <Route path="/tracking" element={<TrackingPage operator={user.operator} />} />

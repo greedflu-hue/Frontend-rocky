@@ -152,10 +152,10 @@ export class Stage {
   }
 
   /* หน้าแบรนด์และหน้าเปรียบเทียบ: ลากเพื่อหมุนสินค้า */
-  make_viewer({ ids }) {
+  make_viewer({ ids, red = 0 }) {
     const { scene, cam } = this.base(22, 9); this.floor(scene, .24);
     const geo = new RoundedBoxGeometry(1.75, .5, 1.75, 5, .1); geo.translate(0, .25, 0);
-    const items = ids.map((id, i) => { const g = new THREE.Group(), item = this.model(id), slab = mesh(geo, this.sweet(i, i ? WHITE : RED)); item.rotation.set(0, .34, 0); item.position.set(0, .5, 0); item.scale.setScalar(1); g.add(slab, item); scene.add(g); return { g, item }; });
+    const items = ids.map((id, i) => { const g = new THREE.Group(), item = this.model(id), slab = mesh(geo, this.sweet(i, i === red ? RED : WHITE)); item.rotation.set(0, .34, 0); item.position.set(0, .5, 0); item.scale.setScalar(1); g.add(slab, item); scene.add(g); return { g, item }; });
     let turn = calm ? -.3 : -1.5, goal = -.3, tilt = 0, pop = 1;
     return { scene, cam, drag: (dx, dy) => { goal += dx * .012; tilt = Math.max(-.25, Math.min(.7, tilt + dy * .005)); this.dirty = 1; }, swap: (id) => { const q = items[0]; q.item.removeFromParent(); q.item = this.model(id); q.item.rotation.set(0, .34, 0); q.item.position.set(0, .5, 0); q.g.add(q.item); goal = -.3; turn = calm ? goal : -1.5; pop = calm ? 1 : .55; tilt = 0; this.dirty = 1; },
       fit: (w, h) => { const T = Math.tan(cam.fov * Math.PI / 360), n = ids.length, D = Math.max(3.7 / 2 / T, n * 2.5 / 2 / (T * w / h)), W = 2 * D * T * w / h; cam.position.z = D; items.forEach((q, i) => { q.g.position.x = ((i + .5) / n - .5) * W; }); },

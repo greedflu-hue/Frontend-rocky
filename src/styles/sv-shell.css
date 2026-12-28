@@ -157,7 +157,7 @@
 /* Cut-off text: Thai tone marks of the first hidden line reach up into the last visible one.
    At line-height 1.7 they stay within this strip, below the vowels of the visible line. */
 :is(.lux-clamp, .clip-card__title, .clip-table__open b, .clip-table__read dd, .clip-report__summary p,
-  .tk-clip h3, .sv-compare__clamp, .sv-compare__clamp1, .sv-compare__product b, .lux-product-dialog h4, .lux-product-dialog__attrs dd,
+  .tk-clip h3, .sv-compare__clamp, .sv-compare__clamp1, .sv-compare__product b, .sv-picks p span, .lux-product-dialog h4, .lux-product-dialog__attrs dd,
   .line-clamp-2, .line-clamp-3):not(:focus-visible) { clip-path: inset(0 0 .14em); }
 
 /* ---------- shared motion ---------- */

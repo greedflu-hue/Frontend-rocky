@@ -13,7 +13,9 @@ const models: [match: string, items: BrandModel[]][] = [
 export const brandModels = (name: string): BrandModel[] => models.find(([match]) => name.toLowerCase().includes(match))?.[1] ?? [];
 
 /** The model that stands on a brand's tower: its own product, or a plain stand-in that only carries the name. */
-export const towerModel = (name: string, order: number) => brandModels(name)[0]?.id ?? `plain|${order}|${name.replaceAll('|', ' ')}`;
+export const towerModel = (name: string, order: number) => brandModels(name)[0]?.id ?? plainModel(name, order);
+/** A stand-in carrying only the brand's name. */
+export const plainModel = (name: string, order: number) => `plain|${order}|${name.replaceAll('|', ' ')}`;
 
 /** Names short enough for the small space under a tower: "COSRX Thailand Official" is "COSRX", unless two brands would read the same. */
 export function towerNames(names: string[]): string[] {

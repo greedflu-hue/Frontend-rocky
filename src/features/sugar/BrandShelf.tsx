@@ -41,7 +41,6 @@ export function BrandShelf({ brands }: { brands: HomeBrand[] }) {
 
   const figure = read(chosen), rank = ranked.indexOf(chosen) + 1;
   const about = chosen.profile?.character || chosen.highlight;
-  const rival = ranked.find((brand) => brand !== chosen);
   return <section className="sugar-shelf" aria-label="อันดับแบรนด์" data-state={state}>
     <div className="sugar-shelf__pick" aria-live="polite">
       <h2>{chosen.brand_name}</h2>
@@ -50,7 +49,7 @@ export function BrandShelf({ brands }: { brands: HomeBrand[] }) {
       {about && <p className="sugar-shelf__about">{about}</p>}
       <div className="sugar-shelf__actions">
         <Link className="btn btn--primary" to={`/clips?brand=${encodeURIComponent(chosen.brand_name)}`}>ดูคลิปแบรนด์นี้</Link>
-        {rival && <Link className="btn" to={`/compare?brands=${chosen.brand_id},${rival.brand_id}`}>เทียบกับแบรนด์อื่น</Link>}
+        {brands.length > 1 && <Link className="btn" to={`/compare?brands=${chosen.brand_id}`}>เทียบกับแบรนด์อื่น</Link>}
       </div>
     </div>
     <div className="sugar-shelf__metric">

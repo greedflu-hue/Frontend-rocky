@@ -16,7 +16,8 @@ export type Modes = {
   roster: { options: RosterOptions; controls: Roster };
   field: { options: Record<string, never>; controls: unknown };
   shelf: { options: ShelfOptions; controls: Shelf };
-  viewer: { options: { ids: string[] }; controls: Viewer };
+  /** `red` is the item on the red stand, the first unless told otherwise. */
+  viewer: { options: { ids: string[]; red?: number }; controls: Viewer };
 };
 export class Stage {
   host: HTMLElement | null;
