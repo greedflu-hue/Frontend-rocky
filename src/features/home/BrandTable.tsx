@@ -20,6 +20,8 @@ export type HomeBrand = {
   revenue_total?: number | null; revenue_count?: number;
   average_seconds?: number | null; shortest_seconds?: number | null; longest_seconds?: number | null; seconds_count?: number;
   clip_count: number; analyzed_count: number;
+  /** How many of the clips are boosted, and the days the figures cover. */
+  ad_count?: number; date_range?: [string, string] | null;
   analysis?: BrandAnalysis | null; job_created_at?: string | null; profile?: BrandProfile | null;
   products?: BrandProduct[];
   all_clips?: { id: number; title: string; views?: number | null; sales?: number | null; cover?: string }[];

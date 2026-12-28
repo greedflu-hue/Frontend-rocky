@@ -4,7 +4,7 @@
 .retro.workspace-theme .sv-compare__intro h1 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.75rem); font-weight: 700; line-height: 1.25; }
 .sv-compare__intro p { margin: 4px 0 0; color: var(--sv-ink-2); }
 .retro.workspace-theme .sv-compare__intro .btn { display: inline-flex; align-items: center; gap: 8px; }
-.sv-duel { position: relative; height: clamp(260px, 42vh, 400px); background: linear-gradient(#fbe0de, #f6cbc9); cursor: grab; }
+.sv-duel { position: relative; height: clamp(210px, 32vh, 320px); background: linear-gradient(#fbe0de, #f6cbc9); cursor: grab; }
 .sv-duel:active { cursor: grabbing; }
 .sv-duel p { position: absolute; right: 16px; bottom: 8px; margin: 0; color: #5d474d; font-size: .8125rem; pointer-events: none; }
 .sv-cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
@@ -16,12 +16,17 @@
 .retro .sv-vs__pick > button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: var(--sv-ink-2); cursor: pointer; }
 .retro .sv-vs__pick > button:hover { background: var(--sv-soft); color: var(--sv-red-700); }
 
+/* What each brand's figures rest on: small print under its name. */
+.sv-basis p { min-width: 0; margin: 0; padding: 12px clamp(8px, 2vw, 28px) 0; color: var(--sv-ink-2); font-size: .875rem; line-height: 1.7; text-align: center; }
+.sv-basis span:not(:first-child)::before { content: "· "; }
+.sv-compare .cmp-notice { margin: 16px 0 0; }
 .sv-cmp { padding-top: 16px; border-bottom: 1px solid var(--sv-line); }
 .retro.workspace-theme .sv-cmp h3 { margin: 0; color: var(--sv-ink-2); font-size: .9375rem; font-weight: 500; text-align: center; }
 .sv-cmp .sv-cols > * { padding-block: 4px 18px; text-align: center; overflow-wrap: anywhere; }
 .sv-cmp strong { font-size: clamp(1.25rem, 2.6vw, 1.875rem); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .sv-cmp [data-best] strong { color: var(--sv-red); }
-.sv-cmp .sv-meter i { margin-inline: auto; }
+.sv-cmp .sv-meter i { margin-left: 0; }
+.sv-cmp__who { display: none; }
 .sv-cmp small { display: block; margin-top: 4px; color: var(--sv-ink-2); font-size: .875rem; }
 .sv-cmp p { max-width: 52ch; margin: 0 auto; }
 .sv-cmp ul { display: inline-grid; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: left; }
@@ -35,7 +40,7 @@
 .sv-compare__clamp1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.7; }
 .retro.workspace-theme .sv-compare__part { margin: 56px 0 0; padding-bottom: 12px; border-bottom: 1.5px solid var(--sv-ink); font-size: clamp(1.375rem, 2.2vw, 1.75rem); font-weight: 700; }
 .sv-compare__part small { display: block; color: var(--sv-ink-2); font-size: .875rem; font-weight: 400; }
-.sv-verdict { margin-top: 40px; padding: 24px; border-radius: 16px; background: var(--sv-soft); }
+.sv-verdict { margin: 20px 0 12px; padding: 24px; border-radius: 16px; background: var(--sv-soft); }
 .retro.workspace-theme .sv-verdict h2 { margin: 0; font-size: clamp(1.375rem, 2.2vw, 1.75rem); font-weight: 700; line-height: 1.4; text-wrap: balance; }
 .sv-verdict p { max-width: 68ch; margin: 8px 0 0; }
 .sv-compare__trust { display: inline-flex; align-items: center; gap: 8px; }
@@ -58,4 +63,15 @@
   .retro .sv-cols[style*="3"] .sv-select__trigger span { white-space: normal; text-align: center; overflow-wrap: anywhere; }
   .sv-cmp .sv-cols[style*="3"] strong { font-size: 1.0625rem; }
   .retro .sv-compare__product { flex-direction: column; text-align: center; }
+  /* The models fill a phone's width, so the note goes under them instead of over their stands. */
+  .sv-duel .sugar-stage { bottom: 32px; }
+  .sv-basis p { padding-inline: 4px; font-size: .8125rem; }
+  .sv-basis span { display: block; }
+  .sv-basis span:not(:first-child)::before { content: none; }
+  /* Sentences in a third of a phone break every two words, so each brand gets the full width in turn. */
+  .sv-cols[data-text][style*="3"] { grid-template-columns: minmax(0, 1fr); }
+  .sv-cols[data-text][style*="3"] > * { padding: 8px 0 12px; text-align: left; }
+  .sv-cols[data-text][style*="3"] p { margin: 0; }
+  .sv-cols[data-text][style*="3"] .sv-cmp__who { display: block; }
+  .retro .sv-cols[data-text][style*="3"] .sv-compare__product { flex-direction: row; text-align: left; }
 }

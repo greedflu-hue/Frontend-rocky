@@ -76,6 +76,16 @@ export function compareVerdict<T extends Rated>(brands: T[]) {
   return { seller: rated[0], last: rated.at(-1)!, watched };
 }
 
+/** Why totals of these brands cannot be read against each other; empty when they can. */
+export function unevenData(brands: { clip_count: number; date_range?: [string, string] | null; run_date: string | null }[]): string[] {
+  const collected = brands.filter((brand) => brand.run_date);
+  const differ = (value: (brand: typeof collected[number]) => unknown) => new Set(collected.map(value)).size > 1;
+  return [
+    differ((brand) => brand.date_range?.join() ?? brand.run_date!.slice(0, 10)) && 'ข้อมูลมาจากคนละช่วงวัน',
+    differ((brand) => brand.clip_count) && 'จำนวนคลิปไม่เท่ากัน',
+  ].filter((reason) => reason !== false);
+}
+
 /** The clip that sold the most per view, among those with both numbers. */
 export function bestSeller<T extends { views?: number | null; sales?: number | null }>(clips: T[] | undefined): T | undefined {
   return sortRows((clips ?? []).filter((clip) => clip.views && clip.sales), (clip) => clip.sales! / clip.views!, 'desc')[0];

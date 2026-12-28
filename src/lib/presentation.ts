@@ -13,6 +13,8 @@ export function formatDay(value: string) {
   const parsed = new Date(value + 'T00:00:00+07:00');
   return Number.isNaN(parsed.getTime()) ? value : day.format(parsed);
 }
+/** Two days as one range, naming a shared month or year once. */
+export const formatDays = (start: string, end: string) => day.formatRange(new Date(start + 'T00:00:00+07:00'), new Date(end + 'T00:00:00+07:00'));
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : 'ดำเนินการไม่สำเร็จ';
 
 export function elapsedTime(start: string, now: number): string {

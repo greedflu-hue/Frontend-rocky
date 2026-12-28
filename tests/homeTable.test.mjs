@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/home/homeTable.ts', impor
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { sortRows, nextSort, barShare, percent, statusTone, shortNumber, cleanHookLine, rowStatus, rankThemes, compareVerdict, bestSeller } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { sortRows, nextSort, barShare, percent, statusTone, shortNumber, cleanHookLine, rowStatus, rankThemes, compareVerdict, unevenData, bestSeller } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 test('sorts numbers both ways and always keeps empty values last', () => {
   const rows = [{ v: 5 }, { v: null }, { v: 20 }, { v: 5 }, { v: 1 }];
@@ -62,6 +62,17 @@ test('the compare verdict needs two brands with complete figures', () => {
   assert.equal(compareVerdict([brand('same', 1000, 10), brand('tie', 1000, 10)]), null);
   assert.equal(bestSeller([{ id: 1, views: 1000, sales: 5 }, { id: 2, views: 100, sales: 3 }, { id: 3, views: null, sales: 99 }]).id, 2);
   assert.equal(bestSeller([{ id: 1, views: 1000, sales: 0 }]), undefined);
+});
+
+test('totals are only compared between brands with the same days and number of clips', () => {
+  const brand = (clip_count, date_range, run_date = '2026-12-28T01:50:00Z') => ({ clip_count, date_range, run_date });
+  const month = ['2026-11-28', '2026-12-27'];
+  assert.deepEqual(unevenData([brand(5, month), brand(5, [...month], '2026-12-28T09:00:00Z')]), []);
+  assert.deepEqual(unevenData([brand(5, month), brand(4, month)]), ['จำนวนคลิปไม่เท่ากัน']);
+  assert.deepEqual(unevenData([brand(5, month), brand(5, ['2026-11-15', '2026-12-14'])]), ['ข้อมูลมาจากคนละช่วงวัน']);
+  // Without the days, the round's own date stands in; a brand never collected has nothing to clash with.
+  assert.equal(unevenData([brand(5), brand(4, null, '2026-12-15T01:00:00Z')]).length, 2);
+  assert.deepEqual(unevenData([brand(5, month), brand(0, null, null)]), []);
 });
 
 test('cleanHookLine strips the report scaffolding before the hook itself', () => {
