@@ -43,6 +43,11 @@ test('our stand holds a modelled product with its price; a rival brings what its
   const { ours, rivals } = duelBrands(rows, profiles);
   const [toner] = duelItems(ours[0]), [mask] = duelItems(rivals[0]);
   assert.deepEqual([toner.model, toner.price, toner.sold], ['dokdo', { now: '700 บาท', usual: '900 บาท' }, undefined]);
+  // Its clips sell the same product under the shop's own name: one entry, with our model and the shop's price and sales.
+  const clips = [{ ...market(1, '').products[0], id: 'pad', name: 'Dokdo Pad' }, { ...market(1, '').products[0], id: 'ton', name: '[Official] Round Lab 1025 DOKDO Toner 200ml', price: '฿465.00' }];
+  const soap = product(5, 'Soybean Panthenol Cream 80 มล.');
+  const items = duelItems({ ...ours[0], own: { ...ours[0].own, products: [product(4, 'Birch Juice Moisturizing Pad'), soap, ...ours[0].own.products] }, products: clips });
+  assert.deepEqual(items.map((item) => [item.model, item.sold?.id, item.price?.now]), [['dokdo', 'ton', '฿465'], ['soybean', undefined, undefined], ['birchpad', undefined, undefined], [undefined, 'pad', '฿269']]);
   assert.deepEqual([mask.model, mask.price.now, mask.sold.id], [undefined, '฿269', 'k20']);
   assert.deepEqual([baht('700 บาท'), baht('1,190 บาท'), baht('฿269'), baht('เริ่มที่ 90 บาท')], ['฿700', '฿1,190', '฿269', 'เริ่มที่ 90 บาท']);
 });

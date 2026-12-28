@@ -17,7 +17,7 @@ import { plainModel, towerModel } from '../features/sugar/brandModels';
 import { useShots } from '../features/sugar/ProductViewer';
 import { useStage } from '../features/sugar/useStage';
 import { featuredRank } from '../lib/featuredBrands';
-import { errorMessage, formatDate, formatDays } from '../lib/presentation';
+import { errorMessage, formatDay, formatDays } from '../lib/presentation';
 import { readCache, writeCache } from '../lib/tabCache';
 import '../styles/briefs.css';
 import '../styles/sight-data.css';
@@ -47,7 +47,7 @@ const productMetrics: { label: string; value: (product: BrandProduct) => number 
 ];
 /** The days the figures cover and when they were collected. */
 const collected = (brand: HomeBrand) => brand.run_date
-  ? `${brand.date_range ? `ยอดช่วง ${formatDays(...brand.date_range)} ` : ''}เก็บเมื่อ ${formatDate(brand.run_date)}` : '';
+  ? `${brand.date_range ? `ยอดช่วง ${formatDays(...brand.date_range)} ` : ''}เก็บเมื่อ ${formatDay(new Date(brand.run_date).toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }))}` : '';
 
 /** The chosen products side by side in 3D, ours on the red stand; drag to turn them. */
 function Duel({ brands, items, all }: { brands: DuelBrand[]; items: (DuelItem | undefined)[]; all: DuelBrand[] }) {
@@ -96,7 +96,7 @@ export function ComparePage({ team }: { team: boolean }) {
   const chosen = useMemo(() => pickBrands((params.get('brands') ?? '').split(',').map(Number).filter(Boolean), ours, rivals, MAX), [params, ours, rivals]);
   const chosenIds = chosen.map((brand) => brand.brand_id);
   const setChosen = (ids: number[]) => setParams({ brands: ids.join(',') }, { replace: true });
-  const choices = useMemo(() => chosen.map((brand) => duelItems(brand).slice(0, 6)), [chosen]);
+  const choices = useMemo(() => chosen.map((brand) => duelItems(brand).slice(0, 9)), [chosen]);
   const items = chosen.map((brand, index) => choices[index].find((item) => item.key === picked[brand.brand_id]) ?? choices[index][0] as DuelItem | undefined);
   const shots = useShots(choices.flat().flatMap((item) => item.model ?? []));
 
@@ -167,7 +167,7 @@ export function ComparePage({ team }: { team: boolean }) {
   const lessonClip = lesson && bestSeller(lesson.all_clips);
 
   const salesRows = productMetrics.map((metric) => figures(metric.label, items.map((item) => item?.sold ? metric.value(item.sold) : null), metric.show, (_, index) => items[index]?.sold ? empty : dash, metric.neutral));
-  const unsold = salesRows.some(Boolean) && note('ยังไม่มียอดจาก Kalodata ของ ', items.flatMap((item, index) => item && !item.sold && chosen[index].run_date ? item.name : []));
+  const unsold = salesRows.some(Boolean) && note('ไม่มียอด เพราะคลิปที่เก็บรอบนี้ไม่ได้ขาย ', items.flatMap((item, index) => item && !item.sold && chosen[index].run_date ? item.name : []));
   const clipRows = <>
     {metrics.map((metric) => figures(metric.total ? `${metric.label}${totalOf}` : metric.label, chosen.map(metric.value), metric.show, (brand) => !brand.run_date || (metric.sold && noSales(brand)) ? dash : metric.none ? reason(metric.none) : empty,
       metric.neutral || (metric.total && !!uneven.length), (brand) => {
@@ -246,7 +246,7 @@ export function ComparePage({ team }: { team: boolean }) {
 
       {!waiting.length && clipRows}
 
-      {part(withOurs ? 'เทียบสินค้า' : 'สินค้าที่ขายในคลิป', withOurs ? 'สินค้าเราจากหน้า Our Brand สินค้าคู่แข่งจาก Kalodata' : 'ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata',
+      {part(withOurs ? 'เทียบสินค้า' : 'สินค้าที่ขายในคลิป', withOurs ? 'จุดขายของเราจากหน้า Our Brand ยอดและราคาของสินค้าในคลิปจาก Kalodata' : 'ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata',
         [note('ยังไม่ได้เก็บสินค้าของ ', noItems.map((brand) => brand.brand_name)), !waiting.length && unsold], [
         row('สินค้า', (_, index) => { const item = items[index]; if (!item) return itemBlank(index);
           const Box = item.link ? 'a' : 'div';

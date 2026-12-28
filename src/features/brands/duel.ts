@@ -40,11 +40,19 @@ export function pickBrands(ids: number[], ours: DuelBrand[], rivals: DuelBrand[]
   return unique([left, named[0] === left ? undefined : named[0], ...rivals, ...ours]).slice(0, 2);
 }
 
-/** What a brand can put on its stand: our modelled products, then the ones its clips sell. */
-export const duelItems = (brand: DuelBrand): DuelItem[] => [
-  ...(brand.own ? ownItems(brand.own, brandModels(brand.own.name)) : []),
-  ...marketItems(brand, price, amount).map((item, index) => ({ ...item, sold: brand.products![index] })),
-];
+/** What a brand can put on its stand: our lead products, the ones its clips sell first, then whatever else the clips sell. */
+export function duelItems(brand: DuelBrand): DuelItem[] {
+  const inClips: DuelItem[] = marketItems(brand, price, amount).map((item, index) => ({ ...item, sold: brand.products![index] }));
+  if (!brand.own) return inClips;
+  const models = brandModels(brand.own.name);
+  const lead = ownItems(brand.own, models).map((item): DuelItem => {
+    // The shop writes the same product its own way: "Round Lab 1025 Dokdo Toner 200ml [Official]".
+    const model = models.find((entry) => entry.id === item.model), name = (model?.match ?? model?.name ?? item.name).toLowerCase();
+    const twin = inClips.find((entry) => entry.name.toLowerCase().includes(name));
+    return twin ? { ...item, sold: twin.sold, price: twin.price ?? item.price, link: item.link ?? twin.link } : item;
+  });
+  return [...lead.filter((item) => item.sold), ...lead.filter((item) => !item.sold), ...inClips.filter((item) => !lead.some((own) => own.sold === item.sold))];
+}
 
 /** "981 บาท" the way Kalodata's prices are shown, so two prices read alike. */
 export const baht = (text: string) => text.replace(/^([\d,.]+) บาท$/, '฿$1');
