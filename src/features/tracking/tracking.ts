@@ -88,6 +88,26 @@ export const sourceText = (item: Pick<TrackedPost, 'own_page'>) => item.own_page
 export const fromSource = (item: Pick<TrackedPost, 'own_page'>, source: Source) => source === 'all' || (source === 'page') === Boolean(item.own_page);
 
 /** The team's own clip is past 48 hours and nobody wrote what happened. Competitor clips and posts the system found by itself need no feedback. */
+export type Growth = { label: string; from: number; to: number; hours: number };
+/** How much a figure grew over the spans there is data for: the last round, 6 and 24 hours once collected that long, and since the start. */
+export function growthSpans(snapshots: TrackedPost['snapshots'], metric: Metric): Growth[] {
+  const read = snapshots.flatMap((snapshot) => snapshot[metric] == null ? [] : [{ at: Date.parse(snapshot.checked_at), value: snapshot[metric] }]);
+  const first = read[0], last = read.at(-1);
+  if (!first || !last || first === last) return [];
+  const since = (label: string, start: typeof first) => ({ label, from: start.value, to: last.value, hours: (last.at - start.at) / 3600000 });
+  // Rounds are not exactly an hour apart, so one a few minutes short of the span still counts.
+  const spans = [6, 24].flatMap((hours) => {
+    const start = read.filter((entry) => last.at - entry.at >= (hours - .25) * 3600000).at(-1);
+    return start && start !== first ? [since(`${hours} ชั่วโมงล่าสุด`, start)] : [];
+  });
+  const before = read.at(-2)!;
+  return [...before === first ? [] : [since('รอบล่าสุด', before)], ...spans, since('ตั้งแต่เริ่มเก็บ', first)];
+}
+export const hoursText = (hours: number) => hours < 1 ? `${Math.max(1, Math.round(hours * 60))} นาที` : `${Math.round(hours)} ชั่วโมง`;
+
+/** Comparing clips, feedback, brand reports, watch time and costs. The team does not use them yet, so the pages leave them out; true brings them all back. */
+export const teamTools: boolean = false;
+
 export function feedbackDue(item: TrackedPost, now = Date.now()) {
   if (item.feedback.length || isCompetitorClip(item) || item.added_by_team === false) return false;
   return item.checkpoint.target_at ? item.checkpoint.status !== 'pending'
@@ -111,9 +131,9 @@ export function ageText(published: string | null, at: string): string {
 }
 
 /** How far a clip is on its way to the 48-hour measurement, and what to do now. `share` goes from 0 to 1. */
-export function checkpointProgress(item: TrackedPost, now = Date.now()): { share: number; text: string } {
-  if (item.feedback.length) return { share: 1, text: 'บันทึก feedback แล้ว' };
-  if (feedbackDue(item, now)) return { share: 1, text: 'ครบ 48 ชั่วโมง รอ feedback' };
+export function checkpointProgress(item: TrackedPost, now = Date.now(), asksFeedback = true): { share: number; text: string } {
+  if (asksFeedback && item.feedback.length) return { share: 1, text: 'บันทึก feedback แล้ว' };
+  if (asksFeedback && feedbackDue(item, now)) return { share: 1, text: 'ครบ 48 ชั่วโมง รอ feedback' };
   if (!item.checkpoint.target_at) return { share: 0, text: 'ไม่ทราบเวลาโพสต์' };
   const hours = (Date.parse(item.checkpoint.target_at) - now) / 3600000;
   return hours > 0 ? { share: Math.max(0, 1 - hours / 48), text: `อีก ${Math.ceil(hours)} ชั่วโมงครบ 48 ชั่วโมง` }

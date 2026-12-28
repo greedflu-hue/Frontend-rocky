@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, BarChart3, Check, FileText } from 'lucide-react';
+import { ArrowRight, BarChart3, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { dueText, itemPath, nextStep, type Overview, type Viewer } from './content';
 import { DayTile } from './Progress';
@@ -9,10 +9,8 @@ const FIRST = 3;
 /** Everything that waits for this person, in any month, as one short list on top of the calendar. */
 export function TodoPanel({ overview, viewer }: { overview: Overview; viewer: Viewer }) {
   const [all, setAll] = useState(false);
-  const { brief_waiting: brief, waiting_for_lead: approvals, waiting_item, results_due: results, results_item, todo = [] } = overview;
+  const { waiting_for_lead: approvals, waiting_item, results_due: results, results_item, todo = [] } = overview;
   const cards = [
-    ...brief ? [{ key: 'brief', to: brief.count > 1 ? '/briefs' : `/briefs?id=${brief.id}`, mark: <FileText size={22} />,
-      name: `${brief.count} บรีฟ`, text: brief.answer ? 'อ่านแล้วตอบรับ' : 'แก้ตามที่ KOL ขอ แล้วส่งใหม่', due: '' }] : [],
     ...approvals && waiting_item ? [{ key: 'approve', to: itemPath(waiting_item), mark: <Check size={22} />, name: `${approvals} งานรออนุมัติ`, text: 'อ่านแล้วอนุมัติ', due: '' }] : [],
     ...results && results_item ? [{ key: 'results', to: itemPath(results_item), mark: <BarChart3 size={22} />, name: `${results} งานครบวันประเมินผล`, text: 'กรอกยอดหลังโพสต์', due: '' }] : [],
     ...todo.map((job) => ({ key: String(job.id), to: itemPath(job), mark: undefined, date: job.plan_date, name: job.name || 'ยังไม่ตั้งชื่อ',

@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, post } from '../../api';
 import { errorMessage } from '../../lib/presentation';
-import { changedKeys, stillUnsaved, type Brief, type BriefData } from './brief';
+import { changedKeys, stillUnsaved, worthSending, type Brief, type BriefData, type Refused } from './brief';
 
 const LOOK_AGAIN = 3000, SAVE_AFTER = 700, MARK_FOR = 4000;
+
+/** `refused`: the server took the rest, but some fields cannot stay as typed. */
+export type Saved = 'saved' | 'refused' | 'failed';
 
 /** One brief kept in step with the server: typing is saved by itself, and the other side's changes appear within seconds. */
 // shortcut: asks the server every 3 seconds, move to WebSockets if hundreds of briefs are open at once
@@ -15,7 +18,9 @@ export function useBrief(id: number) {
   const [saveError, setSaveError] = useState('');
   const latest = useRef<Brief>(undefined);
   const unsaved = useRef<BriefData>({});
-  const saving = useRef<Promise<boolean>>(undefined);
+  const refusedValues = useRef<BriefData>({});
+  const [refused, setRefused] = useState<Refused>({});
+  const saving = useRef<Promise<Saved>>(undefined);
 
   const show = useCallback((next: Brief) => {
     const before = latest.current;
@@ -58,18 +63,30 @@ export function useBrief(id: number) {
     return () => { live = false; window.clearInterval(timer); window.clearTimeout(clear); document.removeEventListener('visibilitychange', onShow); };
   }, [id, show]);
 
-  /** Sends what was typed; false when the server refused it. One request at a time, so an older one cannot land last. */
-  const flush = useCallback(async (): Promise<boolean> => {
+  /** Sends what was typed. One request at a time, so an older one cannot land last. */
+  const flush = useCallback(async (): Promise<Saved> => {
     while (saving.current) await saving.current;
-    const sent = unsaved.current;
-    if (!Object.keys(sent).length) return true;
-    saving.current = post<Brief>(`content/briefs/${id}/`, sent).then((next) => {
-      unsaved.current = stillUnsaved(unsaved.current, sent);
-      show(next);
+    if (!Object.keys(unsaved.current).length) return 'saved';
+    const sent = worthSending(unsaved.current, refusedValues.current);
+    if (!Object.keys(sent).length) return 'refused';
+    const settle = (why: Refused): Saved => {
+      const taken = Object.fromEntries(Object.entries(sent).filter(([key]) => !(key in why)));
+      refusedValues.current = Object.fromEntries(Object.keys(why).map((key) => [key, sent[key]]));
+      unsaved.current = stillUnsaved(unsaved.current, taken);
+      setRefused(why);
       setTyping(unsaved.current);
       setSaveError('');
-      return true;
-    }, (reason) => { setSaveError(errorMessage(reason)); return false; }).finally(() => { saving.current = undefined; });
+      return Object.keys(why).length ? 'refused' : 'saved';
+    };
+    saving.current = post<Brief>(`content/briefs/${id}/`, sent).then((next) => {
+      const result = settle(next.refused ?? {});
+      show(next);
+      return result;
+    }, (reason): Saved => {
+      if (reason instanceof Error && 'refused' in reason && reason.refused) return settle(reason.refused as Refused);
+      setSaveError(errorMessage(reason));
+      return 'failed';
+    }).finally(() => { saving.current = undefined; });
     return saving.current;
   }, [id, show]);
 
@@ -86,5 +103,7 @@ export function useBrief(id: number) {
     unsaved.current = { ...unsaved.current, [key]: value };
     setTyping(unsaved.current);
   };
-  return { brief, data: { ...brief?.data, ...typing } as BriefData, dirty: Object.keys(typing).length > 0, marked, failure, saveError, edit, flush, show };
+  // A reason counts only while the field still holds what was refused.
+  const problems = Object.fromEntries(Object.entries(refused).filter(([key]) => key in typing && typing[key] === refusedValues.current[key]));
+  return { brief, problems, data: { ...brief?.data, ...typing } as BriefData, dirty: Object.keys(typing).length > 0, marked, failure, saveError, edit, flush, show };
 }

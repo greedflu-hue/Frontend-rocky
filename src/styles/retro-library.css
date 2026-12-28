@@ -81,6 +81,7 @@
 .retro .clip-card__metrics > div { min-width: 0; }
 .retro .clip-card__metrics dt { font-size: .875rem; }
 .retro .clip-card__metrics dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.retro .clip-card__taken { margin: 0; padding: 0 16px 12px; color: var(--sv-ink-2); font-size: .875rem; }
 .retro .clip-card__status { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 12px 16px; border-top: var(--rule-w, 2px) dotted var(--rule, var(--ink)); font-size: .875rem; }
 .retro .clip-card__status > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .retro .clip-pagination { flex-wrap: wrap; gap: 12px; padding: 16px 24px; border-top: var(--border); background: var(--paper); }

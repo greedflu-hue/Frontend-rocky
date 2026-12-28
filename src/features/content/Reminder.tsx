@@ -23,18 +23,6 @@ export function WaitingForLead({ overview }: { overview?: Overview }) {
   </div>;
 }
 
-/** Briefs whose next step is this person's. Unlike a notice it stays until the step is done. */
-export function BriefWaiting({ overview }: { overview?: Overview }) {
-  const { pathname } = useLocation();
-  const waiting = overview?.brief_waiting;
-  if (!waiting || pathname === '/briefs') return null;
-  return <div className="content-reminder" role="status">
-    <p><b>{waiting.answer ? `มี ${waiting.count} บรีฟรอคุณกดรับงาน` : `มี ${waiting.count} บรีฟที่ KOL ขอให้แก้`}</b>
-      <small>{waiting.answer ? 'กดรับงานแล้ว งานจะเข้าปฏิทินให้เอง' : 'แก้แล้วส่งอีกครั้ง เพื่อให้ KOL รับงาน'}</small></p>
-    <Link className="btn btn--primary" to={waiting.count > 1 ? '/briefs' : `/briefs?id=${waiting.id}`}>เปิดบรีฟ</Link>
-  </div>;
-}
-
 /** Posts old enough to be judged, still without numbers. */
 export function ResultsDue({ overview }: { overview?: Overview }) {
   if (!overview?.results_due) return null;
@@ -60,7 +48,7 @@ export function useOverview(enabled: boolean, pathname: string) {
   return overview;
 }
 
-/** News from an operator, a KOL or the system, behind a bell in the header. Each stays until it is acknowledged. */
+/** News from an operator or the system, behind a bell in the header. Each stays until it is acknowledged. */
 export function NoticeBell({ notices }: { notices: Overview['notices'] }) {
   const [read, setRead] = useState<number[]>([]);
   const [error, setError] = useState('');
@@ -118,9 +106,8 @@ export function NoticeBell({ notices }: { notices: Overview['notices'] }) {
 
 /** The calendar's reminders on every page but the calendar, which shows its own. */
 export function SiteReminder({ overview }: { overview?: Overview }) {
-  if (!(overview?.reminder || overview?.waiting_for_lead || overview?.results_due || overview?.brief_waiting)) return null;
+  if (!(overview?.reminder || overview?.waiting_for_lead || overview?.results_due)) return null;
   return <div className="home-wrap home-alert">
-    <BriefWaiting overview={overview} />
     <WaitingForLead overview={overview} />
     <ResultsDue overview={overview} />
     {overview.reminder && <Reminder reminder={overview.reminder} link />}

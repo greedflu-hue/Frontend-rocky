@@ -32,7 +32,7 @@ let kept: BrandProfile[] | undefined;
 export function BrandsPage({ user }: { user: User }) {
   const [params, setParams] = useSearchParams();
   const id = Number(params.get('id')) || undefined;
-  const allowed = user.operator || user.creator;
+  const allowed = user.operator;
   const [brands, setBrands] = useState(allowed ? kept : undefined);
   const [failure, setFailure] = useState('');
   const [form, setForm] = useState<Form>();
@@ -106,7 +106,7 @@ export function BrandsPage({ user }: { user: User }) {
       {sold && <MarketActions brand={sold} />}</BrandHero>}</BrandStage>}
     <div className="home-wrap run-page content briefs sight-look brand-page" data-bare={!brand || undefined}>
     {brands && !brands.length && <p className="content__empty">ยังไม่มีแบรนด์ {addBrand}</p>}
-    {!allowed && <p className="content__empty">หน้านี้สำหรับ KOL และผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p>}
+    {!allowed && <p className="content__empty">หน้านี้สำหรับผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็นผู้ดูแล</p>}
     {failure && <div className="content__failure"><Alert className="mb-0">{failure}</Alert><button type="button" className="btn" onClick={() => void load()}>โหลดอีกครั้ง</button></div>}
     {allowed && !brands && !failure && <Loading label="กำลังโหลดข้อมูลแบรนด์" />}
     {brands && id && !brand && <p className="content__empty">ไม่พบแบรนด์นี้ อาจถูกลบไปแล้ว</p>}

@@ -2,7 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { watchedText } from '../../lib/clipMetrics';
 import { formatDate } from '../../lib/presentation';
-import { changeText, checkpointProgress, creatorName, feedbackDue, platformName, postStatus, postTitle, sourceText, valueText, type TrackedPost } from './tracking';
+import { changeText, checkpointProgress, creatorName, feedbackDue, platformName, postStatus, postTitle, sourceText, teamTools, valueText, type TrackedPost } from './tracking';
 import { ClipMeta } from '../clips/ClipMeta';
 import { PostThumbnail } from './PostThumbnail';
 
@@ -14,8 +14,8 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
   const creator = item.kol_name || creatorName(item);
   // The page already says when figures were last collected; a card repeats it only when its own are older.
   const stale = last && Date.now() - Date.parse(last.checked_at) > 2 * 3600000;
-  const progress = checkpointProgress(item);
-  const origin = item.source_report ? `ลองตามรายงาน ${item.source_report.brand_name}`
+  const progress = checkpointProgress(item, undefined, teamTools);
+  const origin = !teamTools ? '' : item.source_report ? `ลองตามรายงาน ${item.source_report.brand_name}`
     : item.competitor_baseline ? `คลิปคู่แข่ง ${item.competitor_baseline.brand}` : '';
   return <li className="tk-clip">
     <Link to={`?preview=${item.id}`} onClick={(event) => onOpen(event.currentTarget)} className="tk-clip__card">
@@ -27,7 +27,7 @@ export function TrackedPostCard({ item, onOpen }: { item: TrackedPost; onOpen: (
           {delta != null && delta !== 0 && <span>{changeText(delta)} จากรอบก่อน</span>}
         </span>
       </span>
-      <span className="tk-clip__track" data-due={feedbackDue(item)}>
+      <span className="tk-clip__track" data-due={teamTools && feedbackDue(item)}>
         <span className="tk-clip__line" aria-hidden="true"><i style={{ transform: `scaleX(${progress.share})` }} /></span>
         {progress.text}
       </span>

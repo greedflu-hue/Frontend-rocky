@@ -191,21 +191,37 @@
   .job__actions .btn { flex: 1 1 100%; }
 }
 
-/* briefs, grouped by whose turn it is */
-.brief-group { margin-top: 32px; }
-.brief-group[data-turn="me"] { margin-top: 0; padding: 20px 24px 8px; border-radius: 16px; background: var(--sv-soft); }
-.retro.workspace-theme .brief-group h2 { display: inline; margin: 0; font-size: 1.25rem; font-weight: 700; }
-.brief-group h2 span { margin-left: 4px; color: var(--sv-ink-2); font-weight: 500; }
-.brief-group summary { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; }
-.brief-rows { margin: 8px 0 0; padding: 0; list-style: none; }
-.brief-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(150px, .8fr) 116px; align-items: center; gap: 8px 20px; padding: 16px 0; border-top: 1px solid var(--sv-line); }
-.brief-row > div:nth-child(2) > a { color: var(--sv-ink); font-size: 1.125rem; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
-/* the whole row opens the brief; only the calendar button lies above it */
-.brief-row > div:nth-child(2) > a::after { content: ""; position: absolute; inset: 0 -12px; border-radius: 12px; }
-.brief-row:hover > div:nth-child(2) > a { color: var(--sv-red-700); }
-.brief-row > .btn { position: relative; }
-.brief-row small { display: block; color: var(--sv-ink-2); font-size: .875rem; }
-.retro.workspace-theme .brief-row .btn { min-width: 0; padding-inline: 12px; }
+/* briefs as a table, grouped by whose turn it is */
+.brief-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 20px; }
+.brief-filter label { display: grid; gap: 6px; width: 220px; font-size: .875rem; font-weight: 600; }
+.retro.workspace-theme .brief-filter .sv-select { min-width: 0; }
+.brief-filter > .link-button { min-height: 44px; }
+.brief-filter p { margin: 0 0 0 auto; color: var(--sv-ink-2); font-size: .875rem; line-height: 44px; }
+.brief-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; }
+.brief-table :is(td, th) { padding: 10px 16px 10px 0; border-top: 1px solid var(--sv-line); vertical-align: middle; overflow-wrap: anywhere; line-height: 1.5; }
+.brief-table thead th { padding-block: 0 10px; border: 0; color: var(--sv-ink-2); font-size: .875rem; font-weight: 600; }
+.brief-table :is(td, th):first-child { padding-left: 16px; }
+.brief-table thead th:nth-child(1) { width: 78px; }
+.brief-table thead th:nth-child(3) { width: 12%; }
+.brief-table thead th:nth-child(4) { width: 14%; }
+.brief-table thead th:nth-child(6) { width: 104px; }
+.brief-table thead th:nth-child(7) { width: 22%; }
+.brief-table thead th:nth-child(8) { width: 64px; }
+.brief-table tbody[data-turn="me"] { background: var(--sv-soft); }
+.brief-table tbody tr:not(.brief-table__group) { cursor: pointer; }
+.brief-table tbody tr:not(.brief-table__group):hover { background: var(--sv-soft); }
+.brief-table tbody th a { color: var(--sv-ink); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+.brief-table .day-tile { width: 46px; height: 46px; border-radius: 10px; }
+.brief-table .day-tile b { font-size: 1.0625rem; }
+.brief-table .day-tile small { font-size: .75rem; }
+.brief-table tr:hover th a { color: var(--sv-red-700); }
+.brief-table .brief-table__group th { padding-block: 20px 10px; font-size: 1.125rem; font-weight: 700; }
+.brief-table__group span { color: var(--sv-ink-2); font-weight: 500; }
+.brief-table__group button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.brief-table__group button[aria-expanded="false"] svg { transform: rotate(-90deg); }
+.brief-table small { display: block; color: var(--sv-ink-2); font-size: .875rem; font-weight: 400; }
+.brief-table__none { color: var(--sv-ink-2); }
+.retro.workspace-theme .brief-table .btn { min-width: 0; width: 44px; padding-inline: 0; justify-content: center; }
 
 /* one brief */
 .brief-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-bottom: 8px; }
@@ -251,21 +267,47 @@
 .briefs .brief-steps button[data-marked] { border-radius: 0; background: none; }
 .briefs .brief-steps button[data-marked]:not([aria-current]) { box-shadow: none; }
 .brief-steps [data-marked] small { color: var(--sv-red-700); font-weight: 600; }
-.briefs .brief-hint { margin: 0 0 24px; color: var(--sv-ink-2); outline: 0; }
+.briefs .brief-hint { margin: 0 0 16px; color: var(--sv-ink-2); outline: 0; }
 
-.brief-form { display: grid; gap: 32px; }
-.retro.workspace-theme .brief-form > section > h3 { margin: 0 0 14px; font-size: 1.25rem; font-weight: 700; }
-.brief-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
-.brief-fields > .brief-picker, .brief-cell[data-wide] { grid-column: 1 / -1; }
-.brief-fields > .brief-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
-.brief-fields > .brief-picker > a { grid-column: 1 / -1; }
+.brief-form { display: grid; gap: 24px; container-type: inline-size; }
+.retro.workspace-theme .brief-form > section > h3:has(button) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brief-form > section > h3 .link-button { font-size: .875rem; }
+.retro.workspace-theme .brief-form .brief-add { min-height: 40px; }
+/* the AI's box stands in the form itself, where the eye already is */
+.brief-ai { display: grid; gap: 10px; min-width: 0; padding: 20px; border: 1.5px solid var(--sv-ring); border-radius: 16px; background: var(--sv-soft); scroll-margin-top: 88px; }
+.retro.workspace-theme .brief-form > .brief-ai > h3 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.brief-ai h3 svg { flex: none; color: var(--sv-red); }
+.brief-ai__say { display: grid; gap: 12px; min-width: 0; }
+.brief-ai p { margin: 0; }
+.brief-ai .textarea { width: 100%; box-sizing: border-box; background: #fff; }
+.brief-ai[data-done] { gap: 4px; padding: 14px 18px; }
+.brief-ai[data-done] .brief-ai__say { gap: 8px; font-size: .9375rem; }
+.retro.workspace-theme .brief-ai[data-done] .btn { min-height: 40px; padding-block: 0; }
+.brief-ai[data-done] .brief-ai__do .brief-link { min-height: 40px; }
+.brief-tips { font-size: .9375rem; }
+.brief-tips summary { width: fit-content; min-height: 28px; color: var(--sv-ink-2); cursor: pointer; }
+.brief-tips summary:hover { color: var(--sv-red-700); }
+.brief-ai__do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.retro.workspace-theme .brief-form > section > h3 { margin: 0 0 10px; font-size: 1.125rem; font-weight: 700; }
+.brief-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; align-items: start; }
+.brief-cell[data-wide] { grid-column: 1 / -1; }
+.retro.workspace-theme .brief-form :is(.input, .sv-select__trigger) { height: 46px; min-height: 46px; padding-block: 0; }
+@container (min-width: 700px) {
+  .brief-fields[data-across="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .brief-fields[data-across="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  /* the name of the platforms on the same line as their boxes; a floated legend is laid out like any other child */
+  .brief-form .content-platforms { align-items: center; }
+  .brief-form .content-platforms legend { float: left; width: auto; margin: 0 8px 0 0; }
+}
 .brief-cell { display: grid; gap: 12px; min-width: 0; }
 .brief-cell :is(.textarea, .input) { width: 100%; box-sizing: border-box; }
-.brief-must { margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: var(--sv-soft); color: var(--sv-red-700); font-size: .8125rem; font-weight: 600; }
+.brief-fields[data-across="4"] { align-items: end; }
+.brief-must { display: inline-block; margin-left: 8px; white-space: nowrap; padding: 1px 8px; border-radius: 6px; background: var(--sv-soft); color: var(--sv-red-700); font-size: .8125rem; font-weight: 600; }
 .brief-fold { border-top: 1px solid var(--sv-line); }
-.brief-form > .brief-fold + .brief-fold { margin-top: -32px; }
+.brief-form > .brief-fold + .brief-fold { margin-top: -24px; }
+.brief-form > section + .brief-fold { margin-top: -8px; }
 .brief-form > .brief-fold:last-child { border-bottom: 1px solid var(--sv-line); }
-.brief-fold summary { display: flex; align-items: center; gap: 12px; min-height: 64px; cursor: pointer; list-style: none; }
+.brief-fold summary { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; list-style: none; }
 .brief-fold summary::-webkit-details-marker { display: none; }
 .retro.workspace-theme .brief-fold h3 { flex: 1; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 600; }
 .brief-fold summary small { color: var(--sv-ink-2); font-size: .875rem; }
@@ -277,7 +319,7 @@
 .brief-turn > .btn--primary { margin-left: auto; }
 
 /* the brief as something to read */
-.brief-sheet { display: grid; gap: 36px; }
+.brief-sheet { display: grid; gap: 28px; }
 .brief-sheet section, .brief-sheet > dl { min-width: 0; }
 .retro.workspace-theme .briefs .brief-sheet h2 { margin: 0 0 14px; font-size: 1.375rem; font-weight: 700; }
 .brief-sheet dl { display: grid; gap: 14px; margin: 0; }
@@ -287,34 +329,42 @@
 .brief-key dt { color: var(--sv-ink-2); font-size: .875rem; }
 .brief-key dd { margin: 2px 0 0; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 .brief-key small { display: block; color: var(--sv-red-700); font-size: .875rem; font-weight: 500; }
-.brief-focus { padding: 20px 24px; border-radius: 16px; background: var(--sv-soft); }
-.retro.workspace-theme .briefs .brief-sheet .brief-focus h2 { margin-bottom: 4px; font-size: 1.0625rem; color: var(--sv-red-700); }
-.brief-focus p { margin: 0; font-size: 1.125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-.brief-product + .brief-product { margin-top: 28px; }
-.brief-product header { margin-bottom: 14px; }
-.retro.workspace-theme .brief-sheet h3 { margin: 0; font-size: 1.125rem; font-weight: 600; }
-.brief-product header p { margin: 0; color: var(--sv-ink-2); }
-.brief-scenes { display: grid; margin: 0; padding: 0; list-style: none; }
-.brief-scenes li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-top: 1px solid var(--sv-line); }
-.brief-scenes i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--sv-ink); color: #fff; font-style: normal; font-weight: 700; }
-.brief-scenes li > div { display: grid; gap: 12px; min-width: 0; }
-.retro.workspace-theme .brief-scenes h3 { min-height: 40px; display: flex; align-items: center; }
-.brief-scenes blockquote { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.55; overflow-wrap: anywhere; }
-.brief-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px !important; }
+.brief-glance > details { border-top: 1px solid var(--sv-line); }
+.brief-glance > details:last-child { border-bottom: 1px solid var(--sv-line); }
+.brief-glance > details[data-marked] { background: #fff4d6; }
+.brief-glance summary { display: grid; grid-template-columns: 150px minmax(0, 1fr) 20px; align-items: center; gap: 4px 16px; min-height: 52px; padding: 8px 0; cursor: pointer; list-style: none; }
+.brief-glance summary::-webkit-details-marker { display: none; }
+.brief-glance summary small { display: flex; align-items: center; gap: 10px; color: var(--sv-ink-2); font-size: .875rem; }
+.brief-glance summary b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.brief-glance summary svg { grid-area: 1 / -2; color: var(--sv-ink-2); transition: transform .2s var(--sv-ease); }
+.brief-glance details[open] summary svg { transform: rotate(180deg); }
+.brief-glance details[open] summary b { display: none; } /* the lines below say it in full */
+.brief-glance summary:hover :is(b, svg) { color: var(--sv-red-700); }
+.brief-glance dl { padding: 4px 36px 20px 166px; }
+.brief-glance[data-scenes] summary { grid-template-columns: 220px minmax(0, 1fr) 20px; }
+.brief-glance[data-scenes] dl { padding-left: 236px; }
+.brief-glance i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--sv-ink); color: #fff; font-style: normal; font-weight: 700; }
+.brief-all { justify-self: start; }
 .briefs .brief-blank { margin: 0; color: var(--sv-ink-2); }
 
 @media (max-width: 1000px) {
   .brief-layout, .brief-layout[data-reading] { grid-template: "next" "main" "more" / minmax(0, 1fr); }
   .brief-layout[data-reading] .brief-next { position: static; }
-  .brief-row { grid-template-columns: auto minmax(0, 1fr) 116px; }
-  .brief-row > :is(.brief-row__step, .road-line) { grid-column: 2 / -1; }
-  .brief-row > .btn { grid-column: 3; grid-row: 1; }
+  /* too narrow for eight columns: each brief becomes a card that names its own values */
+  .brief-table, .brief-table :is(tbody, .brief-table__group, .brief-table__group th) { display: block; }
+  .brief-table thead { display: none; }
+  .brief-table tbody { margin-bottom: 20px; border-radius: 16px; }
+  .brief-table tbody tr:not(.brief-table__group) { display: grid; grid-template-columns: 56px minmax(0, 1fr) 44px; align-items: center; gap: 6px 14px; padding: 16px; border-top: 1px solid var(--sv-line); }
+  .brief-table tr:not(.brief-table__group) > :is(td, th) { padding: 0; border: 0; }
+  .brief-table .brief-table__group th { padding: 16px 16px 10px; border: 0; }
+  .brief-table td[data-label] { grid-column: 2 / -1; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+  .brief-table td[data-label]::before { content: attr(data-label); color: var(--sv-ink-2); font-size: .875rem; }
+  .brief-table td:last-child { grid-column: 3; grid-row: 1; }
 }
 @media (max-width: 640px) {
-  .brief-group[data-turn="me"] { margin-inline: -4px; padding: 16px 16px 4px; }
-  .brief-row { grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; }
-  .brief-row > .btn { grid-column: 2; grid-row: auto; justify-self: start; }
-  .brief-row > span:empty { display: none; }
+  .brief-filter label { flex: 1 1 130px; width: auto; min-width: 0; }
+  .brief-filter p { flex-basis: 100%; margin: 0; line-height: 1.5; }
+  .brief-table td[data-label] { grid-column: 1 / -1; }
   .brief-head { grid-template-columns: auto minmax(0, 1fr); margin-bottom: 20px; }
   .brief-head > .road-line { grid-column: 1 / -1; }
   .brief-layout { gap: 28px; }
@@ -327,16 +377,16 @@
   .retro .brief-steps button[aria-current] { flex: 1; width: auto; grid-template-columns: auto minmax(0, 1fr); gap: 10px; justify-items: start; }
   .brief-steps [aria-current] i { background: var(--sv-red); box-shadow: none; color: #fff; }
   .brief-steps button:not([aria-current]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .brief-fields, .brief-fields > .brief-picker, .brief-pairs { grid-template-columns: minmax(0, 1fr); }
+  .brief-fields:not([data-across="4"]) { grid-template-columns: minmax(0, 1fr); }
+  .brief-glance summary, .brief-glance[data-scenes] summary { grid-template-columns: minmax(0, 1fr) 20px; padding: 10px 0; }
+  .brief-glance summary b { grid-column: 1 / -1; }
+  .brief-glance dl, .brief-glance[data-scenes] dl { padding: 0 0 18px; }
   .brief-turn .btn { flex: 1 1 100%; }
   .brief-turn .btn--primary { order: -1; }
-  .brief-scenes li { grid-template-columns: 32px minmax(0, 1fr); gap: 12px; }
-  .brief-scenes i { width: 32px; height: 32px; border-radius: 10px; }
-  .retro.workspace-theme .brief-scenes h3 { min-height: 32px; }
   /* the KOL's answer stays within reach while reading */
   .brief-next__actions[data-dock] { position: fixed; inset: auto 0 calc(63px + env(safe-area-inset-bottom)); z-index: 29; grid-template-columns: 1fr 1.4fr; padding: 10px 16px; border-top: 1px solid var(--sv-line); background: #fff; }
   .brief-next__actions[data-dock] .btn--primary { order: 1; }
   .briefs:has([data-dock]) { padding-bottom: 88px; }
   .retro.workspace-theme:has([data-dock]) :is(.sv-to-top, .sv-toast) { bottom: calc(154px + env(safe-area-inset-bottom)); }
 }
-@media (prefers-reduced-motion: reduce) { .retro.workspace-theme dialog.job, .todo a > svg, .brief-fold summary svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .retro.workspace-theme dialog.job, .todo a > svg, .brief-fold summary svg, .brief-glance summary svg { transition: none; } }

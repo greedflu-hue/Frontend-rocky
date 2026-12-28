@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/tracking/tracking.ts', im
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { ageText, checkpointProgress, colors, creatorHandle, feedbackDue, fromSource, isPublicInstagram, linkProblem, needsAccount, postTitle, startingClips, toggleClip, viewsAt48Hours } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { ageText, checkpointProgress, colors, creatorHandle, feedbackDue, fromSource, growthSpans, hoursText, isPublicInstagram, linkProblem, needsAccount, postTitle, startingClips, toggleClip, viewsAt48Hours } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 const now = Date.parse('2026-12-15T12:00:00Z');
 const post = (changes = {}) => ({
@@ -53,6 +53,7 @@ test('shows the way to the 48-hour checkpoint', () => {
   assert.deepEqual(at(null), { share: 0, text: 'ไม่ทราบเวลาโพสต์' });
   assert.equal(checkpointProgress(post(), now).text, 'ครบ 48 ชั่วโมง รอ feedback');
   assert.equal(checkpointProgress(post({ feedback: [{}] }), now).text, 'บันทึก feedback แล้ว');
+  for (const changes of [{}, { feedback: [{}] }]) assert.equal(checkpointProgress(post({ checkpoint: { target_at: '2026-12-01T00:00:00Z', status: 'captured' }, ...changes }), now, false).text, 'ครบ 48 ชั่วโมงแล้ว'); // while feedback is not in use
 });
 
 test('takes post links of YouTube, Facebook and Instagram', () => {
@@ -128,4 +129,16 @@ test('says what is wrong with a clip link before it is sent', () => {
   }
   assert.equal(linkProblem(link, '7512345678901234567'), '');
   assert.match(linkProblem(link, '123456'), /ไม่ใช่คลิปที่เลือกไว้/);
+});
+
+test('growth is told only for spans there is data for', () => {
+  const start = Date.parse('2026-12-24T00:00:00Z');
+  const rounds = (...views) => views.map((value, hour) => ({ checked_at: new Date(start + hour * 3600000 - (hour ? 60000 : 0)).toISOString(), views: value }));
+  const told = (...views) => growthSpans(rounds(...views), 'views').map(({ label, from, to }) => `${label} ${from}-${to}`);
+  assert.deepEqual([told(), told(5), told(null, 5)], [[], [], []]);
+  assert.deepEqual(told(1, 21), ['ตั้งแต่เริ่มเก็บ 1-21']); // the last round is the whole story
+  assert.deepEqual(told(1, 21, 42), ['รอบล่าสุด 21-42', 'ตั้งแต่เริ่มเก็บ 1-42']);
+  assert.deepEqual(told(1, 2, 3, 4, 5, 6, 7, 8), ['รอบล่าสุด 7-8', '6 ชั่วโมงล่าสุด 2-8', 'ตั้งแต่เริ่มเก็บ 1-8']);
+  assert.deepEqual(told(...Array.from({ length: 30 }, (_, hour) => hour)), ['รอบล่าสุด 28-29', '6 ชั่วโมงล่าสุด 23-29', '24 ชั่วโมงล่าสุด 5-29', 'ตั้งแต่เริ่มเก็บ 0-29']);
+  assert.deepEqual([hoursText(.5), hoursText(1.02), hoursText(24.4)], ['30 นาที', '1 ชั่วโมง', '24 ชั่วโมง']);
 });

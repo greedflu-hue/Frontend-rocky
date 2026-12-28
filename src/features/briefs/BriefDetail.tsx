@@ -1,5 +1,5 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Send, Trash2 } from 'lucide-react';
+import { Fragment, useEffect, useState, type CSSProperties } from 'react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Plus, Send, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, post, type User } from '../../api';
 import { Alert } from '../../components/Alert';
@@ -10,50 +10,51 @@ import type { BrandProfile } from '../brands/brands';
 import { ProductPicker } from '../brands/ProductPicker';
 import { dueText, itemPath } from '../content/content';
 import { DayTile, RoadLine } from '../content/Progress';
-import { aiEmpty, aiFacts, aiFields, aiUntouched, angleText, briefStage, briefStep, filled, isFilled, momentLabel, needed, openChanges, parts, type Angle, type Brief, type BriefData } from './brief';
+import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, fieldLabel, filled, holdsBack, isFilled, momentLabel, needed, parts, secondProduct, type Angle, type Brief } from './brief';
 import { BriefAi } from './BriefAi';
-import { Field, Fold, Proposed, valueLabel } from './BriefFields';
+import { Field, Fold } from './BriefFields';
 import { BriefMessages } from './BriefMessages';
 import { BriefSheet } from './BriefSheet';
 import { useBrief } from './useBrief';
 
-const READ = parts.length; // the step after the four parts: the whole brief, as the KOL sees it
+const unfounded = (words: string[]) => `ตรวจก่อนใช้: ไม่พบ ${words.map((word) => `“${word}”`).join(', ')} ในบรีฟหรือข้อมูลแบรนด์`;
+const READ = parts.length, STORY = READ - 1; // READ is the step after the parts: the whole brief, to read once more
 
 export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: User; onBack: () => void; onDone: (text: string) => void }) {
-  const { brief, data, dirty, marked, failure, saveError, edit, flush, show } = useBrief(id);
+  const { brief, data, problems, dirty, marked, failure, saveError, edit, flush, show } = useBrief(id);
   const [picked, setPicked] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [proposing, setProposing] = useState(false);
-  const [draft, setDraft] = useState<BriefData>({}); // a KOL's changes, sent only when they say so
-  const [comment, setComment] = useState('');
+  const [held, setHeld] = useState(false); // tried to go on with something still missing
   const [direction, setDirection] = useState<string>(); // what the manager wants from the AI; until typed, what the last request said
+  const [angle, setAngle] = useState<string>(); // the story chosen here; until then, the one of the last request
+  const [added, setAdded] = useState(false); // asked for a second product, before anything of it is filled in
   const [ask, askDialog] = useConfirm();
-  const [brands, setBrands] = useState<BrandProfile[]>([]); // without them the product fields are typed by hand
-  useEffect(() => { if (user.operator) api<{ brands: BrandProfile[] }>('content/brands/').then((result) => setBrands(result.brands), () => undefined); }, [user.operator]);
+  const [brands, setBrands] = useState<BrandProfile[]>(); // without any, the product fields are typed by hand
+  useEffect(() => { api<{ brands: BrandProfile[] }>('content/brands/').then((result) => setBrands(result.brands), () => setBrands([])); }, []);
 
-  const unsent = Object.keys(draft).length > 0 || !!comment.trim();
+  // A finished draft goes into the brief by itself. If that fails it is still offered field by field.
+  const arrived = !!brief && !brief.item && brief.ai?.status === 'complete' && brief.ai.used === null && Object.keys(brief.ai.fields).length > 0;
   useEffect(() => {
-    if (!unsent) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [unsent]);
+    if (!arrived) return;
+    void (async () => {
+      if (await flush() === 'failed') return; // what was typed here meanwhile must reach the server first, or it would be written over
+      try { show(await post<Brief>(`content/briefs/${id}/ai-draft/use/`)); }
+      catch (reason) { setError(`ใส่ร่างของ AI ลงช่องไม่สำเร็จ กดใช้ทีละช่องได้: ${errorMessage(reason)}`); }
+    })();
+  }, [arrived, id, flush, show]);
 
-  const discard = () => { setProposing(false); setDraft({}); setComment(''); setError(''); };
-  const leave = (go: () => void) => unsent ? ask({ title: 'ทิ้งสิ่งที่แก้ไว้', confirmLabel: 'ทิ้งที่แก้', description: 'สิ่งที่แก้ไว้ยังไม่ได้ส่งให้ผู้ดูแล', onConfirm: go }) : go();
-  const back = <button type="button" className="link-button" onClick={() => leave(onBack)}><ArrowLeft size={18} aria-hidden="true" />บรีฟทั้งหมด</button>;
+  const back = <button type="button" className="link-button" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />บรีฟทั้งหมด</button>;
   if (!brief) return failure ? <><Alert>เปิดบรีฟไม่สำเร็จ: {failure}</Alert>{back}</> : <Loading label="กำลังเปิดบรีฟ" />;
-  const editable = user.operator, mine = brief.kol === user.username, unsentBrief = brief.status === 'draft' || brief.status === 'changes_requested';
-  const suggesting = proposing && mine && brief.status === 'sent', writing = editable || suggesting;
-  // Writing goes part by part and ends with reading it all; whoever only reads gets the whole brief at once.
-  const part = suggesting ? Math.min(picked ?? 0, READ - 1) : editable ? picked ?? (unsentBrief ? 0 : READ) : READ;
-  const reading = part === READ;
-  const form: BriefData = suggesting ? { ...data, ...draft } : data;
-  const proposal = suggesting ? draft : brief.proposal ?? {}, open = openChanges(data, proposal);
-  const ai = editable && !brief.item ? brief.ai : undefined, aiBusy = ai?.status === 'queued' || ai?.status === 'running';
-  const drafted = ai ? openChanges(data, ai.fields) : [], ready = ai ? aiUntouched(data, ai) : [], empty = aiEmpty(data);
-  const angles = ai?.angles ?? [], wish = direction ?? ai?.direction ?? '';
+  const unsentBrief = brief.status === 'draft';
+  // Writing goes part by part and ends with reading it all.
+  const part = picked ?? (unsentBrief ? 0 : READ), reading = part === READ;
+  const ai = !brief.item ? brief.ai : undefined, aiBusy = ai?.status === 'queued' || ai?.status === 'running';
+  const drafted = ai ? aiOffered(data, ai) : [], written = ai ? aiWritten(data, ai) : [], doubtful = [...drafted, ...written].filter((key) => ai?.checks[key]), empty = aiEmpty(data);
+  const angles = ai?.angles ?? [], wish = direction ?? ai?.direction ?? '', story = angle ?? ai?.angle ?? '';
+  const unsaved = Object.keys(problems), onlyRefused = dirty && unsaved.length > 0;
+  // A draft takes any link, so that it can be typed in peace; it only cannot be sent with this one.
+  const badLink = !!brief.data.kol_url && !brief.kol_url && data.kol_url === brief.data.kol_url ? 'ลิงก์นี้ยังไม่ใช่หน้าโปรไฟล์ วางลิงก์เต็ม เช่น https://www.tiktok.com/@ชื่อ' : '';
   const missing = needed.filter(([key]) => !isFilled(data[key]));
   const step = briefStep(brief, user);
   const due = brief.item ? '' : dueText('ส่งดราฟต์', String(data.draft_due ?? ''));
@@ -62,7 +63,9 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     setBusy(true);
     setError('');
     try {
-      if (!await flush()) return false;
+      const saved = await flush();
+      if (saved === 'failed') return false;
+      if (saved === 'refused' && (path === 'send' || path === 'accept')) { setError('แก้ช่องที่ยังบันทึกไม่ได้ก่อน'); return false; }
       show(await post<Brief>(`content/briefs/${id}/${path}/`, body));
       if (done) onDone(done);
       return true;
@@ -73,122 +76,137 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     try { await api(`content/briefs/${id}/`, { method: 'DELETE' }); onDone(done); onBack(); }
     catch (reason) { setError(errorMessage(reason)); }
   }
-  const askAi = (fields: string[], wanted = wish) => { setDirection(wanted); void run('ai-draft', { fields, direction: wanted }, ''); };
-  const askAngles = () => { setDirection(wish); void run('ai-draft', { angles: true, direction: wish }, ''); };
-  const chooseAngle = (angle: Angle) => { askAi(empty.length ? empty : aiFields, angleText(angle)); goPart(READ - 1); }; // the scenes are where the story shows
+  const askAi = (fields: string[], from = story) => { setDirection(wish); setAngle(from); return run('ai-draft', { fields, direction: wish, angle: from }, ''); };
+  const askAngles = () => { setDirection(wish); setAngle(''); void run('ai-draft', { angles: true, direction: wish }, ''); };
+  const undo = (keys: string[], all = false) => { for (const key of keys) edit(key, aiBefore(data, ai!, key, all)); };
+  const chooseAngle = (chosen: Angle) => {
+    // The stories fold away once one is taken, so the page would jump; the AI's box says what happens next.
+    const draft = () => void askAi(empty.length ? empty : aiFields, angleText(chosen)).then(() => window.setTimeout(() => document.getElementById('brief-ai')?.scrollIntoView()));
+    if (empty.length) draft();
+    else ask({ title: 'เขียนใหม่ทุกช่อง', confirmLabel: 'เขียนใหม่', description: `ช่องที่ AI เขียนได้มีข้อความครบแล้ว ถ้าใช้มุมนี้ AI จะเขียนทับทั้ง ${aiFields.length} ช่อง ย้อนกลับได้หลังเขียนเสร็จ`, onConfirm: draft });
+  };
   // A new request replaces the last answer, so the drafts nobody has used yet would be gone.
   const askOne = (key: string) => drafted.length ? ask({ title: 'ให้ AI เขียนช่องนี้ใหม่', confirmLabel: 'เขียนใหม่',
-    description: `ร่างอีก ${drafted.length} ช่องที่ยังไม่ได้ใช้จะหายไป ถ้าอยากเก็บ ให้กดใช้ก่อน`, onConfirm: () => askAi([key]) }) : askAi([key]);
+    description: `ร่างอีก ${drafted.length} ช่องที่ยังไม่ได้ใช้จะหายไป ถ้าอยากเก็บ ให้กดใช้ก่อน`, onConfirm: () => void askAi([key]) }) : void askAi([key]);
   async function closeAi() {
     setBusy(true);
     setError('');
-    try { if (await flush()) show(await api<Brief>(`content/briefs/${id}/ai-draft/`, { method: 'DELETE' })); }
+    try { if (await flush() !== 'failed') show(await api<Brief>(`content/briefs/${id}/ai-draft/`, { method: 'DELETE' })); }
     catch (reason) { setError(errorMessage(reason)); }
     finally { setBusy(false); }
   }
+  /** A draft leaves its first part only once that is filled in; otherwise this goes to the first field missing. */
+  function mayOpen(index: number) {
+    const lacking = unsentBrief && index > 0 ? holdsBack(data) : [];
+    setHeld(lacking.length > 0);
+    if (lacking.length) goTo(lacking[0]);
+    return !lacking.length;
+  }
   function goPart(index: number) {
+    if (!mayOpen(index)) return;
     setPicked(index);
     window.setTimeout(() => { const title = document.getElementById('brief-part'); title?.focus({ preventScroll: true }); title?.closest('.brief-main')?.scrollIntoView(); }); // once the part is drawn
   }
   function goTo(key: string) {
-    setPicked(Math.max(0, parts.findIndex((entry) => entry.groups.some((group) => group.fields.some((field) => field.key === key)))));
+    const index = Math.max(0, parts.findIndex((entry) => entry.groups.some((group) => group.fields.some((field) => field.key === key))));
+    if (index > 0 && !mayOpen(index)) return;
+    setPicked(index);
     window.setTimeout(() => {
       const field = document.getElementById(`brief-${key}`) ?? document.querySelector<HTMLInputElement>('.content-platforms input'), fold = field?.closest('details');
       if (fold) fold.open = true;
       field?.focus();
     });
   }
-  const send = (take: string[] = []) => ask({ title: 'ส่งบรีฟให้ KOL', confirmLabel: 'ส่งบรีฟ', description: `${brief.kol} จะเห็นบรีฟนี้ทุกส่วน รวมค่าใช้จ่าย หลังส่งแล้วยังแก้ได้ และ KOL จะเห็นที่แก้ทันที`,
-    onConfirm: () => { for (const key of take) edit(key, proposal[key]!); setPicked(undefined); void run('send', {}, 'ส่งบรีฟให้ KOL แล้ว'); } });
-  const accept = () => ask({ title: 'รับงานนี้', confirmLabel: 'รับงาน', description: `งาน "${brief.campaign}" จะเข้าปฏิทินของคุณวันที่ ${momentLabel(brief.post_at)} พร้อม Story Board จากบรีฟ`,
-    onConfirm: () => { void run('reply', { accept: true }, 'รับงานแล้ว งานอยู่ในปฏิทิน'); } });
+  const hasSecond = added || secondProduct.some((key) => isFilled(data[key]));
+  const addSecond = () => { setAdded(true); window.setTimeout(() => document.getElementById(brands?.length ? 'pick-brand-2' : 'brief-product_2_brand')?.focus()); };
+  function dropSecond() {
+    const clear = () => { for (const key of secondProduct) if (isFilled(data[key])) edit(key, ''); setAdded(false); };
+    if (secondProduct.some((key) => isFilled(data[key]))) ask({ title: 'เอาสินค้าที่ 2 ออก', confirmLabel: 'เอาออก', description: 'ข้อมูลของสินค้าที่ 2 ในบรีฟนี้จะถูกล้าง สินค้าใน Our Brand ไม่เปลี่ยน', onConfirm: clear });
+    else clear();
+  }
+  const send = () => ask({ title: 'บันทึกว่าส่งบรีฟแล้ว', confirmLabel: 'ส่งแล้ว', description: `ระบบไม่ได้ส่งให้ ${brief.kol} เอง ส่งทาง LINE หรือแชตก่อน แล้วค่อยบันทึกที่นี่ หลังบันทึกยังแก้บรีฟได้${doubtful.length ? ` ยังมี ${doubtful.length} ช่องที่ AI เขียนและควรตรวจก่อนส่ง: ${doubtful.map(fieldLabel).join(', ')}` : ''}`,
+    onConfirm: () => { setPicked(undefined); void run('send', {}, 'บันทึกว่าส่งบรีฟแล้ว'); } });
+  const accept = () => ask({ title: 'KOL รับงานแล้ว', confirmLabel: 'บันทึกว่ารับงาน', description: `งาน "${brief.campaign}" จะเข้าปฏิทินของ ${brief.manager} วันที่ ${momentLabel(brief.post_at)} พร้อม Story Board จากบรีฟ หลังจากนี้ยกเลิกบรีฟไม่ได้`,
+    onConfirm: () => { void run('accept', {}, 'บันทึกแล้ว งานอยู่ในปฏิทิน'); } });
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => onDone(`คัดลอก${label}แล้ว`), () => setError('คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'));
-  const sendButton = <button type="button" className={open.length ? 'btn' : 'btn btn--primary'} disabled={busy} onClick={() => send()}><Send size={16} aria-hidden="true" />
-    {brief.status === 'draft' ? `ส่งให้ ${brief.kol}` : open.length ? 'ส่งโดยไม่ใช้ที่เหลือ' : 'ส่งอีกครั้ง'}</button>;
-  const drop = !editable || brief.item ? null : brief.status === 'draft'
+  const sendButton = <button type="button" className="btn btn--primary" disabled={busy} onClick={send}><Send size={16} aria-hidden="true" />บันทึกว่าส่งแล้ว</button>;
+  const drop = brief.item ? null : brief.status === 'draft'
     ? <button type="button" className="link-button" disabled={busy} onClick={() => ask({ title: 'ลบบรีฟนี้', confirmLabel: 'ลบบรีฟ', description: `ลบบรีฟ "${brief.campaign}" ถาวร กู้คืนไม่ได้`, onConfirm: () => void remove('ลบบรีฟแล้ว') })}>
       <Trash2 size={16} aria-hidden="true" />ลบบรีฟ</button>
     : <button type="button" className="link-button" disabled={busy} onClick={() => ask({ title: 'ยกเลิกบรีฟนี้', confirmLabel: 'ยกเลิกบรีฟ',
-      description: `บรีฟ "${brief.campaign}" และข้อความทั้งหมดจะถูกลบถาวร กู้คืนไม่ได้ และ ${brief.kol} จะได้รับแจ้งว่าไม่ต้องทำต่อ`, onConfirm: () => void remove('ยกเลิกบรีฟแล้ว') })}>
+      description: `บรีฟ "${brief.campaign}" และข้อความทั้งหมดจะถูกลบถาวร กู้คืนไม่ได้ ระบบไม่ได้แจ้ง ${brief.kol} ให้ คุณต้องบอกเอง`, onConfirm: () => void remove('ยกเลิกบรีฟแล้ว') })}>
       <Trash2 size={16} aria-hidden="true" />ยกเลิกบรีฟ</button>;
 
-  const next = suggesting ? <><h2>แก้ช่องที่ต้องการ</h2><p>บรีฟจะเปลี่ยนเมื่อ {brief.manager} กดใช้</p>
-      {!!open.length && <Proposed data={data} proposal={draft} keys={open} />}
-      <div className="sv-form__field"><label htmlFor="brief-comment">ข้อความถึงผู้ดูแล</label>
-        <textarea id="brief-comment" className="textarea" rows={3} maxLength={2000} placeholder="เช่น เหตุผลที่ขอแก้" value={comment} onChange={(event) => setComment(event.target.value)} /></div>
-      {error && <p role="alert" className="content-error">{error}</p>}
-      <div className="brief-next__actions" data-dock><button type="button" className="btn btn--primary" disabled={busy || (!open.length && !comment.trim())} onClick={async () => {
-        if (await run('reply', { accept: false, comment, changes: Object.fromEntries(open.map((key) => [key, draft[key]])) }, 'ส่งให้ผู้ดูแลแล้ว')) discard();
-      }}><Send size={16} aria-hidden="true" />{open.length ? `ส่งที่แก้ ${open.length} ช่อง` : 'ส่งให้ผู้ดูแล'}</button>
-      <button type="button" className="btn" disabled={busy} onClick={() => leave(discard)}>ยกเลิกการแก้</button></div></>
-    : brief.item ? <><h2>{step.text}</h2><p>งานนี้อยู่ในปฏิทินแล้ว ส่ง concept ดราฟต์ และหลักฐานการโพสต์ต่อที่นั่น</p>
+  const next = brief.item ? <><h2>{step.text}</h2><p>งานนี้อยู่ในปฏิทินแล้ว ส่ง concept ดราฟต์ และหลักฐานการโพสต์ต่อที่นั่น</p>
       <Link className="btn btn--primary" to={itemPath(brief.item)}><CalendarDays size={16} aria-hidden="true" />เปิดงานในปฏิทิน</Link></>
-    : brief.status === 'sent' ? mine ? <><h2>{step.text}</h2><p>รับแล้วงานจะเข้าปฏิทินของคุณพร้อม Story Board ถ้ามีอะไรไม่ตรง ขอให้แก้ได้ก่อนรับ</p>
-      <div className="brief-next__actions" data-dock><button type="button" className="btn btn--primary" disabled={busy} onClick={accept}><Check size={16} aria-hidden="true" />รับงาน</button>
-        <button type="button" className="btn" disabled={busy} onClick={() => { setError(''); setPicked(undefined); setProposing(true); }}>ขอให้แก้</button></div></>
-      : <><h2>{step.text}</h2><p>ระหว่างนี้ยังแก้บรีฟได้ {brief.kol} จะเห็นที่แก้ทันที</p></>
-    : !editable ? <><h2>{step.text}</h2><p>แก้เสร็จแล้วจะแจ้งที่กระดิ่ง</p>{!!open.length && <Proposed data={data} proposal={proposal} keys={open} />}</>
+    : brief.status === 'sent' ? <><h2>{step.text}</h2><p>เมื่อ KOL ตกลงแล้ว บันทึกที่นี่ งานจะเข้าปฏิทินพร้อม Story Board ถ้า KOL ขอแก้ แก้ในบรีฟได้เลย</p>
+      <div className="brief-next__actions" data-dock><button type="button" className="btn btn--primary" disabled={busy} onClick={accept}><Check size={16} aria-hidden="true" />KOL รับงานแล้ว</button></div></>
     : missing.length ? <><h2>กรอกอีก {missing.length} ช่องก็ส่งได้</h2><div className="brief-meter" aria-hidden="true"><i style={{ '--done': 1 - missing.length / needed.length } as CSSProperties} /></div>
       <ul className="brief-needs">{missing.map(([key, label]) => <li key={key}><button type="button" onClick={() => goTo(key)}>{label}<ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul></>
-    : <><h2>{brief.status === 'draft' ? 'ข้อมูลครบแล้ว ส่งได้เลย' : open.length ? `${brief.kol} เสนอแก้ ${open.length} ช่อง` : step.text}</h2>
-      {brief.status === 'draft' && <p>{brief.kol} ยังไม่เห็นบรีฟนี้จนกว่าจะกดส่ง</p>}
-      {!!open.length && <><Proposed data={data} proposal={proposal} keys={open} />
-        <button type="button" className="btn btn--primary" disabled={busy} onClick={() => send(open)}><Check size={16} aria-hidden="true" />ใช้ทั้งหมดแล้วส่งอีกครั้ง</button></>}
-      {(!reading || !!open.length || !unsentBrief) && sendButton}
-      {!reading && brief.status === 'draft' && <button type="button" className="link-button" onClick={() => goPart(READ)}>ดูแบบที่ KOL เห็นก่อน</button>}</>;
+    : <><h2>ข้อมูลครบแล้ว ส่งให้ KOL ได้เลย</h2><p>ส่งบรีฟให้ {brief.kol} ทาง LINE หรือแชต แล้วบันทึกที่นี่</p>
+      {sendButton}{!reading && <button type="button" className="link-button" onClick={() => goPart(READ)}>ตรวจทั้งฉบับก่อน</button>}</>;
+
+  const aiBox = !brief.item && <BriefAi key="ai" ai={ai} busy={busy} working={aiBusy} ready={isFilled(data.main_product) || isFilled(data.product_1_name)} wish={wish} story={story.split('\n')[0]} onDropStory={() => setAngle('')}
+    facts={aiFacts.filter(([key]) => !isFilled(data[key]))} empty={empty} offered={drafted.length} written={written.length} doubtful={doubtful.map(fieldLabel)}
+    onWish={setDirection} onAngles={askAngles} onDraft={(fields) => void askAi(fields)} onRead={part === STORY ? undefined : () => goPart(STORY)}
+    onUndo={() => undo(written, true)} onClose={() => void closeAi()} goTo={goTo}>
+    {!!angles.length && <div className="brief-angles"><h3>เลือกมุมเล่าของคลิปนี้</h3>
+      <p>{empty.length ? 'เลือกแล้ว AI จะเขียนลงช่องที่ว่างให้เลย ข้อความที่กรอกไว้แล้วจะไม่เปลี่ยน' : 'ช่องที่ AI เขียนได้มีข้อความครบแล้ว ถ้าเลือก AI จะเขียนใหม่ทุกช่อง'}</p>
+      <ol>{angles.map((entry, index) => <li key={entry.title}><h4>{entry.title}</h4><blockquote>{entry.hook}</blockquote>
+        <dl><div><dt>คนดู</dt><dd>{entry.audience}</dd></div><div><dt>ถ่ายให้เห็น</dt><dd>{entry.proof}</dd></div><div><dt>ทำไมน่าจะได้ผล</dt><dd>{entry.why}</dd></div></dl>
+        {!!ai?.angle_checks?.[index]?.length && <small>{unfounded(ai.angle_checks[index])}</small>}
+        <button type="button" className="btn btn--primary" disabled={busy} aria-label={`ร่างบรีฟจากมุม ${entry.title}`} onClick={() => chooseAngle(entry)}>ร่างจากมุมนี้</button></li>)}</ol></div>}
+  </BriefAi>;
 
   return <>
     <div className="brief-bar">{back}
-      <p role="status">{saveError ? '' : dirty ? 'กำลังบันทึก…' : failure ? 'ขาดการเชื่อมต่อ กำลังลองใหม่' : `${editable ? 'บันทึกแล้ว · ' : ''}${brief.updated_by ?? brief.manager} แก้ล่าสุด ${formatDate(brief.updated_at)}`}</p></div>
+      <p role="status">{saveError ? '' : onlyRefused ? `ยังไม่ได้บันทึก: ${unsaved.map(fieldLabel).join(', ')}` : dirty ? 'กำลังบันทึก…' : failure ? 'ขาดการเชื่อมต่อ กำลังลองใหม่' : `บันทึกแล้ว · ${brief.updated_by ?? brief.manager} แก้ล่าสุด ${formatDate(brief.updated_at)}`}</p></div>
     <header className="brief-head"><DayTile date={String(data.post_at ?? '')} /><div><h1>{typeof data.campaign === 'string' && data.campaign || 'ยังไม่ตั้งชื่อแคมเปญ'}</h1>
-      <p>{!mine && `KOL ${brief.kol} · `}ผู้ดูแล {brief.manager}</p></div>
+      <p>KOL {brief.kol_url ? <a href={brief.kol_url} target="_blank" rel="noreferrer noopener">{brief.kol}</a> : brief.kol} · ผู้ดูแล {brief.manager}</p></div>
       <RoadLine at={briefStage(brief)} from={0} /></header>
     {saveError && <div className="content__failure"><Alert className="mb-0">ยังไม่ได้บันทึก: {saveError}</Alert><button type="button" className="btn" onClick={() => void flush()}>บันทึกอีกครั้ง</button></div>}
-    {error && !suggesting && <Alert>{error}</Alert>}
+    {error && <Alert>{error}</Alert>}
     <div className="brief-layout" data-reading={reading || undefined}>
-      <section className="brief-next" data-turn={suggesting ? 'me' : step.turn} aria-label="ขั้นต่อไป">{next}{due && !suggesting && <p className="brief-next__due">{due}</p>}{drop}</section>
+      <section className="brief-next" data-turn={step.turn} aria-label="ขั้นต่อไป">{next}{due && <p className="brief-next__due">{due}</p>}{drop}</section>
       <div className="brief-main">
-        {writing && <nav className="brief-steps" aria-label="ส่วนของบรีฟ">{[...parts, ...suggesting ? [] : [null]].map((entry, index) => {
+        <nav className="brief-steps" aria-label="ส่วนของบรีฟ">{[...parts, null].map((entry, index) => {
           const fields = entry?.groups.flatMap((group) => group.fields.map((field) => field.key)) ?? [];
           const count = (keys: string[]) => fields.filter((key) => keys.includes(key)).length;
-          const lacking = editable ? count(missing.map(([key]) => key)) : 0, changed = count(marked), asked = count(open), offered = count(drafted), done = entry ? filled(entry, form).done : 0;
-          return <button key={entry?.title ?? 'read'} type="button" aria-current={part === index ? 'step' : undefined} data-marked={changed + asked > 0 || undefined} onClick={() => setPicked(index)}>
+          const lacking = count(missing.map(([key]) => key)), changed = count(marked), offered = count(drafted), done = entry ? filled(entry, data).done : 0;
+          return <button key={entry?.title ?? 'read'} type="button" aria-current={part === index ? 'step' : undefined} data-marked={changed > 0 || undefined} onClick={() => { if (mayOpen(index)) setPicked(index); }}>
             <i aria-hidden="true">{index + 1}</i><span><b>{entry?.title ?? (unsentBrief ? 'ตรวจและส่ง' : 'อ่านทั้งหมด')}</b>
-              <small>{!entry ? unsentBrief ? missing.length ? `ยังขาด ${missing.length} ช่อง` : 'พร้อมส่ง' : 'แบบที่ KOL เห็น' : changed ? 'เพิ่งมีการแก้' : asked ? `เสนอแก้ ${asked} ช่อง` : offered ? `AI ร่าง ${offered} ช่อง` : lacking ? `ขาด ${lacking} ช่อง` : done ? `กรอกแล้ว ${done} ช่อง` : 'ยังว่าง'}</small></span></button>;
-        })}</nav>}
-        {!!angles.length && !reading && <section className="brief-angles" aria-labelledby="brief-angles"><h2 id="brief-angles" tabIndex={-1}>เลือกมุมเล่าของคลิปนี้</h2>
-          <p>เลือกแล้ว AI จะร่างทุกฉากให้เล่าเรื่องเดียวกัน ข้อความที่กรอกไว้แล้วจะไม่เปลี่ยน</p>
-          <ol>{angles.map((angle) => <li key={angle.title}><h3>{angle.title}</h3><blockquote>{angle.hook}</blockquote>
-            <dl><div><dt>คนดู</dt><dd>{angle.audience}</dd></div><div><dt>ถ่ายให้เห็น</dt><dd>{angle.proof}</dd></div><div><dt>ทำไมน่าจะได้ผล</dt><dd>{angle.why}</dd></div></dl>
-            <button type="button" className="btn btn--primary" disabled={busy} aria-label={`ร่างบรีฟจากมุม ${angle.title}`} onClick={() => chooseAngle(angle)}>ร่างจากมุมนี้</button></li>)}</ol></section>}
-        {reading ? <>{editable && <p id="brief-part" tabIndex={-1} className="brief-hint">{unsentBrief ? `${brief.kol} จะเห็นบรีฟแบบนี้` : `${brief.kol} เห็นบรีฟแบบนี้`}</p>}
-          <BriefSheet data={data} marked={marked} writer={editable} onCopy={copy} /></>
-          : <><h2 id="brief-part" tabIndex={-1} className="sr-only">{parts[part].title}</h2><p className="brief-hint">{suggesting ? 'แก้เฉพาะช่องที่อยากเปลี่ยน ช่องอื่นปล่อยไว้ได้เลย' : parts[part].hint}</p>
-            <div className="brief-form">{parts[part].groups.map((group, index) => {
-              const slot = index + 1, keys = group.fields.map((field) => field.key), done = keys.filter((key) => isFilled(form[key])).length;
-              const body = <>{editable && part === 1 && !!brands.length && <ProductPicker slot={slot} brands={brands} brandName={String(data[`product_${slot}_brand`] ?? '')} productName={String(data[`product_${slot}_name`] ?? '')}
-                  onPick={(fields) => { for (const [key, value] of Object.entries(fields)) edit(key, value); if (slot === 1 && !isFilled(data.main_product)) edit('main_product', fields.product_1_name); }} />}
-                {group.fields.map((field) => <Field key={field.key} field={field} data={form} marked={marked.includes(field.key) || (suggesting && open.includes(field.key))}
-                  must={editable && missing.some(([key]) => key === field.key)} onEdit={(value) => suggesting ? setDraft((before) => ({ ...before, [field.key]: value })) : edit(field.key, value)}>
-                  {editable && open.includes(field.key) && <div className="brief-offer"><p><b>{brief.kol} เสนอ</b> {valueLabel(field, proposal[field.key])}</p>
-                    <button type="button" className="btn" aria-label={`ใช้ค่าที่เสนอ: ${field.label}`} onClick={() => edit(field.key, proposal[field.key]!)}>ใช้ค่านี้</button></div>}
+              <small>{!entry ? unsentBrief ? missing.length ? `ยังขาด ${missing.length} ช่อง` : 'พร้อมส่ง' : 'ทั้งฉบับ' : changed ? 'เพิ่งมีการแก้' : offered ? `AI ร่าง ${offered} ช่อง` : lacking ? `ขาด ${lacking} ช่อง` : done ? `กรอกแล้ว ${done} ช่อง` : 'ยังว่าง'}</small></span></button>;
+        })}</nav>
+        {reading ? <><p id="brief-part" tabIndex={-1} className="brief-hint">กวาดตาดูภาพรวม แล้วกดบรรทัดที่อยากอ่านละเอียด</p>
+          <BriefSheet data={data} marked={marked} onCopy={copy} /></>
+          : <><h2 id="brief-part" tabIndex={-1} className="sr-only">{parts[part].title}</h2><p className="brief-hint">{parts[part].hint}</p>
+            <div className="brief-form">{!parts[part].groups.some((group) => group.ai) && aiBox}{parts[part].groups.filter((group) => !group.second || hasSecond).map((group) => {
+              const slot = group.product ?? 0, keys = group.fields.map((field) => field.key), done = keys.filter((key) => isFilled(data[key])).length;
+              const body = <>{!!slot && !!brands?.length && <ProductPicker slot={slot} brands={brands} brandName={String(data[`product_${slot}_brand`] ?? '')} productName={String(data[`product_${slot}_name`] ?? '')}
+                  onPick={(fields) => { for (const [key, value] of Object.entries(fields)) edit(key, value); 
+                    if (slot === 1 && (!isFilled(data.main_product) || data.main_product === data.product_1_name)) edit('main_product', fields.product_1_name); }} />}
+                {group.fields.map((field) => <Field key={field.key} field={field} data={data} marked={marked.includes(field.key)}
+                  must={!missing.some(([key]) => key === field.key) ? '' : held ? 'กรอกก่อน' : 'ต้องมี'}
+                  problem={problems[field.key] ? `ยังไม่ได้บันทึก: ${problems[field.key]}` : field.key === 'kol_url' ? badLink : ''} onEdit={(value) => edit(field.key, value)}>
                   {ai && drafted.includes(field.key) ? <div className="brief-offer" data-ai><p><b>AI ร่าง</b> {ai.fields[field.key]}
-                    {ai.checks[field.key] && <small>ตรวจก่อนใช้: ไม่พบ {ai.checks[field.key].map((entry) => `“${entry}”`).join(', ')} ในบรีฟหรือข้อมูลแบรนด์</small>}</p>
+                    {ai.checks[field.key] && <small>{unfounded(ai.checks[field.key])}</small>}</p>
                     <button type="button" className="btn" aria-label={`ใช้ร่างของ AI: ${group.title} ${field.label}`} onClick={() => edit(field.key, ai.fields[field.key])}>ใช้ค่านี้</button></div>
-                    : editable && !brief.item && aiFields.includes(field.key) && <button type="button" className="brief-ai-one" disabled={busy || aiBusy} aria-label={`ให้ AI ช่วยเขียน: ${group.title} ${field.label}`}
+                    : ai && written.includes(field.key) ? <p className="brief-wrote"><span>AI เขียนให้</span><button type="button" className="brief-ai-one" aria-label={`ย้อนกลับ: ${group.title} ${field.label}`} onClick={() => undo([field.key])}>ย้อนกลับ</button>
+                      <button type="button" className="brief-ai-one" disabled={busy || aiBusy} aria-label={`ให้ AI เขียนใหม่: ${group.title} ${field.label}`} onClick={() => askOne(field.key)}>{aiBusy && ai.asked.includes(field.key) ? 'AI กำลังเขียนใหม่' : 'ให้ AI เขียนใหม่'}</button>
+                      {ai.checks[field.key] && <small>{unfounded(ai.checks[field.key])}</small>}</p>
+                    : !brief.item && aiFields.includes(field.key) && <button type="button" className="brief-ai-one" disabled={busy || aiBusy} aria-label={`ให้ AI ช่วยเขียน: ${group.title} ${field.label}`}
                       onClick={() => askOne(field.key)}>{aiBusy && ai?.asked.includes(field.key) ? 'AI กำลังร่าง' : isFilled(data[field.key]) ? 'ให้ AI ปรับข้อความ' : 'ให้ AI ช่วยเขียน'}</button>}
                 </Field>)}</>;
-              return group.more ? <Fold key={group.title} title={group.title} note={done ? `กรอกแล้ว ${done} ช่อง` : 'ไม่บังคับ'} open={keys.some((key) => isFilled(form[key]) || open.includes(key) || drafted.includes(key))}>{body}</Fold>
-                : <section key={group.title}><h3>{group.title}</h3><div className="brief-fields">{body}</div></section>;
+              const open = group.quiet ? keys.some((key) => problems[key]) || (!slot && brands?.length === 0) : keys.some((key) => isFilled(data[key]) || drafted.includes(key));
+              return <Fragment key={group.title}>{group.more ? <Fold title={group.title} note={done ? `กรอกแล้ว ${done} ช่อง` : 'ไม่บังคับ'} open={open}>{body}</Fold>
+                : <section><h3>{group.title}{group.second && <button type="button" className="link-button" onClick={dropSecond}><Trash2 size={16} aria-hidden="true" />เอาออก</button>}
+                  {slot === 1 && !hasSecond && <button type="button" className="btn brief-add" onClick={addSecond}><Plus size={16} aria-hidden="true" />เพิ่มสินค้า</button>}</h3><div className="brief-fields" data-across={group.across}>{body}</div></section>}{group.ai && aiBox}</Fragment>;
             })}</div></>}
-        {writing && <div className="brief-turn">{part > 0 && <button type="button" className="btn" onClick={() => goPart(part - 1)}><ArrowLeft size={16} aria-hidden="true" />{parts[part - 1].title}</button>}
-          {part < READ - 1 || (part === READ - 1 && !suggesting) ? <button type="button" className={suggesting ? 'btn' : 'btn btn--primary'} onClick={() => goPart(part + 1)}>ถัดไป: {parts[part + 1]?.title ?? (unsentBrief ? 'ตรวจและส่ง' : 'อ่านทั้งหมด')}<ArrowRight size={16} aria-hidden="true" /></button>
-            : reading && unsentBrief && !missing.length && !open.length && sendButton}</div>}
+        <div className="brief-turn">{part > 0 && <button type="button" className="btn" onClick={() => goPart(part - 1)}><ArrowLeft size={16} aria-hidden="true" />{parts[part - 1].title}</button>}
+          {part < READ ? <button type="button" className="btn btn--primary" onClick={() => goPart(part + 1)}>ถัดไป: {parts[part + 1]?.title ?? (unsentBrief ? 'ตรวจและส่ง' : 'อ่านทั้งหมด')}<ArrowRight size={16} aria-hidden="true" /></button>
+            : unsentBrief && !missing.length && sendButton}</div>
       </div>
       <div className="brief-more">
-        {editable && !brief.item && !reading && <BriefAi ai={ai} busy={busy} working={aiBusy} wish={wish} facts={aiFacts.filter(([key]) => !isFilled(data[key]))} empty={empty} drafted={drafted.length} ready={ready}
-          doubtful={drafted.filter((key) => ai?.checks[key]).length} onWish={setDirection} onAngles={askAngles} onDraft={(fields) => askAi(fields)}
-          onUse={() => { for (const key of ready) edit(key, ai!.fields[key]); }} onClose={() => void closeAi()} goTo={goTo} />}
         <BriefMessages brief={brief} username={user.username} busy={busy} onSend={(text) => run('messages', { text }, '')} />
       </div>
     </div>

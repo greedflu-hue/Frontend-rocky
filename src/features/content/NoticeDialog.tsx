@@ -5,11 +5,11 @@ import { Loading } from '../../components/Loading';
 import { errorMessage, formatDate } from '../../lib/presentation';
 
 type Notices = {
-  creators: { id: number; username: string; waiting: boolean }[]; suggestion: string;
+  people: { id: number; username: string; waiting: boolean }[]; suggestion: string;
   sent: { id: number; to: string; text: string; created_at: string; read: boolean }[];
 };
 
-/** An operator writes to creators; the ones who have not sent next month's plan are chosen first. */
+/** An operator writes to the team; the operators who have not sent next month's plan are chosen first. */
 export function NoticeDialog({ onClose, onSent }: { onClose: () => void; onSent: (count: number) => void }) {
   const [data, setData] = useState<Notices>();
   const [to, setTo] = useState<number[]>([]);
@@ -22,7 +22,7 @@ export function NoticeDialog({ onClose, onSent }: { onClose: () => void; onSent:
     api<Notices>('content/notices/', { signal: controller.signal }).then((result) => {
       if (controller.signal.aborted) return;
       setData(result);
-      setTo(result.creators.filter((person) => person.waiting).map((person) => person.id));
+      setTo(result.people.filter((person) => person.waiting).map((person) => person.id));
       setText(result.suggestion);
     }).catch((reason) => { if (!controller.signal.aborted) setError(errorMessage(reason)); });
     return () => controller.abort();
@@ -40,10 +40,9 @@ export function NoticeDialog({ onClose, onSent }: { onClose: () => void; onSent:
 
   return <FormDialog title="ส่งแจ้งเตือน" submitLabel={to.length ? `ส่งถึง ${to.length} คน` : 'ส่ง'} busyLabel="กำลังส่ง…" busy={busy} onClose={onClose} onSubmit={() => void send()}>
     {!data && !error && <Loading label="กำลังโหลดรายชื่อ" />}
-    {data && !data.creators.length && <p>ยังไม่มี Creator ตั้งสิทธิ์ได้ที่หน้าจัดการสมาชิก</p>}
-    {!!data?.creators.length && <>
+    {data && <>
       <fieldset className="sv-form__field content-platforms"><legend>ส่งถึง</legend>
-        {data.creators.map(({ id, username, waiting }) => <label key={id}><input type="checkbox" checked={to.includes(id)}
+        {data.people.map(({ id, username, waiting }) => <label key={id}><input type="checkbox" checked={to.includes(id)}
           onChange={(event) => { setError(''); setTo(event.target.checked ? [...to, id] : to.filter((entry) => entry !== id)); }} />
           {username}{waiting && <small>ยังไม่ส่งงาน</small>}</label>)}</fieldset>
       <div className="sv-form__field"><label htmlFor="notice-text">ข้อความ</label>

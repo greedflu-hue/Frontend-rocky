@@ -111,7 +111,7 @@ function AuthenticatedApp() {
 
   return <Routes location={location}>
     <Route element={<RetroLayout user={user} arrival={type} onLogout={() => void logout()} error={error}><PageErrorBoundary><Suspense fallback={<PageLoading />}><Outlet /></Suspense></PageErrorBoundary></RetroLayout>}>
-      <Route path="/" element={<HomePage team={user.operator || user.creator} />} />
+      <Route path="/" element={<HomePage team={user.operator} />} />
       <Route path="/clip-report" element={<ClipReportPage />} />
       <Route path="/compare" element={<ComparePage />} />
       <Route path="/brand-comparisons" element={<ComparisonPage operator={user.operator} />} />
@@ -124,7 +124,7 @@ function AuthenticatedApp() {
       <Route path="/briefs" element={<BriefsPage user={user} />} />
       <Route path="/members" element={<MembersPage operator={user.operator} />} />
       <Route path="/clips" element={<ClipsPage />} />
-      <Route path="/clips/:id" element={<ClipDetailPage operator={user.operator} />} />
+      <Route path="/clips/:id" element={<ClipDetailPage />} />
       <Route path="*" element={<section className="home-wrap system-missing">
         <div className="system-missing__card">
           <div>

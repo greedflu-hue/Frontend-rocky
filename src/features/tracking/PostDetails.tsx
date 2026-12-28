@@ -5,7 +5,7 @@ import { ClipMeta } from '../clips/ClipMeta';
 import { formatDate } from '../../lib/presentation';
 import { GrowthChart, MetricPicker } from './GrowthChart';
 import { PostThumbnail } from './PostThumbnail';
-import { ageText, changeText, creatorName, feedbackDue, isCompetitorClip, isPublicInstagram, metrics, platformName, postStatus, postTitle, sourceText, trackingDone, valueText } from './tracking';
+import { ageText, changeText, creatorName, feedbackDue, growthSpans, hoursText, isCompetitorClip, isPublicInstagram, metrics, platformName, postStatus, postTitle, sourceText, teamTools, trackingDone, valueText } from './tracking';
 import { ClipMoneyForm } from './ClipMoneyForm';
 import { LinkReport } from './LinkReport';
 import { SnapshotHistory } from './SnapshotHistory';
@@ -33,16 +33,10 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
   onActive: (item: TrackedPost) => void; onDelete: (item: TrackedPost) => void;
   onCompare?: () => void;
 }) {
-  const last = item.snapshots.at(-1), previous = item.snapshots.at(-2);
-  const current = last?.[metric];
-  const before = previous?.[metric];
-  const delta = current != null && before != null ? current - before : null;
-  const hours = last && previous ? (Date.parse(last.checked_at) - Date.parse(previous.checked_at)) / 3600000 : 0;
-  const rate = delta != null && hours > 0 ? delta / hours : null;
+  const last = item.snapshots.at(-1), growth = growthSpans(item.snapshots, metric);
   const label = metrics.find((m) => m.key === metric)?.label ?? '';
   const postColors = new Map([[item.id, color]]);
   const checkpointSnapshot = item.checkpoint.snapshot;
-  const windows = [{ label: '6 ชั่วโมง', hours: 6 }, { label: '24 ชั่วโมง', hours: 24 }, { label: '7 วัน', hours: 168 }];
   return <div>
     <div className="p-5 sm:p-6">
       <div className="mt-2 flex items-start gap-4">
@@ -59,24 +53,24 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
       <p className="mt-2 text-sm leading-6 text-muted"><strong className="font-semibold text-ink">{postStatus(item)}</strong> {last ? `เก็บล่าสุด ${formatDate(last.checked_at)}` : 'ยังไม่มีผลที่เก็บได้'}{item.active && item.next_check_at && ` รอบถัดไป ${formatDate(item.next_check_at)}`}</p>
       {item.active && item.status === 'failed' && item.message && <p className="mt-1 text-sm leading-6">{item.message}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button variant={feedbackDue(item) ? 'primary' : 'subtle'} onClick={() => {
+        {teamTools && <Button variant={feedbackDue(item) ? 'primary' : 'subtle'} onClick={() => {
           const title = document.getElementById(`feedback-title-${item.id}`);
           title?.focus({ preventScroll: true });
           title?.scrollIntoView({ block: 'start' });
-        }}>บันทึก feedback</Button>
+        }}>บันทึก feedback</Button>}
         <a href={item.url} target="_blank" rel="noreferrer" className="inline-flex min-h-[39px] items-center gap-2 rounded-[7px] border border-line bg-paper px-3 text-sm font-semibold text-link hover:underline">เปิดบน {platformName(item)} <ExternalLink aria-hidden="true" className="h-4 w-4" /></a>
         {onCompare && <Button onClick={onCompare}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
         {operator && <>{!trackingDone(item) && <Button disabled={busy || Boolean(loadError)} onClick={() => onActive(item)}>{item.active ? 'หยุดติดตาม' : 'ติดตามต่อ'}</Button>}
           {item.deletable !== false && <Button className="track-delete" disabled={busy || Boolean(loadError)} onClick={() => onDelete(item)}><Trash2 aria-hidden="true" className="h-4 w-4" /> ลบคลิป</Button>}</>}
       </div>
       {operator && item.deletable === false && <p className="mt-2 text-xs leading-5 text-muted">โพสต์ใหม่ของเพจเราจะลบได้หลังโพสต์ครบ 48 ชั่วโมง เพราะถ้าลบก่อน ระบบจะเจอแล้วเพิ่มกลับมาเอง</p>}
-      {item.source_report && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="ข้อแนะนำต้นทาง">
+      {teamTools && item.source_report && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="ข้อแนะนำต้นทาง">
         <p className="text-xs font-semibold text-link">รายงานอ้างอิง · {item.source_report.brand_name} · {formatDate(item.source_report.created_at)}</p>
         <p className="mt-2 whitespace-pre-wrap text-sm"><strong>ข้อแนะนำที่เลือก:</strong> {item.recommendation}</p>
         {item.adaptation && <p className="mt-2 whitespace-pre-wrap text-sm"><strong>สิ่งที่ทีมปรับ:</strong> {item.adaptation}</p>}
       </section>}
-      {operator && <LinkReport key={item.id} item={item} onSaved={onFeedbackSaved} />}
-      {item.competitor_baseline && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="คลิปคู่แข่งที่ใช้เทียบ">
+      {teamTools && operator && <LinkReport key={item.id} item={item} onSaved={onFeedbackSaved} />}
+      {teamTools && item.competitor_baseline && <section className="mt-4 rounded-xl border border-blue-line bg-sky-panel p-4" aria-label="คลิปคู่แข่งที่ใช้เทียบ">
         <p className="text-xs font-semibold text-link">คลิปคู่แข่งที่ใช้เทียบ · {item.competitor_baseline.brand} · เก็บ {formatDate(item.competitor_baseline.taken_at)}</p>
         <h3 className="mt-1 font-semibold">{item.competitor_baseline.title || `คลิป ${item.competitor_baseline.video_id}`}</h3>
         <ClipMeta clip={item.competitor_baseline} />
@@ -122,28 +116,18 @@ export function PostDetails({ item, compact, campaigns, operator, busy, loadErro
         </section>
         <section className="mt-7" aria-label="ผลต่างตามช่วงเวลา">
           <h3 className="font-semibold">การเปลี่ยนแปลงของ{label}</h3>
-          <p className="mt-1 text-xs leading-5 text-muted">เทียบยอดล่าสุดกับยอดที่เก็บได้ก่อนหน้านั้น</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {windows.map((window) => {
-              const target = last ? Date.parse(last.checked_at) - window.hours * 3600000 : NaN;
-              const baseline = [...item.snapshots].reverse().find((snapshot) => Date.parse(snapshot.checked_at) <= target);
-              const value = baseline?.[metric];
-              const difference = current != null && value != null ? current - value : null;
-              return <div key={window.hours} className="rounded-xl border border-line p-4">
-                <p className="text-xs font-semibold text-muted">{window.label}ที่ผ่านมา</p>
-                <p className="mt-2 text-xl font-semibold">{changeText(difference)}</p>
-                <p className="mt-1 text-xs leading-5 text-muted">{difference == null || !baseline ? 'ยังมีข้อมูลไม่เพียงพอ' : `จาก ${formatDate(baseline.checked_at)}`}</p>
-              </div>;
-            })}
-            <div className="rounded-xl border border-line p-4"><p className="text-xs font-semibold text-muted">ความเร็วรอบล่าสุด</p>
-              <p className="mt-2 text-xl font-semibold">{rate == null ? '—' : `${changeText(Math.round(rate))} / ชม.`}</p>
-              <p className="mt-1 text-xs leading-5 text-muted">คำนวณจากเวลาเก็บจริงสองครั้งล่าสุด</p></div>
-          </div>
+          {growth.length ? <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${compact ? '' : 'lg:grid-cols-4'}`}>
+            {growth.map((span) => <div key={span.label} className="rounded-xl border border-line p-4">
+              <p className="text-xs font-semibold text-muted">{span.label}</p>
+              <p className="mt-2 text-xl font-semibold">{changeText(span.to - span.from)}</p>
+              <p className="mt-1 text-xs leading-5 text-muted">จาก {valueText(span.from)} เป็น {valueText(span.to)} ใน {hoursText(span.hours)}</p>
+            </div>)}
+          </div> : <p className="mt-1 text-sm text-muted">ต้องเก็บ{label}ได้อย่างน้อย 2 รอบก่อน จึงจะเห็นว่าเพิ่มขึ้นเท่าไร</p>}
         </section>
-        <TeamFeedback key={`feedback-${item.id}`} item={item} onSaved={onFeedbackSaved} />
+        {teamTools && <><TeamFeedback key={`feedback-${item.id}`} item={item} onSaved={onFeedbackSaved} />
         {!isCompetitorClip(item) && <WatchTime key={`watch-${item.id}`} item={item} onSaved={onFeedbackSaved} />}
         {item.money && !isCompetitorClip(item) && <ClipMoneyForm key={`money-${item.id}`} item={item} money={item.money}
-          campaigns={campaigns} onSaved={onFeedbackSaved} />}
+          campaigns={campaigns} onSaved={onFeedbackSaved} />}</>}
         <SnapshotHistory key={`history-${item.id}`} item={item} />
       </div>
       {!compact && <aside className="min-w-0 border-t border-line p-5 xl:border-t-0 xl:border-l" aria-label="ดูคลิป">

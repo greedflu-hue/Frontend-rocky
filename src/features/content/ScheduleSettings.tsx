@@ -30,7 +30,7 @@ export function ScheduleSettings({ onClose, onSaved }: { onClose: () => void; on
   const same = (Object.keys(saved) as (keyof Schedule)[]).every((name) => saved[name] === draft[name]);
   return <FormDialog title="กำหนดส่งและการเตือน" submitLabel="บันทึก" busyLabel="กำลังบันทึก…" busy={busy} onClose={onClose}
     onSubmit={() => { if (!draft.due_time) setError('ใส่เวลากำหนดส่ง'); else if (same) onClose(); else void save(); }}>
-    <p>ใช้กับทุกเดือน บนเว็บเตือนทุกวันจนกว่า Creator จะส่งงาน อีเมลส่งในวันแรก และทุกวันช่วง 3 วันสุดท้ายถึงวันกำหนดส่ง</p>
+    <p>ใช้กับทุกเดือน บนเว็บเตือนทุกวันจนกว่า ผู้ดูแล จะส่งงาน อีเมลส่งในวันแรก และทุกวันช่วง 3 วันสุดท้ายถึงวันกำหนดส่ง</p>
     <div className="content-schedule">
       <div className="sv-form__field"><label htmlFor="schedule-remind">เริ่มเตือนวันที่</label>
         <Select id="schedule-remind" value={String(draft.remind_day)} onChange={(event) => setDraft({ ...draft, remind_day: Number(event.target.value) })}>

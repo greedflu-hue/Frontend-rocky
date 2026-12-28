@@ -39,7 +39,7 @@ export function RetroLayout({ user, arrival, onLogout, error, children }: {
 }) {
   const { pathname } = useLocation();
   const [dialog, setDialog] = useState<'find' | 'more' | null>(null);
-  const contentTeam = user.operator || user.creator;
+  const contentTeam = user.operator;
   const overview = useOverview(contentTeam, pathname);
   const sections = sectionsFor(contentTeam);
   const section = currentSection(sections, pathname);

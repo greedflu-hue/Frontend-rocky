@@ -34,7 +34,7 @@ export function AddMemberDialog<Result>({ onClose, onAdded }: { onClose: () => v
       <label htmlFor="member-email">อีเมล (ไม่บังคับ)</label>
       <input id="member-email" className="input" type="email" value={email} maxLength={254} autoComplete="off" aria-describedby="member-email-hint"
         onChange={(event) => { setEmail(event.target.value); setProblem(''); }} />
-      <p id="member-email-hint">ใช้ส่งแจ้งเตือนกำหนดส่งงานให้ Creator</p>
+      <p id="member-email-hint">ใช้ส่งแจ้งเตือนงานให้ผู้ดูแล</p>
     </div>
     <p>เริ่มด้วยสิทธิ์สมาชิก ระบบจะให้รหัสผ่านชั่วคราวไปส่งต่อ</p>
   </FormDialog>;

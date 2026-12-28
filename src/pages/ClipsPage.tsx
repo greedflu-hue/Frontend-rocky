@@ -40,13 +40,13 @@ export function ClipsPage() {
       <div className="library-head__copy">
         <h1>คลังคลิป</h1>
         <p>สำรวจคลิปที่เก็บไว้ ค้นหาเรื่องราวของแต่ละแบรนด์ และเปิดดูรายละเอียดได้ในที่เดียว</p>
-        <a className="btn library-head__export" href={'/api/clips/export/?' + query}><Download size={16} aria-hidden="true" />ส่งออก CSV</a>
+        <a className="btn library-head__export" href={'/api/clips/export/?' + query}><Download size={16} aria-hidden="true" />ส่งออก CSV{!params.has('run') && ' ทุกรอบ'}</a>
       </div>
       <div className="library-head__stamp library-head__stamp--clips" aria-hidden="true"><span>02</span><strong>YOUR<br />CLIP FILES</strong></div>
     </header>
     <section className={panelStyles + ' clips-library'}>
       <header className="library-section-head"><div><h2>ค้นหาในคลัง</h2></div>
-        <span className="tag tag--top">{error ? 'โหลดไม่สำเร็จ' : data && !loading ? `${data.count.toLocaleString('th-TH')} รายการ` : 'กำลังโหลด'}</span>
+        <span className="tag tag--top">{error ? 'โหลดไม่สำเร็จ' : data && !loading ? `${data.count.toLocaleString('th-TH')} คลิป` : 'กำลังโหลด'}</span>
       </header>
       <ClipFilters query={search} brand={params.get('brand') || ''} brands={data?.brands ?? []}
         hasRunFilter={params.has('run')} onSearch={(value) => filter('q', value)}

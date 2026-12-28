@@ -14,25 +14,22 @@ import '../styles/retro-library.css';
 import '../styles/members.css';
 
 type Member = {
-  id: number; username: string; email: string; role: 'owner' | 'operator' | 'creator' | 'member'; status: 'active' | 'pending' | 'closed';
+  id: number; username: string; email: string; role: 'owner' | 'operator' | 'member'; status: 'active' | 'pending' | 'closed';
   social?: Provider[]; joined_at: string; last_login: string | null; you: boolean; editable: boolean;
 };
-type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset' | 'makeCreator' | 'removeCreator' | 'email';
+type Change = 'approve' | 'reject' | 'promote' | 'demote' | 'close' | 'reopen' | 'reset' | 'email';
 type Pending = { change: Change; member: Member };
 
-const roles = { owner: 'ผู้ดูแลหลัก', operator: 'ผู้ดูแล', creator: 'Creator', member: 'สมาชิก' };
+const roles = { owner: 'ผู้ดูแลหลัก', operator: 'ผู้ดูแล', member: 'สมาชิก' };
 
 const changes: Record<Change, { label: string; done: string; body?: object; ask?: { title: string; text: string } }> = {
   approve: { label: 'อนุมัติ', done: 'เข้าใช้งานได้แล้ว', body: { active: true } },
   reject: { label: 'ปฏิเสธ', done: 'ไม่ได้รับอนุมัติ ย้ายไปบัญชีที่ปิดแล้ว', body: { active: false },
     ask: { title: 'ปฏิเสธคำขอของ', text: 'บัญชีนี้จะย้ายไปอยู่ในบัญชีที่ปิด และเปิดใหม่ได้ภายหลัง' } },
   promote: { label: 'ตั้งเป็นผู้ดูแล', done: 'เป็นผู้ดูแลแล้ว', body: { operator: true },
-    ask: { title: 'ให้สิทธิ์ผู้ดูแลแก่', text: 'ผู้ดูแลสั่งดึงข้อมูล สร้างรายงาน ส่ง LINE และจัดการสมาชิกได้' } },
+    ask: { title: 'ให้สิทธิ์ผู้ดูแลแก่', text: 'ผู้ดูแลใช้ปฏิทินและบรีฟ สั่งดึงข้อมูล สร้างรายงาน ส่ง LINE และจัดการสมาชิกได้' } },
   demote: { label: 'ถอนสิทธิ์ผู้ดูแล', done: 'เป็นสมาชิกทั่วไปแล้ว', body: { operator: false },
     ask: { title: 'ถอนสิทธิ์ผู้ดูแลของ', text: 'ยังดูข้อมูลได้ตามเดิม แต่สั่งงานและจัดการสมาชิกไม่ได้' } },
-  makeCreator: { label: 'ตั้งเป็น Creator', done: 'เป็น Creator แล้ว', body: { creator: true },
-    ask: { title: 'ตั้งเป็น Creator ให้', text: 'ใช้หน้าปฏิทิน วางแผนและส่งงานให้ AI ตรวจได้ เห็นเฉพาะงานของตัวเอง' } },
-  removeCreator: { label: 'ถอนสิทธิ์ Creator', done: 'เป็นสมาชิกทั่วไปแล้ว', body: { creator: false } },
   close: { label: 'ปิดบัญชี', done: 'ถูกปิดบัญชีแล้ว', body: { active: false },
     ask: { title: 'ปิดบัญชี', text: 'จะถูกออกจากระบบทันทีและเข้าใช้งานไม่ได้ งานที่เคยทำไว้ยังอยู่ครบ และเปิดบัญชีใหม่ได้ภายหลัง' } },
   reopen: { label: 'เปิดบัญชีอีกครั้ง', done: 'เข้าใช้งานได้แล้วในสิทธิ์สมาชิก', body: { active: true } },
@@ -144,7 +141,7 @@ export function MembersPage({ operator }: { operator: boolean }) {
         <section aria-labelledby="members-active">
           <h2 id="members-active">สมาชิก <span>({active.length})</span></h2>
           <ul className="members__list">{active.map((member) => <Row key={member.id} member={member}
-            email={member.email || (member.role === 'creator' ? 'ยังไม่มีอีเมล จะไม่ได้รับแจ้งเตือนทางอีเมล' : '')}
+            email={member.email || (member.role !== 'member' ? 'ยังไม่มีอีเมล จะไม่ได้รับแจ้งเตือนทางอีเมล' : '')}
             note={member.last_login ? `เข้าสู่ระบบล่าสุด ${formatDate(member.last_login)}` : 'ยังไม่เคยเข้าสู่ระบบ'}>
             {member.editable && <ManageMenu member={member} busy={busy} onChoose={choose} />}
           </Row>)}</ul>
@@ -170,7 +167,7 @@ export function MembersPage({ operator }: { operator: boolean }) {
         <label htmlFor="edit-email">อีเมล</label>
         <input id="edit-email" name="email" className="input" type="email" defaultValue={emailing.email} maxLength={254} autoComplete="off"
           aria-invalid={!!error} aria-describedby="edit-email-hint" onChange={() => setError('')} />
-        <p id="edit-email-hint" aria-live="polite" data-error={!!error}>{error || 'ใช้ส่งแจ้งเตือนกำหนดส่งงานให้ Creator เว้นว่างเพื่อลบ'}</p>
+        <p id="edit-email-hint" aria-live="polite" data-error={!!error}>{error || 'ใช้ส่งแจ้งเตือนงานให้ผู้ดูแล เว้นว่างเพื่อลบ'}</p>
       </div>
     </FormDialog>}
     <ConfirmDialog open={!!ask} title={ask ? `${ask.title} ${asking.member.username}?` : ''} description={ask?.text ?? ''}
@@ -204,8 +201,7 @@ function ManageMenu({ member, busy, onChoose }: { member: Member; busy: boolean;
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   useMenu(open, () => setOpen(false), button, menu);
-  const items: Change[] = [...(member.role === 'owner' ? [] : [member.role === 'operator' ? 'demote' as const : 'promote' as const]),
-    ...(member.role === 'member' ? ['makeCreator' as const] : member.role === 'creator' ? ['removeCreator' as const] : []), 'email', 'reset', 'close'];
+  const items: Change[] = [...(member.role === 'owner' ? [] : [member.role === 'operator' ? 'demote' as const : 'promote' as const]), 'email', 'reset', 'close'];
   return <div className="sv-account">
     <button ref={button} type="button" className="btn" disabled={busy} aria-label={`จัดการ ${member.username}`} aria-haspopup="menu" aria-expanded={open}
       onClick={() => setOpen((value) => !value)}>จัดการ<ChevronDown size={14} aria-hidden="true" /></button>

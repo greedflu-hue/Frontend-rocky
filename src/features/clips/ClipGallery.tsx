@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Observation } from '../../api';
 import { StatusBadge } from '../../components/StatusBadge';
 import { amount } from '../../lib/clipMetrics';
+import { formatDate } from '../../lib/presentation';
 import { ClipCover } from './ClipCover';
 import { ClipMeta } from './ClipMeta';
 
@@ -25,6 +26,7 @@ export function ClipGallery({ items, backTo }: { items: Observation[]; backTo: s
           <div><dt>ยอดวิว</dt><dd>{amount(item.views, 'วิว')}</dd></div>
           <div><dt>ยอดขาย</dt><dd>{amount(item.sales, 'ชิ้น')}</dd></div>
         </dl>
+        <p className="clip-card__taken">ยอดเมื่อ {formatDate(item.taken_at)}</p>
         <div className="clip-card__status">
           <span>วิดีโอ <StatusBadge state={item.video_state} /></span>
           <span>รายงาน <StatusBadge state={item.report_state} /></span>

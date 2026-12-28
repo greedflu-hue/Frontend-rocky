@@ -18,7 +18,7 @@ import { TeamLessons } from '../features/tracking/TeamLessons';
 import { TrackedPostCard } from '../features/tracking/TrackedPostCard';
 import { TrackingOverview } from '../features/tracking/TrackingOverview';
 import { TrackingStatus } from '../features/tracking/TrackingStatus';
-import { colors, feedbackDue, fromSource, metrics, platformName, postTitle, startingClips, toggleClip } from '../features/tracking/tracking';
+import { colors, feedbackDue, fromSource, metrics, platformName, postTitle, startingClips, teamTools, toggleClip } from '../features/tracking/tracking';
 import type { Alignment, Metric, Source, TrackedPost, TrackingData } from '../features/tracking/tracking';
 import '../styles/retro-tracking.css';
 import { Select } from '../components/Select';
@@ -148,7 +148,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   const previewParam = params.get('preview');
   const detail = posts.find((item) => String(item.id) === postParam);
   const preview = posts.find((item) => String(item.id) === previewParam);
-  const comparing = !postParam && params.get('compare') === '1';
+  const comparing = teamTools && !postParam && params.get('compare') === '1';
   const gallery = !postParam && !comparing;
   // A clip deleted by a teammate gives its place back.
   const comparedIds = (slots ?? startingClips(posts)).map((id) => posts.some((item) => item.id === id) ? id : null);
@@ -160,7 +160,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   useEffect(() => { if (comparing && data && !slots) setSlots(startingClips(data.posts)); }, [comparing, data, slots]);
   const undated = alignment === 'age' ? compared.filter((item) => !item.published_at).length : 0;
   const query = search.trim().toLocaleLowerCase();
-  const due = posts.filter((item) => feedbackDue(item));
+  const due = teamTools ? posts.filter((item) => feedbackDue(item)) : [];
   const filtered = (onlyDue && due.length ? due : posts).filter((item) => fromSource(item, source) && `${item.title} ${item.url} ${item.video_id} ${platformName(item)} ${item.page_name} ${item.kol_name} ${item.campaign}`.toLocaleLowerCase().includes(query));
   const orderedPosts = sortMode === 'growth'
     ? filtered.map((item, index) => {
@@ -178,10 +178,10 @@ export function TrackingPage({ operator }: { operator: boolean }) {
   return <div className="track-page home-wrap">
     <header className="track-head">
       <div className="track-head__copy"><h1>{gallery ? 'คลิปที่ติดตาม' : comparing ? 'เปรียบเทียบคลิป' : 'รายละเอียดคลิป'}</h1>
-        <p>{gallery ? 'ดูว่าคลิปไหนไปได้ดี คลิปไหนถึงเวลาบันทึกผล' : comparing ? `เลือกได้ครั้งละไม่เกิน ${colors.length} คลิป` : 'ดูยอดของคลิปและบันทึกสิ่งที่ทีมเรียนรู้'}</p></div>
+        <p>{gallery ? 'ดูว่าคลิปไหนไปได้ดี' : comparing ? `เลือกได้ครั้งละไม่เกิน ${colors.length} คลิป` : 'ดูการเติบโตและประวัติยอดของคลิป'}</p></div>
       <div className="track-head__actions">
         {!gallery && <Button onClick={() => setParams({})}><ArrowLeft aria-hidden="true" className="h-4 w-4" /> กลับไปคลิปที่ติดตาม</Button>}
-        {gallery && posts.length > 1 && <Button onClick={() => compareFrom()}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
+        {teamTools && gallery && posts.length > 1 && <Button onClick={() => compareFrom()}><ChartNoAxesCombined aria-hidden="true" className="h-4 w-4" /> เปรียบเทียบคลิป</Button>}
         {gallery && operator && <Button variant="primary" onClick={() => setShowAdd(true)}>เพิ่มคลิป</Button>}
       </div>
     </header>
@@ -204,7 +204,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
     {gallery && <section className="track-list" aria-labelledby="tracking-list">
       <div className="track-list__head">
         <div><h2 id="tracking-list">คลิปทั้งหมด <span className="text-muted">{data ? `(${filtered.length}${query || onlyDue || source !== 'all' ? ` จาก ${posts.length}` : ''})` : ''}</span></h2>
-          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูกราฟและบันทึก feedback แสดงคลิปที่เพิ่มเองและโพสต์จากเพจของเรา อย่างละไม่เกิน 100 รายการล่าสุด</p></div>
+          <p className="mt-1 text-sm text-muted">กดที่คลิปเพื่อดูการเติบโตและประวัติยอด แสดงคลิปที่เพิ่มเองและโพสต์จากเพจของเรา อย่างละไม่เกิน 100 รายการล่าสุด</p></div>
         <div className="track-list__tools">
           <label className="block">
             <span className="mb-1 block text-xs font-semibold text-muted">ที่มา</span>
@@ -244,8 +244,8 @@ export function TrackingPage({ operator }: { operator: boolean }) {
           </ul>}
     </section>}
 
-    {gallery && <TeamLessons posts={posts} />}
-    {gallery && data && <MoneySummary posts={posts} />}
+    {teamTools && gallery && <TeamLessons posts={posts} />}
+    {teamTools && gallery && data && <MoneySummary posts={posts} />}
     {gallery && data && <KolPerformanceSummary posts={posts} />}
 
     {postParam && !detail && <div className={`${panelStyles} p-6 text-sm text-muted`} role="status">
@@ -269,7 +269,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         metric={metric} setMetric={setMetric} color={colors[0]}
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}
-        onCompare={posts.length > 1 ? () => compareFrom(preview.id) : undefined} />
+        onCompare={teamTools && posts.length > 1 ? () => compareFrom(preview.id) : undefined} />
         : <div id="preview-title" className="p-5 text-sm text-muted" role="status">{!data ? 'กำลังโหลดรายละเอียดคลิป…' : 'ไม่พบคลิปนี้ในรายการล่าสุด'}</div>}
     </PreviewDrawer>}
 
@@ -278,7 +278,7 @@ export function TrackingPage({ operator }: { operator: boolean }) {
         metric={metric} setMetric={setMetric} color={colors[0]}
         onFeedbackSaved={() => void load()}
         onActive={(item) => void setActive(item)} onDelete={setRemoving}
-        onCompare={posts.length > 1 ? () => compareFrom(detail.id) : undefined} />
+        onCompare={teamTools && posts.length > 1 ? () => compareFrom(detail.id) : undefined} />
     </section>}
 
     {comparing && <section className={`${panelStyles} track-panel shadow-sm`} aria-labelledby="growth-heading">
@@ -308,6 +308,6 @@ export function TrackingPage({ operator }: { operator: boolean }) {
       </div>
     </section>}
 
-    <p className="track-footnote">feedback ของคลิปที่เชื่อมกับรายงาน จะถูกส่งให้ AI อ่านเมื่อสร้างรายงานแบรนด์ครั้งถัดไป <Link to="/brand-summary" className="font-semibold text-link hover:underline">ไปดูรายงานแบรนด์</Link></p>
+    {teamTools && <p className="track-footnote">feedback ของคลิปที่เชื่อมกับรายงาน จะถูกส่งให้ AI อ่านเมื่อสร้างรายงานแบรนด์ครั้งถัดไป <Link to="/brand-summary" className="font-semibold text-link hover:underline">ไปดูรายงานแบรนด์</Link></p>}
   </div>;
 }

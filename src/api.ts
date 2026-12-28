@@ -2,7 +2,6 @@ export interface User {
   username: string;
   operator: boolean;
   owner: boolean;
-  creator: boolean;
 }
 
 
@@ -171,19 +170,7 @@ export interface Observation {
   video_state: string;
   report_state: string;
   product: Product | null;
-  requested_stages?: RecordedStage[] | null;
-  can_retry_tiktok_link?: boolean;
-  tiktok_link_retry_active?: boolean;
-  tiktok?: {
-    url: string | null; link_status: string;
-    metadata_status?: string; comments_status?: string;
-    metadata?: Record<string, string | number | null> | null;
-    comments?: { text: string; likes: number | null; replies?: { text: string; likes: number | null }[] }[];
-    sample_count?: number;
-    reply_count?: number;
-    link_reason?: string;
-    comments_reason?: string;
-  } | null;
+  tiktok?: { url: string | null } | null;
 }
 
 export interface ClipPage {
@@ -244,8 +231,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     // Django's own 404 text is English and names the model ("No Clip matches the given query.").
     if (response.status === 404 && !/[ก-๙]/.test(result.detail)) throw Object.assign(new Error('ไม่พบข้อมูลนี้ อาจถูกลบไปแล้ว'), { gone: true });
     if (response.status >= 500 && typeof result.detail !== 'string') throw new Error(unreachable);
-    throw new Error(typeof result.detail === 'string' && !/credentials|csrf/i.test(result.detail)
-      ? result.detail : 'ดำเนินการไม่สำเร็จ ลองเข้าสู่ระบบใหม่หรือตรวจการเชื่อมต่อ');
+    throw Object.assign(new Error(typeof result.detail === 'string' && !/credentials|csrf/i.test(result.detail)
+      ? result.detail : 'ดำเนินการไม่สำเร็จ ลองเข้าสู่ระบบใหม่หรือตรวจการเชื่อมต่อ'), { refused: result.refused });
   }
   return result as T;
 }

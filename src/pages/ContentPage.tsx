@@ -43,7 +43,7 @@ export function ContentPage({ user }: { user: User }) {
   const [rejecting, setRejecting] = useState<ContentItem | null>(null);
   const [tool, setTool] = useState<Tool>();
   const [ask, askDialog] = useConfirm();
-  const allowed = user.operator || user.creator;
+  const allowed = user.operator;
 
   const load = useCallback(async (signal?: AbortSignal) => {
     const [list, summary] = await Promise.all([
@@ -135,8 +135,8 @@ export function ContentPage({ user }: { user: User }) {
   });
   async function reject(form: HTMLFormElement) {
     const comment = String(new FormData(form).get('comment') ?? '').trim();
-    if (!comment) return setError('เขียนเหตุผลให้ creator ก่อนส่งกลับ');
-    if (rejecting && await run(() => post(`content/items/${rejecting.id}/decision/`, { approve: false, comment }), 'ส่งกลับให้ creator แล้ว')) setRejecting(null);
+    if (!comment) return setError('เขียนเหตุผลให้เจ้าของงานก่อนส่งกลับ');
+    if (rejecting && await run(() => post(`content/items/${rejecting.id}/decision/`, { approve: false, comment }), 'ส่งกลับให้เจ้าของงานแล้ว')) setRejecting(null);
   }
 
   const stepOf = (item: ContentItem) => itemStep(item, user, overview?.result_days);
@@ -164,7 +164,7 @@ export function ContentPage({ user }: { user: User }) {
         <CalendarMenu operator={user.operator} onPick={setTool} />
         <button type="button" className="btn btn--primary" disabled={!items || busy} onClick={() => add()}><Plus size={16} aria-hidden="true" />เพิ่มงาน</button></div>}
     </header>
-    {!allowed ? <p className="content__empty">หน้านี้สำหรับทีมคอนเทนต์ ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็น creator</p> : <>
+    {!allowed ? <p className="content__empty">หน้านี้สำหรับผู้ดูแล ถ้าต้องการสิทธิ์ ให้แจ้งผู้ดูแลหลักตั้งบัญชีของคุณเป็นผู้ดูแล</p> : <>
       {reminder && <Reminder reminder={reminder} />}
       {overview && <TodoPanel overview={overview} viewer={user} />}
       {failure && <div className="content__failure"><Alert className="mb-0">โหลดงานไม่สำเร็จ: {failure}</Alert>
