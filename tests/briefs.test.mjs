@@ -8,7 +8,7 @@ const load = async (path, change = (text) => text) => {
   return 'data:text/javascript;base64,' + Buffer.from(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText).toString('base64');
 };
 const content = await load('../src/features/content/content.ts');
-const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
+const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -46,6 +46,9 @@ test('a draft stays on its first part until that is filled in', () => {
   assert.deepEqual(holdsBack(data), ['budget', 'credit_term']);
   assert.deepEqual(holdsBack({ ...data, budget: '1', credit_term: '1' }), []);
   assert.deepEqual(holdsBack({ ...data, budget: '1', credit_term: '1', main_product: '' }), ['main_product']);
+  // Same rule as the server's: the draft comes before the post, never at the same minute.
+  const clash = (draft_due, post_at) => !!datesClash({ ...data, draft_due, post_at });
+  assert.deepEqual([clash('2027-01-20T10:00', '2027-01-15T18:00'), clash('2027-01-15T18:00', '2027-01-15T18:00'), clash('2027-01-15T17:59', '2027-01-15T18:00'), clash('', '2027-01-15T18:00'), clash('2027-01-20T10:00', '')], [true, true, false, false, false]);
 });
 
 test('everything a brief needs comes before the AI, which works from it', () => {

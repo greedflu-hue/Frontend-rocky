@@ -178,6 +178,11 @@ export function toggleClip(slots: (number | null)[], id: number): (number | null
 }
 /** Its 48 hours are over (or its last capture failed for good), so there is nothing left to stop or resume. */
 export const trackingDone = (item: TrackedPost) => item.status === 'finished' || item.checkpoint.status === 'missed';
+/** How many clips still get new numbers; one whose 48 hours are over or that was stopped does not. */
+export function followingText(posts: TrackedPost[]) {
+  const count = posts.filter((item) => item.active && !trackingDone(item)).length;
+  return !count ? 'ตอนนี้ไม่มีคลิปที่กำลังติดตาม' : `กำลังติดตาม ${count === posts.length ? count : `${count} จาก ${posts.length}`} คลิป`;
+}
 export const postStatus = (item: TrackedPost) => !item.active ? 'หยุดติดตาม' : item.status === 'failed'
   ? 'ดึงยอดไม่สำเร็จ' : item.status === 'finished' ? 'ครบ 48 ชั่วโมงแล้ว' : item.status === 'checking' ? 'กำลังดึงข้อมูล'
     : item.status === 'ready' ? 'ติดตามอยู่' : 'รอเก็บข้อมูล';

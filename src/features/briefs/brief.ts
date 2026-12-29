@@ -70,6 +70,8 @@ export const needed = [['kol_url', 'ลิงก์โปรไฟล์ KOL'], 
   ['platforms', 'แพลตฟอร์ม'], ['scope', 'รายละเอียดงาน'], ['budget', 'บัดเจท'], ['credit_term', 'Credit term']] as const;
 /** What keeps a draft on its first part. */
 export const holdsBack = (data: BriefData) => needed.map(([key]) => key).filter((key) => !isFilled(data[key]));
+/** The server refuses these dates when the brief is sent; said while they are typed. */
+export const datesClash = (data: BriefData) => isFilled(data.draft_due) && isFilled(data.post_at) && data.draft_due! >= data.post_at! ? 'วันนัดส่งดราฟต์ต้องมาก่อนวันโพสต์' : '';
 /** The second product, all of it: a brief shows it once any of this is filled in. */
 export const secondProduct = productGroups[1].fields.map((field) => field.key);
 export const isFilled = (value: string | string[] | undefined) => !!(typeof value === 'string' ? value.trim() : value?.length);

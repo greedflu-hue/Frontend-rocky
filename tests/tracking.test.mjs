@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/features/tracking/tracking.ts', im
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 }).outputText;
-const { ageText, checkpointProgress, colors, creatorHandle, feedbackDue, fromSource, growthSpans, hoursText, isPublicInstagram, linkProblem, needsAccount, postTitle, startingClips, toggleClip, viewsAt48Hours } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
+const { ageText, checkpointProgress, colors, creatorHandle, feedbackDue, followingText, fromSource, growthSpans, hoursText, isPublicInstagram, linkProblem, needsAccount, postTitle, startingClips, toggleClip, viewsAt48Hours } = await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'));
 
 const now = Date.parse('2026-12-15T12:00:00Z');
 const post = (changes = {}) => ({
@@ -27,6 +27,14 @@ test('uses the added time when the publish time is unknown', () => {
   const checkpoint = { target_at: null, status: 'pending' };
   assert.equal(feedbackDue(post({ checkpoint, created_at: '2026-12-13T12:00:00Z' }), now), true);
   assert.equal(feedbackDue(post({ checkpoint, created_at: '2026-12-13T12:00:01Z' }), now), false);
+});
+
+test('counts only the clips that still get new numbers', () => {
+  const clip = (active, status, checkpoint = 'pending') => post({ active, status, checkpoint: { target_at: 'x', status: checkpoint } });
+  const live = clip(true, 'tracking'), done = clip(true, 'finished', 'captured'), stopped = clip(false, 'stopped'), missed = clip(true, 'failed', 'missed');
+  assert.equal(followingText([live, live]), 'กำลังติดตาม 2 คลิป');
+  assert.equal(followingText([live, clip(true, 'failed'), done, stopped, missed]), 'กำลังติดตาม 2 จาก 5 คลิป');
+  assert.equal(followingText([done, stopped, missed]), 'ตอนนี้ไม่มีคลิปที่กำลังติดตาม');
 });
 
 test('skips competitor clips unless they test a report', () => {

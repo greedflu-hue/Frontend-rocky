@@ -10,7 +10,7 @@ import type { BrandProfile } from '../brands/brands';
 import { ProductPicker } from '../brands/ProductPicker';
 import { dueText, itemPath } from '../content/content';
 import { DayTile, RoadLine } from '../content/Progress';
-import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, fieldLabel, filled, holdsBack, isFilled, momentLabel, needed, parts, secondProduct, type Angle, type Brief } from './brief';
+import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, datesClash, fieldLabel, filled, holdsBack, isFilled, momentLabel, needed, parts, secondProduct, type Angle, type Brief } from './brief';
 import { BriefAi } from './BriefAi';
 import { Field, Fold } from './BriefFields';
 import { BriefMessages } from './BriefMessages';
@@ -56,6 +56,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
   // A draft takes any link, so that it can be typed in peace; it only cannot be sent with this one.
   const badLink = !!brief.data.kol_url && !brief.kol_url && data.kol_url === brief.data.kol_url ? 'ลิงก์นี้ยังไม่ใช่หน้าโปรไฟล์ วางลิงก์เต็ม เช่น https://www.tiktok.com/@ชื่อ' : '';
   const missing = needed.filter(([key]) => !isFilled(data[key]));
+  const clash = unsentBrief ? datesClash(data) : ''; // once sent, the server refuses them field by field
   const step = briefStep(brief, user);
   const due = brief.item ? '' : dueText('ส่งดราฟต์', String(data.draft_due ?? ''));
 
@@ -143,6 +144,8 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       <div className="brief-next__actions" data-dock><button type="button" className="btn btn--primary" disabled={busy} onClick={accept}><Check size={16} aria-hidden="true" />KOL รับงานแล้ว</button></div></>
     : missing.length ? <><h2>กรอกอีก {missing.length} ช่องก็ส่งได้</h2><div className="brief-meter" aria-hidden="true"><i style={{ '--done': 1 - missing.length / needed.length } as CSSProperties} /></div>
       <ul className="brief-needs">{missing.map(([key, label]) => <li key={key}><button type="button" onClick={() => goTo(key)}>{label}<ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul></>
+    : clash ? <><h2>แก้วันก่อนส่งให้ KOL</h2><p>{clash}</p>
+      <button type="button" className="btn btn--primary" onClick={() => goTo('draft_due')}>แก้วันนัดส่งดราฟต์</button></>
     : <><h2>ข้อมูลครบแล้ว ส่งให้ KOL ได้เลย</h2><p>ส่งบรีฟให้ {brief.kol} ทาง LINE หรือแชต แล้วบันทึกที่นี่</p>
       {sendButton}{!reading && <button type="button" className="link-button" onClick={() => goPart(READ)}>ตรวจทั้งฉบับก่อน</button>}</>;
 
@@ -175,7 +178,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
           const lacking = count(missing.map(([key]) => key)), changed = count(marked), offered = count(drafted), done = entry ? filled(entry, data).done : 0;
           return <button key={entry?.title ?? 'read'} type="button" aria-current={part === index ? 'step' : undefined} data-marked={changed > 0 || undefined} onClick={() => { if (mayOpen(index)) setPicked(index); }}>
             <i aria-hidden="true">{index + 1}</i><span><b>{entry?.title ?? (unsentBrief ? 'ตรวจและส่ง' : 'อ่านทั้งหมด')}</b>
-              <small>{!entry ? unsentBrief ? missing.length ? `ยังขาด ${missing.length} ช่อง` : 'พร้อมส่ง' : 'ทั้งฉบับ' : changed ? 'เพิ่งมีการแก้' : offered ? `AI ร่าง ${offered} ช่อง` : lacking ? `ขาด ${lacking} ช่อง` : done ? `กรอกแล้ว ${done} ช่อง` : 'ยังว่าง'}</small></span></button>;
+              <small>{!entry ? unsentBrief ? missing.length ? `ยังขาด ${missing.length} ช่อง` : clash ? 'แก้วันก่อน' : 'พร้อมส่ง' : 'ทั้งฉบับ' : changed ? 'เพิ่งมีการแก้' : offered ? `AI ร่าง ${offered} ช่อง` : lacking ? `ขาด ${lacking} ช่อง` : done ? `กรอกแล้ว ${done} ช่อง` : 'ยังว่าง'}</small></span></button>;
         })}</nav>
         {reading ? <><p id="brief-part" tabIndex={-1} className="brief-hint">กวาดตาดูภาพรวม แล้วกดบรรทัดที่อยากอ่านละเอียด</p>
           <BriefSheet data={data} marked={marked} onCopy={copy} /></>
@@ -187,7 +190,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
                     if (slot === 1 && (!isFilled(data.main_product) || data.main_product === data.product_1_name)) edit('main_product', fields.product_1_name); }} />}
                 {group.fields.map((field) => <Field key={field.key} field={field} data={data} marked={marked.includes(field.key)}
                   must={!missing.some(([key]) => key === field.key) ? '' : held ? 'กรอกก่อน' : 'ต้องมี'}
-                  problem={problems[field.key] ? `ยังไม่ได้บันทึก: ${problems[field.key]}` : field.key === 'kol_url' ? badLink : ''} onEdit={(value) => edit(field.key, value)}>
+                  problem={problems[field.key] ? `ยังไม่ได้บันทึก: ${problems[field.key]}` : field.key === 'kol_url' ? badLink : field.key === 'draft_due' ? clash : ''} onEdit={(value) => edit(field.key, value)}>
                   {ai && drafted.includes(field.key) ? <div className="brief-offer" data-ai><p><b>AI ร่าง</b> {ai.fields[field.key]}
                     {ai.checks[field.key] && <small>{unfounded(ai.checks[field.key])}</small>}</p>
                     <button type="button" className="btn" aria-label={`ใช้ร่างของ AI: ${group.title} ${field.label}`} onClick={() => edit(field.key, ai.fields[field.key])}>ใช้ค่านี้</button></div>
@@ -204,7 +207,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
             })}</div></>}
         <div className="brief-turn">{part > 0 && <button type="button" className="btn" onClick={() => goPart(part - 1)}><ArrowLeft size={16} aria-hidden="true" />{parts[part - 1].title}</button>}
           {part < READ ? <button type="button" className="btn btn--primary" onClick={() => goPart(part + 1)}>ถัดไป: {parts[part + 1]?.title ?? (unsentBrief ? 'ตรวจและส่ง' : 'อ่านทั้งหมด')}<ArrowRight size={16} aria-hidden="true" /></button>
-            : unsentBrief && !missing.length && sendButton}</div>
+            : unsentBrief && !missing.length && !clash && sendButton}</div>
       </div>
       <div className="brief-more">
         <BriefMessages brief={brief} username={user.username} busy={busy} onSend={(text) => run('messages', { text }, '')} />
