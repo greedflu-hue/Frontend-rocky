@@ -39,6 +39,8 @@
 .sv-cmp .sv-meter i { margin-left: 0; }
 .sv-cmp__who { display: none; }
 .sv-cmp small { display: block; margin-top: 4px; color: var(--sv-ink-2); font-size: .875rem; }
+.sv-compare__price + .sv-compare__price { margin-top: 12px; }
+.sv-compare__price small + small { margin-top: 0; }
 .sv-cmp p { max-width: 52ch; margin: 0 auto; }
 .sv-cmp ul { display: inline-grid; gap: 6px; margin: 0; padding: 0; list-style: none; text-align: left; }
 .sv-cmp li { position: relative; padding-left: 20px; }

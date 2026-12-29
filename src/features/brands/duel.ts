@@ -7,8 +7,8 @@ import { marketItems, ownItems, type ShowItem } from './showcase';
 
 /** A brand on the compare page; ours bring what the team wrote about them, with or without collected clips. */
 export type DuelBrand = HomeBrand & { own?: BrandProfile };
-/** A product to compare; `sold` is Kalodata's record of it. */
-export type DuelItem = ShowItem & { sold?: BrandProduct };
+/** A product to compare; `sold` is Kalodata's record of it. Kalodata's price comes first, level with the rival's. */
+export type DuelItem = ShowItem & { sold?: BrandProduct; prices: { now: string; usual?: string; source: 'Kalodata' | 'Our Brand' }[] };
 
 /** One of our brands before any of its clips are collected; its id is negative so it never meets a collected brand's. */
 const uncollected = (own: BrandProfile): DuelBrand => ({
@@ -42,14 +42,15 @@ export function pickBrands(ids: number[], ours: DuelBrand[], rivals: DuelBrand[]
 
 /** What a brand can put on its stand: our lead products, the ones its clips sell first, then whatever else the clips sell. */
 export function duelItems(brand: DuelBrand): DuelItem[] {
-  const inClips: DuelItem[] = marketItems(brand, price, amount).map((item, index) => ({ ...item, sold: brand.products![index] }));
+  const priced = (item: ShowItem, source: 'Kalodata' | 'Our Brand') => item.price ? [{ ...item.price, source }] : [];
+  const inClips: DuelItem[] = marketItems(brand, price, amount).map((item, index) => ({ ...item, sold: brand.products![index], prices: priced(item, 'Kalodata') }));
   if (!brand.own) return inClips;
   const models = brandModels(brand.own.name);
   const lead = ownItems(brand.own, models).map((item): DuelItem => {
     // The shop writes the same product its own way: "Round Lab 1025 Dokdo Toner 200ml [Official]".
     const model = models.find((entry) => entry.id === item.model), name = (model?.match ?? model?.name ?? item.name).toLowerCase();
     const twin = inClips.find((entry) => entry.name.toLowerCase().includes(name));
-    return twin ? { ...item, sold: twin.sold, price: twin.price ?? item.price, link: item.link ?? twin.link } : item;
+    return { ...item, sold: twin?.sold, link: item.link ?? twin?.link, prices: [...(twin?.prices ?? []), ...priced(item, 'Our Brand')] };
   });
   return [...lead.filter((item) => item.sold), ...lead.filter((item) => !item.sold), ...inClips.filter((item) => !lead.some((own) => own.sold === item.sold))];
 }

@@ -246,14 +246,15 @@ export function ComparePage({ team }: { team: boolean }) {
 
       {!waiting.length && clipRows}
 
-      {part(withOurs ? 'เทียบสินค้า' : 'สินค้าที่ขายในคลิป', withOurs ? 'จุดขายของเราจากหน้า Our Brand ยอดและราคาของสินค้าในคลิปจาก Kalodata' : 'ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata',
+      {part(withOurs ? 'เทียบสินค้า' : 'สินค้าที่ขายในคลิป', withOurs ? 'จุดขายของเราจากหน้า Our Brand ยอดขายจาก Kalodata' : 'ยอดของสินค้าทุกช่องทาง 30 วันล่าสุด จาก Kalodata',
         [note('ยังไม่ได้เก็บสินค้าของ ', noItems.map((brand) => brand.brand_name)), !waiting.length && unsold], [
         row('สินค้า', (_, index) => { const item = items[index]; if (!item) return itemBlank(index);
           const Box = item.link ? 'a' : 'div';
           return <Box className="sv-compare__product" {...(item.link && { href: item.link, target: '_blank', rel: 'noreferrer' })} title={item.name}>
             {(item.image || item.model) && <Shot item={item} shots={shots} />}
             <span><b>{item.name}</b><small>{item.sold ? `ใช้ใน ${item.sold.clip_count} คลิป` : item.kind}</small></span></Box>; }, { text: true }),
-        row('ราคา', (_, index) => { const now = items[index]?.price; return now ? <><strong>{baht(now.now)}</strong>{now.usual && <small>ปกติ {baht(now.usual)}</small>}</> : itemBlank(index); }),
+        row('ราคา', (_, index) => items[index]?.prices.length ? items[index].prices.map(({ now, usual, source }) => <div key={source} className="sv-compare__price">
+          <strong>{baht(now)}</strong>{withOurs && <small>ใน {source}</small>}{usual && <small>ปกติ {baht(usual)}</small>}</div>) : itemBlank(index)),
         ...(waiting.length ? [] : salesRows),
         row('จุดขายของสินค้า', (_, index) => list(items[index]?.points, itemBlank(index)), { text: true }),
         row(withOurs ? 'สินค้าอื่น' : 'สินค้าอื่นในคลิป', (brand, index) => brand.products?.length === 1 && !brand.own && brand.products[0].clip_count === brand.clip_count
