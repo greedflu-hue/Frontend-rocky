@@ -36,11 +36,6 @@ export function SharedBriefPage() {
 
   const title = String(brief?.data.campaign || 'บรีฟงาน');
   useEffect(() => { document.title = `${title} · ShugarVibe`; }, [title]);
-  useEffect(() => {
-    const robots = Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' });
-    document.head.append(robots);
-    return () => robots.remove();
-  }, []);
 
   const src = (image: BriefImage) => `/api/shared-briefs/${encodeURIComponent(key)}/images/${image.id}/`;
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => setToast(`คัดลอก${label}แล้ว`), () => setError('คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'));

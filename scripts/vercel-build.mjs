@@ -1,4 +1,4 @@
-import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const writeOutput = process.argv.includes('--write-output');
@@ -27,6 +27,12 @@ if (process.env.VERCEL === '1' || writeOutput) {
     const output = join(process.cwd(), '.vercel', 'output');
     await mkdir(output, { recursive: true });
     await cp('dist', join(output, 'static'), { recursive: true });
+    // Chat apps read the title without running the page, and a KOL must not see the name of our internal tool.
+    await writeFile(join(output, 'static', 'brief.html'), (await readFile(join('dist', 'index.html'), 'utf8')).replace(/<title>.*<\/title>/,
+      `<title>บรีฟงานจาก ShugarVibe</title>
+    <meta property="og:title" content="บรีฟงานจาก ShugarVibe" />
+    <meta property="og:description" content="เปิดอ่านรายละเอียดงานได้เลย ไม่ต้องล็อกอิน" />
+    <meta name="robots" content="noindex" />`));
     await writeFile(join(output, 'config.json'), JSON.stringify({
       version: 3,
       routes: [
@@ -41,6 +47,7 @@ if (process.env.VERCEL === '1' || writeOutput) {
           },
         },
         { handle: 'filesystem' },
+        { src: '/brief/.*', dest: '/brief.html' },
         { src: '/(.*)', dest: '/index.html' },
       ],
     }, null, 2));
