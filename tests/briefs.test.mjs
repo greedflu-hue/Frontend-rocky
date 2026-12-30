@@ -8,7 +8,7 @@ const load = async (path, change = (text) => text) => {
   return 'data:text/javascript;base64,' + Buffer.from(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText).toString('base64');
 };
 const content = await load('../src/features/content/content.ts');
-const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
+const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines, fieldLabel, handoff, notInPdf, pdfName } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -108,4 +108,28 @@ test('the list narrows by brand and by KOL', () => {
 test('how a KOL comes across is shown topic by topic, however the team wrote it', () => {
   assert.deepEqual(styleLines('วิธีพูด: เร็ว: รัว ๆ\n\n ชอบท้าคนดู \nลงท้าย:'), [['วิธีพูด', 'เร็ว: รัว ๆ'], ['', 'ชอบท้าคนดู'], ['', 'ลงท้าย:']]);
   assert.deepEqual(styleLines(' '), []);
+});
+
+test('the PDF holds every field but the money, the KOL link and what stands at its top', () => {
+  const keys = parts.flatMap((part) => part.groups.flatMap((group) => group.fields.map((field) => field.key)));
+  const top = ['campaign', ...sheet.facts];
+  const without = (gone) => JSON.stringify(handoff(Object.fromEntries(keys.filter((key) => key !== gone).map((key) => [key, `<${key}>`]))));
+  const all = without();
+  for (const key of notInPdf) assert.ok(!all.includes(`<${key}>`), key);
+  // A product's description only stands in for selling points that are missing, and the main product for its name.
+  for (const [key, stand] of [['product_1_info', 'product_1_selling'], ['product_2_info', 'product_2_selling'], ['main_product', 'product_1_name']]) {
+    assert.ok(!all.includes(`<${key}>`), key);
+    assert.ok(without(stand).includes(`<${key}>`), key);
+  }
+  for (const key of keys) if (![...notInPdf, ...top, 'product_1_info', 'product_2_info', 'main_product'].includes(key)) assert.ok(all.includes(`<${key}>`), `${key} ${fieldLabel(key)}`);
+});
+
+test('the PDF leaves out what is empty', () => {
+  assert.deepEqual(handoff({}), { focus: '', products: [], scenes: [], look: [], post: [] });
+  assert.deepEqual(handoff({ scene_1_hook: ' ', scene_3_hook: 'เปิด' }).scenes.map((scene) => scene.title), ['ข้อมูลสินค้า']);
+});
+
+test('the PDF is named after the campaign and the KOL', () => {
+  assert.equal(pdfName('ลดราคา 11/11: รอบ 2', '@nana'), 'Brief - ลดราคา 11 11 รอบ 2 - @nana');
+  assert.equal(pdfName('', 'KOL'), 'Brief - KOL');
 });

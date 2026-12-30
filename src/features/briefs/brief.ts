@@ -96,6 +96,24 @@ export const sheet = {
   look: parts[1].groups.flatMap((group) => group.fields.map((field) => field.key)),
   post: ['caption', 'hashtags', 'brand_account', 'sales_channel', 'asset_links'], pay: ['budget', 'credit_term'],
 };
+/** What the PDF leaves out on purpose: the money, as it is handed on to people outside the deal, and the KOL's link, as their name is there. */
+export const notInPdf = ['budget', 'credit_term', 'kol_url'];
+/** The brief cut down to what someone needs to make the clip: only what is filled in, and of a product its selling points before its long description. */
+export function handoff(data: BriefData) {
+  const text = (key: string) => { const value = data[key]; return Array.isArray(value) ? value.join(' · ') : value?.trim() ?? ''; };
+  const lines = (keys: readonly string[]) => keys.map((key) => ({ key, label: fieldLabel(key).replace(/ \(บรรทัดละ.*/, ''), text: text(key) })).filter((line) => line.text);
+  const products = [1, 2].map((n) => ({
+    name: text(`product_${n}_name`) || (n === 1 ? text('main_product') : ''),
+    about: ['brand', 'price'].map((key) => text(`product_${n}_${key}`)).filter(Boolean).join(' · '),
+    lines: lines([text(`product_${n}_selling`) ? `product_${n}_selling` : `product_${n}_info`, `product_${n}_link`]),
+  })).filter((entry) => entry.name || entry.about || entry.lines.length);
+  // Numbered as they are left, like the calendar's Story Board: a skipped scene must not look forgotten.
+  const scenes = sceneGroups.map((group, index) => ({ title: group.title.split(': ')[1], hook: text(`scene_${index + 1}_hook`),
+    lines: lines(['points', 'visual', 'ref'].map((key) => `scene_${index + 1}_${key}`)) })).filter((entry) => entry.hook || entry.lines.length);
+  return { focus: text('focus'), products, scenes, look: lines(sheet.look), post: lines(sheet.post) };
+}
+/** The name the browser offers for the saved PDF, without what a file name cannot hold. */
+export const pdfName = (campaign: string, kol: string) => ['Brief', campaign, kol].map((part) => part.replace(/[\\/:*?"<>|\s]+/g, ' ').trim()).filter(Boolean).join(' - ');
 export const fieldLabel = (key: string) => parts.flatMap((part) => part.groups.flatMap((group) => group.fields)).find((field) => field.key === key)?.label ?? key;
 
 /** What someone else changed since this page last looked, leaving out what is being typed here. */
