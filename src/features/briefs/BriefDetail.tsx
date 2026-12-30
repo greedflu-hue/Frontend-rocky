@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Plus, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Download, Plus, Send, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, post, type User } from '../../api';
 import { Alert } from '../../components/Alert';
@@ -10,10 +10,11 @@ import type { BrandProfile } from '../brands/brands';
 import { ProductPicker } from '../brands/ProductPicker';
 import { dueText, itemPath } from '../content/content';
 import { DayTile, RoadLine } from '../content/Progress';
-import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, datesClash, fieldLabel, filled, holdsBack, isFilled, momentLabel, needed, parts, secondProduct, type Angle, type Brief } from './brief';
+import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, datesClash, fieldLabel, filled, holdsBack, isFilled, momentLabel, needed, parts, pdfName, secondProduct, type Angle, type Brief } from './brief';
 import { BriefAi } from './BriefAi';
 import { Field, Fold } from './BriefFields';
 import { BriefMessages } from './BriefMessages';
+import { BriefPrint } from './BriefPrint';
 import { BriefSheet } from './BriefSheet';
 import { ChannelNote } from './ChannelNote';
 import { useBrief, useChannel } from './useBrief';
@@ -131,6 +132,14 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     onConfirm: () => { setPicked(undefined); void run('send', {}, 'บันทึกว่าส่งบรีฟแล้ว'); } });
   const accept = () => ask({ title: 'KOL รับงานแล้ว', confirmLabel: 'บันทึกว่ารับงาน', description: `งาน "${brief.campaign}" จะเข้าปฏิทินของ ${brief.manager} วันที่ ${momentLabel(brief.post_at)} พร้อม Story Board จากบรีฟ หลังจากนี้ยกเลิกบรีฟไม่ได้`,
     onConfirm: () => { void run('accept', {}, 'บันทึกแล้ว งานอยู่ในปฏิทิน'); } });
+  function print() {
+    const title = document.title; // the browser names the file after the page
+    document.title = pdfName(String(data.campaign ?? ''), brief!.kol);
+    window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
+    window.print();
+  }
+  const exportPdf = () => doubtful.length ? ask({ title: 'ส่งออก PDF', confirmLabel: 'ส่งออก', description: `ยังมี ${doubtful.length} ช่องที่ AI เขียนและควรตรวจก่อนส่งต่อ: ${doubtful.map(fieldLabel).join(', ')}`,
+    onConfirm: () => window.setTimeout(print) }) : print(); // once the question has closed
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => onDone(`คัดลอก${label}แล้ว`), () => setError('คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'));
   const sendButton = <button type="button" className="btn btn--primary" disabled={busy} onClick={send}><Send size={16} aria-hidden="true" />บันทึกว่าส่งแล้ว</button>;
   const drop = brief.item ? null : brief.status === 'draft'
@@ -165,7 +174,8 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
 
   return <>
     <div className="brief-bar">{back}
-      <p role="status">{saveError ? '' : onlyRefused ? `ยังไม่ได้บันทึก: ${unsaved.map(fieldLabel).join(', ')}` : dirty ? 'กำลังบันทึก…' : failure ? 'ขาดการเชื่อมต่อ กำลังลองใหม่' : `บันทึกแล้ว · ${brief.updated_by ?? brief.manager} แก้ล่าสุด ${formatDate(brief.updated_at)}`}</p></div>
+      <p role="status">{saveError ? '' : onlyRefused ? `ยังไม่ได้บันทึก: ${unsaved.map(fieldLabel).join(', ')}` : dirty ? 'กำลังบันทึก…' : failure ? 'ขาดการเชื่อมต่อ กำลังลองใหม่' : `บันทึกแล้ว · ${brief.updated_by ?? brief.manager} แก้ล่าสุด ${formatDate(brief.updated_at)}`}</p>
+      <button type="button" className="btn" onClick={exportPdf}><Download size={16} aria-hidden="true" />ส่งออก PDF</button></div>
     <header className="brief-head"><DayTile date={String(data.post_at ?? '')} /><div><h1>{typeof data.campaign === 'string' && data.campaign || 'ยังไม่ตั้งชื่อแคมเปญ'}</h1>
       <p>KOL {brief.kol_url ? <a href={brief.kol_url} target="_blank" rel="noreferrer noopener">{brief.kol}</a> : brief.kol} · ผู้ดูแล {brief.manager}</p></div>
       <RoadLine at={briefStage(brief)} from={0} /></header>
@@ -218,5 +228,6 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       </div>
     </div>
     {askDialog}
+    <BriefPrint brief={brief} data={data} />
   </>;
 }
