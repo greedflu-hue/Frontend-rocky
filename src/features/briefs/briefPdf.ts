@@ -3,7 +3,8 @@ import PDFDocument from 'pdfkit';
 import { toBlob } from 'pdfkit/output';
 import { formatDate } from '../../lib/presentation';
 import { fitLines, letters } from '../../lib/thaiLines';
-import { fieldLabel, forKol, type BriefData } from './brief';
+import { smallJpeg } from '../../lib/smallJpeg';
+import { fieldLabel, imageLabel, isScene, kolPaper, type BriefData, type BriefImage, type KolPart } from './brief';
 
 const mm = 72 / 25.4;
 const page = { left: 16 * mm, top: 14 * mm, bottom: 842 - 17 * mm, width: 595 - 32 * mm };
@@ -24,16 +25,19 @@ type Box = { gap?: number; height: number; draw: (y: number) => void; parts?: Bo
 const stack = (parts: Box[]): Box => ({ gap: parts[0].gap, parts, height: parts.reduce((sum, part, index) => sum + part.height + (index ? part.gap ?? 0 : 0), 0),
   draw: (y) => parts.forEach((part, index) => { if (index) y += part.gap ?? 0; part.draw(y); y += part.height; }) });
 
-/** What the KOL looks for first, so it stands in the box on top. */
-const glance = ['draft_due', 'post_at', 'platforms', 'clip_length'].map(fieldLabel);
 const hook = fieldLabel('scene_1_hook');
-const isScene = (part?: { title: string }) => !!part?.title.startsWith('Scene ');
 /** A link as a PDF holds it, in plain letters; undefined when it is no address. */
 const address = (link: string) => { try { return new URL(link).href; } catch { return undefined; } };
 const clean = (text: string) => text.replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(/[\u200b\u2060\ufeff]/g, '');
 
 /** The brief for the KOL as an A4 file, so without what we pay. Thai text can be selected and links can be clicked. */
-export async function briefPdf(title: string, kol: string, data: BriefData): Promise<Blob> {
+export async function briefPdf(title: string, kol: string, data: BriefData, images: BriefImage[], src: (image: BriefImage) => string): Promise<Blob> {
+  const files = new Map(await Promise.all(images.map(async (image) => {
+    // Not what the page has kept: storage may not have marked that copy as readable from here.
+    const answer = await fetch(src(image), { cache: 'no-store' });
+    if (!answer.ok) throw new Error(`Image ${image.id}: ${answer.status}`);
+    return [image.id, await (await smallJpeg(await answer.blob(), 900)).arrayBuffer()] as const; // 300 dots per inch and more at the size it is shown
+  })));
   const fonts = Object.fromEntries(await Promise.all(Object.entries(fontFiles).map(async ([name, file]) => {
     const answer = await fetch(`https://fonts.gstatic.com/s/${file}.woff`);
     if (!answer.ok) throw new Error(`Font ${name}: ${answer.status}`);
@@ -96,9 +100,18 @@ export async function briefPdf(title: string, kol: string, data: BriefData): Pro
   };
   const beside = (...boxes: Box[]): Box => ({ height: Math.max(...boxes.map((box) => box.height)), draw: (y) => boxes.forEach((box) => box.draw(y)) });
 
+  const side = 47 * mm;
+  /** The pictures of a product or scene, whole and side by side. */
+  function shots(own: KolPart['images'], line: boolean): Box[] {
+    if (!own.length) return [];
+    const gap = 3 * mm, cell = (page.width - side - 2 * gap) / 3;
+    const drawn = own.map((image) => { const file = doc.openImage(files.get(image.id)!), scale = Math.min(cell / file.width, 62 * mm / file.height); return { file, width: file.width * scale, height: file.height * scale }; });
+    const pictures: Box = { height: Math.max(...drawn.map(({ height }) => height)), draw: (y) => { let x = page.left + side; for (const { file, width } of drawn) { doc.image(file, x, y, { width }); x += width + gap; } } };
+    return [padded(beside(text(imageLabel(own[0].slot), page.left, 42 * mm, label), pictures), 2 * mm, 1.6 * mm, (y) => { if (line) doc.rect(page.left, y, page.width, .5).fill(hairline); })];
+  }
   /** A label with its text. Up to six lines stay together; a longer text may run on, or it would leave a gap behind. */
   function row([name, value]: [string, string], line: boolean): Box[] {
-    const side = 47 * mm, lines = paragraph(value, page.left + side, page.width - side, name === hook ? { ...body, bold: true } : body);
+    const lines = paragraph(value, page.left + side, page.width - side, name === hook ? { ...body, bold: true } : body);
     const groups: Box[][] = [];
     if (lines.length <= 6) groups.push(lines);
     else for (let at = 0; at < lines.length; at += 2) if (lines.length - at === 1) groups.at(-1)!.push(lines[at]); else groups.push(lines.slice(at, at + 2));
@@ -109,8 +122,7 @@ export async function briefPdf(title: string, kol: string, data: BriefData): Pro
   const sceneBar = (name: string): Box => ({ ...padded(text(name, page.left + 3 * mm, page.width - 6 * mm, { size: 10.5, leading: 1.6, color: ink, bold: true }), 1.2 * mm, 1.2 * mm,
     (y, height) => doc.roundedRect(page.left, y, page.width, height, 1.5 * mm).fill(pink)), gap: 4 * mm });
 
-  const parts = forKol(data), first = parts.flatMap(({ lines }) => lines.filter(([name]) => glance.includes(name)));
-  const rest = parts.map((part) => ({ ...part, lines: part.lines.filter(([name]) => !glance.includes(name)) })).filter(({ lines }) => lines.length);
+  const { first, rest } = kolPaper(data, images);
   const small: Style = { size: 8.5, leading: 1.5, color: grey }, now = formatDate(new Date().toISOString());
   const boxes: Box[] = [
     { height: 14 * mm + 1.5, draw: (y) => {
@@ -131,7 +143,7 @@ export async function briefPdf(title: string, kol: string, data: BriefData): Pro
     boxes.push({ ...padded(stack(pairs), 4 * mm, 4 * mm, (y, height) => doc.roundedRect(page.left, y, page.width, height, 3 * mm).fill(pink)), gap: 5 * mm });
   }
   rest.forEach((part, index) => {
-    const scene = isScene(part), [top, ...others] = part.lines.flatMap((line, at) => row(line, !scene || at > 0));
+    const scene = isScene(part), [top, ...others] = [...part.lines.flatMap((line, at) => row(line, !scene || at > 0)), ...shots(part.images, !scene || part.lines.length > 0)];
     const above = !scene ? [heading(part.title)] : isScene(rest[index - 1]) ? [sceneBar(part.title)] : [heading('Story Board'), { ...sceneBar(part.title), gap: 0 }];
     const start = stack([...above, top]); // a heading never stands alone at the foot of a page
     if (scene) boxes.push(stack([start, ...others])); else boxes.push(start, ...others);

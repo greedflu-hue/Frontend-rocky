@@ -322,6 +322,18 @@
 .brief-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 24px; }
 .briefs .brief-share p { flex: 1 1 220px; margin: 0; color: var(--sv-ink-2); font-size: .875rem; }
 .brief-share p b { display: block; color: var(--sv-red-700); font-weight: 600; }
+.brief-bar__do { display: flex; flex-wrap: wrap; gap: 10px; }
+.briefs .brief-linked { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 16px; margin: 0 0 8px; color: var(--sv-ink-2); font-size: .875rem; }
+.brief-linked .link-button { font-size: .875rem; }
+.brief-images { --shot: 132px; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; white-space: normal; }
+.brief-images li { position: relative; }
+.brief-images a { display: block; overflow: hidden; border: 1px solid var(--sv-line); border-radius: 10px; background: var(--sv-soft); }
+.brief-images img { display: block; width: var(--shot); height: var(--shot); object-fit: cover; }
+.retro.workspace-theme .brief-images button { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: rgba(36, 20, 26, .78); color: #fff; cursor: pointer; }
+.retro.workspace-theme .brief-images button:hover:not(:disabled) { background: var(--sv-red-700); }
+.brief-pick { display: grid; justify-items: start; gap: 8px; }
+.brief-pick > p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.brief-pick small { color: var(--sv-ink-2); font-size: .875rem; }
 .brief-sheet { display: grid; gap: 28px; }
 .brief-sheet section, .brief-sheet > dl { min-width: 0; }
 .retro.workspace-theme .briefs .brief-sheet h2 { margin: 0 0 14px; font-size: 1.375rem; font-weight: 700; }
@@ -386,6 +398,13 @@
   .brief-glance summary b { grid-column: 1 / -1; }
   .brief-glance dl, .brief-glance[data-scenes] dl { padding: 0 0 18px; }
   .brief-turn .btn, .brief-share .btn { flex: 1 1 100%; }
+  .brief-bar__do { order: 1; flex-basis: 100%; gap: 8px; margin-top: 8px; }
+  .retro.workspace-theme .brief-bar__do .btn { flex: 1 1 0; gap: 6px; padding-inline: 4px; }
+  .briefs .brief-linked { justify-content: flex-start; }
+  .brief-linked span { flex-basis: 100%; }
+  .brief-linked .link-button { margin-left: -8px; }
+  .brief-images { --shot: min(132px, calc((100vw - 60px) / 3)); }
+  .retro.workspace-theme .brief-images button { width: 40px; height: 40px; }
   .brief-turn .btn--primary { order: -1; }
   /* the KOL's answer stays within reach while reading */
   .brief-next__actions[data-dock] { position: fixed; inset: auto 0 calc(63px + env(safe-area-inset-bottom)); z-index: 29; grid-template-columns: 1fr 1.4fr; padding: 10px 16px; border-top: 1px solid var(--sv-line); background: #fff; }

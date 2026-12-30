@@ -1,0 +1,17 @@
+/* The brief a KOL opens from a link: one readable column, mostly on a phone. */
+.sv-shared { width: min(100%, 792px); min-height: 100dvh; margin-inline: auto; padding: 20px 16px 56px; box-sizing: border-box; color: var(--sv-ink);
+  font-family: "Montserrat", "SV Thai", "IBM Plex Sans Thai Looped", sans-serif; line-height: 1.7; }
+.sv-shared > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 32px; }
+.retro.workspace-theme.sv-shared h1 { margin: 0; font-size: clamp(1.625rem, 6vw, 2.25rem); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; text-wrap: balance; }
+.sv-shared :is(.sv-shared__title, .sv-shared__closed) p { margin: 6px 0 0; color: var(--sv-ink-2); }
+.sv-shared .brief-sheet > section { padding-top: 24px; border-top: 1px solid var(--sv-line); }
+.sv-shared .brief-sheet > .brief-key + section { padding-top: 0; border-top: 0; }
+.sv-shared > header .btn { display: inline-flex; align-items: center; gap: 8px; }
+/* whole pictures here: a KOL looks at them to copy the framing */
+.sv-shared .brief-images img { width: auto; max-width: 100%; height: auto; max-height: 200px; }
+.sv-shared footer { padding-top: 20px; border-top: 1px solid var(--sv-line); color: var(--sv-ink-2); font-size: .875rem; }
+@media (min-width: 680px) {
+  .sv-shared section .brief-field { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+  .sv-shared section .brief-field dt { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; padding-top: 2px; }
+  .sv-shared section .brief-field dd { margin: 0; }
+}

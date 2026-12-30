@@ -8,7 +8,7 @@ const load = async (path, change = (text) => text) => {
   return 'data:text/javascript;base64,' + Buffer.from(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText).toString('base64');
 };
 const content = await load('../src/features/content/content.ts');
-const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines, forKol, kolText, pdfName } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
+const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines, forKol, kolText, kolPaper, slotOf, pdfName } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -117,8 +117,19 @@ test('the KOL gets every field but the money, with the scenes numbered as they a
   assert.deepEqual(keys.filter((key) => !['platforms', 'draft_due', 'post_at', 'kol_url', 'campaign'].includes(key) && !text.includes(`<${key}>`)), sheet.pay);
   for (const part of ['บรีฟ วาเลนไทน์\nKOL @pat', 'แพลตฟอร์ม: TikTok · IG', 'วันนัดส่งดราฟต์: 1 ม.ค. 2570 13:04', '■ สินค้า 2', '■ Scene 05: ปิดคลิป']) assert.ok(text.includes(part), part);
   assert.deepEqual(forKol({ main_product: 'ลิป', product_1_name: 'ลิป', scene_1_hook: 'ก', scene_4_hook: 'ข\nค', budget: '5,000', focus: ' ' }), [
-    { title: 'สินค้า', lines: [['ชื่อสินค้า', 'ลิป']] }, { title: 'Scene 01: เปิด Hook 3 วินาทีแรก', lines: [['ตัวอย่าง Hook', 'ก']] }, { title: 'Scene 02: จุดขายและประสบการณ์ใช้งาน', lines: [['ตัวอย่าง Hook', 'ข\nค']] }]);
-  assert.deepEqual(forKol({ main_product: 'ลิป' }), [{ title: 'รายละเอียดงาน', lines: [['สินค้าหลัก', 'ลิป']] }]);
+    { title: 'สินค้า', images: [], lines: [['ชื่อสินค้า', 'ลิป']] }, { title: 'Scene 01: เปิด Hook 3 วินาทีแรก', images: [], lines: [['ตัวอย่าง Hook', 'ก']] }, { title: 'Scene 02: จุดขายและประสบการณ์ใช้งาน', images: [], lines: [['ตัวอย่าง Hook', 'ข\nค']] }]);
+  assert.deepEqual(forKol({ main_product: 'ลิป' }), [{ title: 'รายละเอียดงาน', images: [], lines: [['สินค้าหลัก', 'ลิป']] }]);
+});
+
+test('pictures go with their own product or scene, also where nothing is written', () => {
+  const images = [{ id: 1, slot: 'scene_3' }, { id: 2, slot: 'product_2' }, { id: 3, slot: 'scene_3' }], data = { scene_1_hook: 'ก', budget: '5,000', post_at: '2027-01-03T13:04', clip_length: '30 วินาที' };
+  assert.deepEqual(forKol(data, images).slice(-3).map(({ title, images: own }) => [title.slice(0, 8), own.map(({ id }) => id)]), [['สินค้า', [2]], ['Scene 01', []], ['Scene 02', [1, 3]]]);
+  assert.ok(kolText('ก', '@pat', data, images).endsWith('ภาพตัวอย่าง: 2 ภาพ ดูในลิงก์หรือ PDF'));
+  const paper = kolPaper(data, images);
+  assert.deepEqual(paper.first.map(([label]) => label).sort(), ['ความยาวคลิป', 'วันและเวลาโพสต์'].sort());
+  assert.ok(paper.rest.every(({ lines, images: own }) => lines.length || own.length));
+  assert.ok(!JSON.stringify(paper).includes('5,000'));
+  assert.deepEqual([slotOf(['product_2_name']), slotOf(['scene_5_points']), slotOf(['focus']), slotOf([])], ['product_2', 'scene_5', '', '']);
 });
 
 test('the PDF is named after the campaign and the KOL', () => {

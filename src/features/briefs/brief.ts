@@ -26,10 +26,15 @@ export type AiDraft = {
 export type Brief = BriefSummary & {
   ai?: AiDraft | null;
   channel?: Channel | null; // null until it is read, and again once that is a week old
+  images: BriefImage[]; share_key: string; // the key in the KOL's link; empty while there is none
   data: BriefData; tag: string; version: number; updated_at: string; updated_by: string | null;
   refused?: Refused; // the answer to a save: what was not taken, and why
   messages: { id: number; author: string; text: string; created_at: string }[];
 };
+/** `slot`: the product or scene it goes with, as the fields of that begin: "product_1", "scene_3". */
+export type BriefImage = { id: number; slot: string };
+/** What the KOL's link answers. */
+export type SharedBrief = { kol: string; updated_at: string; data: BriefData; images: BriefImage[] };
 export type Refused = Record<string, string>;
 export type BriefList = { briefs: BriefSummary[] };
 
@@ -100,13 +105,20 @@ export const sheet = {
 export const pdfName = (campaign: string, kol: string) => ['Brief', campaign, kol].map((part) => part.replace(/[\\/:*?"<>|\s]+/g, ' ').trim()).filter(Boolean).join(' - ');
 export const fieldLabel = (key: string) => parts.flatMap((part) => part.groups.flatMap((group) => group.fields)).find((field) => field.key === key)?.label ?? key;
 
-/** The brief as the KOL gets it, by chat or as a PDF: all of it but the money, which is agreed with the KOL apart. */
-export function forKol(data: BriefData): { title: string; lines: [label: string, text: string][] }[] {
-  const part = (title: string, keys: readonly string[]) => ({ title, lines: keys.filter((key) => isFilled(data[key])).map((key): [string, string] => {
+/** How many pictures a product or scene takes; the server's brief_share.MAX_PER_SLOT decides. */
+export const MAX_IMAGES = 3;
+export const slotOf = (keys: readonly string[]) => keys[0]?.match(/^(product|scene)_\d/)?.[0] ?? '';
+export const imageLabel = (slot: string) => slot.startsWith('product') ? 'ภาพสินค้า' : 'ภาพตัวอย่าง';
+
+export type KolPart = { title: string; lines: [label: string, text: string][]; images: BriefImage[] };
+/** The brief as the KOL gets it, by chat, link or PDF: all of it but the money, which is agreed with the KOL apart. */
+export function forKol(data: BriefData, images: BriefImage[] = []): KolPart[] {
+  const part = (title: string, keys: readonly string[]): KolPart => ({ title, images: images.filter((image) => image.slot === slotOf(keys)), lines: keys.filter((key) => isFilled(data[key])).map((key): [string, string] => {
     const value = data[key]!;
     return [fieldLabel(key).replace(/ \(บรรทัดละ.*\)$/, ''), Array.isArray(value) ? value.join(' · ') : key === 'draft_due' || key === 'post_at' ? momentLabel(value) : value.trim()];
   }) });
-  const groups = (list: Group[]) => list.map((group) => part(group.title, group.fields.map((field) => field.key))).filter(({ lines }) => lines.length);
+  const holds = (entry: KolPart) => entry.lines.length + entry.images.length > 0;
+  const groups = (list: Group[]) => list.map((group) => part(group.title, group.fields.map((field) => field.key))).filter(holds);
   const products = groups(productGroups);
   return [
     part('รายละเอียดงาน', [...sheet.facts, ...(data.main_product === data.product_1_name ? [] : ['main_product']), ...sheet.focus]),
@@ -114,10 +126,19 @@ export function forKol(data: BriefData): { title: string; lines: [label: string,
     // Numbered as they are left, like the storyboard in the calendar: a skipped scene must not look forgotten.
     ...groups(sceneGroups).map((entry, index) => ({ ...entry, title: entry.title.replace(/\d+/, String(index + 1).padStart(2, '0')) })),
     part('ตัวอย่างที่ต้องการ', sheet.look), part('ตอนโพสต์', sheet.post),
-  ].filter(({ lines }) => lines.length);
+  ].filter(holds);
 }
-export const kolText = (title: string, kol: string, data: BriefData) => [`บรีฟ ${title}\nKOL ${kol}`, ...forKol(data).map((part) =>
-  [`■ ${part.title}`, ...part.lines.map(([label, text]) => `${label}:${text.includes('\n') ? '\n' : ' '}${text}`)].join('\n'))].join('\n\n');
+export const kolText = (title: string, kol: string, data: BriefData, images: BriefImage[] = []) => [`บรีฟ ${title}\nKOL ${kol}`, ...forKol(data, images).map((part) =>
+  [`■ ${part.title}`, ...part.lines.map(([label, text]) => `${label}:${text.includes('\n') ? '\n' : ' '}${text}`),
+    ...(part.images.length ? [`${imageLabel(part.images[0].slot)}: ${part.images.length} ภาพ ดูในลิงก์หรือ PDF`] : [])].join('\n'))].join('\n\n');
+
+/** The same on paper and on the KOL's own page: what they look for first stands in a box on top, the rest follows. */
+export function kolPaper(data: BriefData, images: BriefImage[]) {
+  const glance = ['draft_due', 'post_at', 'platforms', 'clip_length'].map(fieldLabel), parts = forKol(data, images);
+  return { first: parts.flatMap(({ lines }) => lines.filter(([name]) => glance.includes(name))),
+    rest: parts.map((part) => ({ ...part, lines: part.lines.filter(([name]) => !glance.includes(name)) })).filter(({ lines, images: own }) => lines.length + own.length > 0) };
+}
+export const isScene = (part?: { title: string }) => !!part?.title.startsWith('Scene ');
 
 /** What someone else changed since this page last looked, leaving out what is being typed here. */
 export const changedKeys = (before: BriefData, after: BriefData, typing: BriefData) => [...new Set([...Object.keys(before), ...Object.keys(after)])]

@@ -13,7 +13,8 @@ declare module 'pdfkit' {
     text(text: string, x: number, y: number, options: object): this;
     markContent(tag: string, options: { actual: string }): this;
     endMarkedContent(): this;
-    image(source: string, x: number, y: number, options: object): this;
+    image(source: string | { width: number; height: number }, x: number, y: number, options: object): this;
+    openImage(file: ArrayBuffer): { width: number; height: number };
     link(x: number, y: number, width: number, height: number, url: string): this;
     rect(x: number, y: number, width: number, height: number): this;
     roundedRect(x: number, y: number, width: number, height: number, radius: number): this;
