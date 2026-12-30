@@ -14,6 +14,21 @@
 .brief-offer .btn { flex: none; }
 .brief-offer[data-ai] { background: var(--sv-soft); }
 .brief-offer small { display: block; margin-top: 6px; color: var(--sv-red-700); font-size: .875rem; }
+.brief-channel { display: grid; grid-column: 1 / -1; gap: 8px; min-width: 0; color: var(--sv-ink-2); font-size: .9375rem; }
+.brief-channel summary b { color: var(--sv-ink); font-weight: 600; }
+.brief-channel details[open] > summary > span { display: none; } /* it is the first line of what opens */
+.brief-channel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 24px; margin: 12px 0; }
+.brief-channel dt { font-size: .875rem; font-weight: 400; }
+.brief-channel dd { margin: 0; color: var(--sv-ink); overflow-wrap: anywhere; }
+.brief-channel__do { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.brief-channel__do .brief-link { min-height: 40px; }
+@media (pointer: coarse), (max-width: 480px) { .brief-channel__do .brief-link { min-height: 44px; } }
+.brief-channel__failure { color: var(--sv-red-700); }
+.brief-channel p { margin: 0; }
+.brief-channel ol { display: grid; gap: 8px; margin: 8px 0; padding-left: 20px; }
+.brief-channel li { overflow-wrap: anywhere; }
+.brief-channel li a { color: var(--sv-ink); text-decoration: underline; text-underline-offset: 3px; }
+.brief-channel small { white-space: nowrap; font-size: .875rem; }
 .brief-angles { min-width: 0; }
 .brief-angles > p { margin: 4px 0 0; }
 .brief-angles ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }

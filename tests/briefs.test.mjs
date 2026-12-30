@@ -8,7 +8,7 @@ const load = async (path, change = (text) => text) => {
   return 'data:text/javascript;base64,' + Buffer.from(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText).toString('base64');
 };
 const content = await load('../src/features/content/content.ts');
-const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
+const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -103,4 +103,9 @@ test('the list narrows by brand and by KOL', () => {
   assert.deepEqual(filterChoices(list), { brands: ['Dinto', 'Laka'], kols: ['@Bee', '@mook'], unbranded: true });
   const found = (brand, kol = '') => list.filter((brief) => inFilter(brief, { brand, kol })).map(({ id }) => id);
   assert.deepEqual([found(''), found('Laka'), found('Dinto'), found(noBrand), found('', '@mook'), found('Laka', '@mook'), found('Dinto', '@Bee')], [[1, 2, 3], [1, 2], [1], [3], [1, 3], [1], []]);
+});
+
+test('how a KOL comes across is shown topic by topic, however the team wrote it', () => {
+  assert.deepEqual(styleLines('วิธีพูด: เร็ว: รัว ๆ\n\n ชอบท้าคนดู \nลงท้าย:'), [['วิธีพูด', 'เร็ว: รัว ๆ'], ['', 'ชอบท้าคนดู'], ['', 'ลงท้าย:']]);
+  assert.deepEqual(styleLines(' '), []);
 });

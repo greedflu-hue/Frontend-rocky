@@ -15,13 +15,15 @@ import { BriefAi } from './BriefAi';
 import { Field, Fold } from './BriefFields';
 import { BriefMessages } from './BriefMessages';
 import { BriefSheet } from './BriefSheet';
-import { useBrief } from './useBrief';
+import { ChannelNote } from './ChannelNote';
+import { useBrief, useChannel } from './useBrief';
 
 const unfounded = (words: string[]) => `ตรวจก่อนใช้: ไม่พบ ${words.map((word) => `“${word}”`).join(', ')} ในบรีฟหรือข้อมูลแบรนด์`;
 const READ = parts.length, STORY = READ - 1; // READ is the step after the parts: the whole brief, to read once more
 
 export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: User; onBack: () => void; onDone: (text: string) => void }) {
   const { brief, data, problems, dirty, marked, failure, saveError, edit, flush, show } = useBrief(id);
+  const channel = useChannel(brief, show);
   const [picked, setPicked] = useState<number>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -66,6 +68,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     try {
       const saved = await flush();
       if (saved === 'failed') return false;
+      if (path === 'ai-draft') await channel.wait(); // what it writes should already suit the channel
       if (saved === 'refused' && (path === 'send' || path === 'accept')) { setError('แก้ช่องที่ยังบันทึกไม่ได้ก่อน'); return false; }
       show(await post<Brief>(`content/briefs/${id}/${path}/`, body));
       if (done) onDone(done);
@@ -150,13 +153,13 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       {sendButton}{!reading && <button type="button" className="link-button" onClick={() => goPart(READ)}>ตรวจทั้งฉบับก่อน</button>}</>;
 
   const aiBox = !brief.item && <BriefAi key="ai" ai={ai} busy={busy} working={aiBusy} ready={isFilled(data.main_product) || isFilled(data.product_1_name)} wish={wish} story={story.split('\n')[0]} onDropStory={() => setAngle('')}
-    facts={aiFacts.filter(([key]) => !isFilled(data[key]))} empty={empty} offered={drafted.length} written={written.length} doubtful={doubtful.map(fieldLabel)}
+    channel={channel.busy ? 'reading' : brief.channel?.watching ? 'watching' : brief.channel?.status === 'ready' || brief.channel?.style ? brief.kol : ''} facts={aiFacts.filter(([key]) => !isFilled(data[key]))} empty={empty} offered={drafted.length} written={written.length} doubtful={doubtful.map(fieldLabel)}
     onWish={setDirection} onAngles={askAngles} onDraft={(fields) => void askAi(fields)} onRead={part === STORY ? undefined : () => goPart(STORY)}
     onUndo={() => undo(written, true)} onClose={() => void closeAi()} goTo={goTo}>
     {!!angles.length && <div className="brief-angles"><h3>เลือกมุมเล่าของคลิปนี้</h3>
       <p>{empty.length ? 'เลือกแล้ว AI จะเขียนลงช่องที่ว่างให้เลย ข้อความที่กรอกไว้แล้วจะไม่เปลี่ยน' : 'ช่องที่ AI เขียนได้มีข้อความครบแล้ว ถ้าเลือก AI จะเขียนใหม่ทุกช่อง'}</p>
       <ol>{angles.map((entry, index) => <li key={entry.title}><h4>{entry.title}</h4><blockquote>{entry.hook}</blockquote>
-        <dl><div><dt>คนดู</dt><dd>{entry.audience}</dd></div><div><dt>ถ่ายให้เห็น</dt><dd>{entry.proof}</dd></div><div><dt>ทำไมน่าจะได้ผล</dt><dd>{entry.why}</dd></div></dl>
+        <dl><div><dt>คนดู</dt><dd>{entry.audience}</dd></div><div><dt>ถ่ายให้เห็น</dt><dd>{entry.proof}</dd></div><div><dt>ทำไมน่าจะได้ผล</dt><dd>{entry.why}</dd></div>{entry.fit && <div><dt>เข้ากับช่องนี้ตรงไหน</dt><dd>{entry.fit}</dd></div>}</dl>
         {!!ai?.angle_checks?.[index]?.length && <small>{unfounded(ai.angle_checks[index])}</small>}
         <button type="button" className="btn btn--primary" disabled={busy} aria-label={`ร่างบรีฟจากมุม ${entry.title}`} onClick={() => chooseAngle(entry)}>ร่างจากมุมนี้</button></li>)}</ol></div>}
   </BriefAi>;
@@ -199,7 +202,9 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
                       {ai.checks[field.key] && <small>{unfounded(ai.checks[field.key])}</small>}</p>
                     : !brief.item && aiFields.includes(field.key) && <button type="button" className="brief-ai-one" disabled={busy || aiBusy} aria-label={`ให้ AI ช่วยเขียน: ${group.title} ${field.label}`}
                       onClick={() => askOne(field.key)}>{aiBusy && ai?.asked.includes(field.key) ? 'AI กำลังร่าง' : isFilled(data[field.key]) ? 'ให้ AI ปรับข้อความ' : 'ให้ AI ช่วยเขียน'}</button>}
-                </Field>)}</>;
+                </Field>)}
+                {keys.includes('kol_url') && !brief.item && !!brief.kol_url && data.kol_url === brief.data.kol_url && <ChannelNote key={brief.kol_url} kol={brief.kol} channel={brief.channel} busy={channel.busy} failure={channel.failure}
+                  onRead={channel.read} onWatch={channel.watch} onStyle={channel.write} />}</>;
               const open = group.quiet ? keys.some((key) => problems[key]) || (!slot && brands?.length === 0) : keys.some((key) => isFilled(data[key]) || drafted.includes(key));
               return <Fragment key={group.title}>{group.more ? <Fold title={group.title} note={done ? `กรอกแล้ว ${done} ช่อง` : 'ไม่บังคับ'} open={open}>{body}</Fold>
                 : <section><h3>{group.title}{group.second && <button type="button" className="link-button" onClick={dropSecond}><Trash2 size={16} aria-hidden="true" />เอาออก</button>}

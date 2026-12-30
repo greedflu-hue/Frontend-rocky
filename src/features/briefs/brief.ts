@@ -6,7 +6,17 @@ export type BriefSummary = {
   id: number; kol: string; kol_url: string; manager: string; status: BriefStatus; campaign: string; main_product: string; brands: string[]; platforms: string[];
   post_at: string; draft_due: string; item: { id: number; month: string; status: ContentStatus; ai_retry_at?: string | null } | null;
 };
-export type Angle = Record<'title' | 'audience' | 'hook' | 'proof' | 'why', string>;
+export type Angle = Record<'title' | 'audience' | 'hook' | 'proof' | 'why', string> & { fit?: string }; // `fit`: why it suits the KOL's channel
+/** What the KOL's channel shows. `closed`: that site lets nobody read it. `style`: how the KOL comes across on camera, one "topic: words" a line. */
+export type Channel = { message: string; style: string; style_edited: boolean; can_watch: boolean; watching: boolean; watch_failed: boolean } & ({ status: 'closed' | 'failed' }
+  | { status: 'ready'; read: number; counted: 'views' | 'likes'; usual: number; seconds: number | null; best: { text: string; url: string; views: number | null; likes: number | null }[] });
+/** The topic and the words of each line; a line someone wrote without a topic has none. */
+export function styleLines(style: string): [string, string][] {
+  return style.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+    const at = line.indexOf(':');
+    return at > 0 && at <= 40 && line.slice(at + 1).trim() ? [line.slice(0, at).trim(), line.slice(at + 1).trim()] : ['', line];
+  });
+}
 export type AiDraft = {
   angles: Angle[]; angle_checks?: string[][]; angle?: string; direction: string; checks: Record<string, string[]>;
   status: 'queued' | 'running' | 'complete' | 'failed'; asked: string[]; fields: Record<string, string>; before: Record<string, string>; missing: string[]; message: string;
@@ -15,6 +25,7 @@ export type AiDraft = {
 };
 export type Brief = BriefSummary & {
   ai?: AiDraft | null;
+  channel?: Channel | null; // null until it is read, and again once that is a week old
   data: BriefData; tag: string; version: number; updated_at: string; updated_by: string | null;
   refused?: Refused; // the answer to a save: what was not taken, and why
   messages: { id: number; author: string; text: string; created_at: string }[];

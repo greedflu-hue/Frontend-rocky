@@ -5,6 +5,32 @@ import { changedKeys, stillUnsaved, worthSending, type Brief, type BriefData, ty
 
 const LOOK_AGAIN = 3000, SAVE_AFTER = 700, MARK_FOR = 4000;
 
+/** Has the server look at the KOL's channel, once for each link, so that the AI can fit the brief to it. `wait` ends when the look does.
+ *  `watch` has the AI see its clips again, `write` keeps the team's own words about the KOL. */
+export function useChannel(brief: Brief | undefined, show: (next: Brief) => unknown) {
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState('');
+  const looking = useRef<Promise<boolean>>(undefined);
+  const asked = useRef('');
+  const id = brief?.id;
+  const send = useCallback((body?: { watch: true } | { style: string }) => {
+    setFailure('');
+    return post<Brief>(`content/briefs/${id}/channel/`, body).then((next) => { show(next); return true; }, (reason) => { setFailure(errorMessage(reason)); return false; });
+  }, [id, show]);
+  const read = useCallback(() => {
+    setBusy(true);
+    const look: Promise<boolean> = send().finally(() => { if (looking.current === look) { looking.current = undefined; setBusy(false); } });
+    looking.current = look;
+  }, [send]);
+  const due = brief && !brief.item && brief.channel === null ? brief.kol_url : '';
+  useEffect(() => {
+    if (!due || asked.current === due) return;
+    asked.current = due;
+    read();
+  }, [due, read]);
+  return { busy, failure, read, watch: () => void send({ watch: true }), write: (style: string) => send({ style }), wait: async () => { await looking.current; } };
+}
+
 /** `refused`: the server took the rest, but some fields cannot stay as typed. */
 export type Saved = 'saved' | 'refused' | 'failed';
 
