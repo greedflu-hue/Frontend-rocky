@@ -1,0 +1,43 @@
+/* The brief as a PDF: the shop's mark, the dates in a pink box, then each part of the brief. */
+.paper { display: none; }
+/* Empty boxes in the top margin keep the browser's own date and address off the page. */
+@page paper { size: A4; margin: 14mm 16mm 17mm;
+  @top-left { content: ""; } @top-center { content: ""; } @top-right { content: ""; }
+  @bottom-left { content: "ShugarVibe"; color: #705a60; font: 8pt Montserrat, sans-serif; }
+  @bottom-center { content: ""; }
+  @bottom-right { content: counter(page) " / " counter(pages); color: #705a60; font: 8pt Montserrat, sans-serif; } }
+@media print {
+  html:has(> body > .paper), body:has(> .paper) { margin: 0; background: #fff !important; }
+  body:has(> .paper) > :not(.paper) { display: none !important; }
+  .paper { --sv-red: #c22127; --sv-red-700: #921a1f; --sv-ink: #24141a; --sv-ink-2: #705a60; --sv-line: #eddcdb; --sv-soft: #fdf0ef;
+    display: block; page: paper; color: var(--sv-ink); font: 400 10pt/1.6 Montserrat, "SV Thai", sans-serif; overflow-wrap: anywhere; orphans: 3; widows: 3;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .paper :where(h1, h2, h3, p, dl, dd) { margin: 0; padding: 0; }
+  .paper :is(h1, h2, h3, b) { font-weight: 700; }
+  .paper a { color: inherit; text-decoration: none; }
+
+  .paper__head { display: flex; align-items: center; gap: 3mm; padding-bottom: 4mm; border-bottom: 1.5pt solid var(--sv-red); }
+  .paper__head > span { display: grid; place-content: center; width: 10mm; height: 10mm; border-radius: 2mm; background: var(--sv-red); color: #fff; font: 700 7pt/1.15 Marcellus, Georgia, serif; letter-spacing: .04em; text-align: center; }
+  .paper__head i { display: block; font-style: normal; }
+  .paper__head > b { flex: 1; font-size: 11pt; }
+  .paper__head > p { color: var(--sv-ink-2); font-size: 8.5pt; line-height: 1.5; text-align: right; }
+  .paper > header { padding: 7mm 0 5mm; }
+  .paper h1 { font-size: 21pt; line-height: 1.35; text-wrap: balance; }
+  .paper > header p { margin-top: 1mm; color: var(--sv-ink-2); }
+
+  .paper__glance { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; padding: 4mm 5mm; border-radius: 3mm; background: var(--sv-soft); break-inside: avoid; }
+  .paper__glance dt { color: var(--sv-red-700); font-size: 8.5pt; }
+  .paper__glance dd { font-size: 12pt; font-weight: 700; white-space: pre-wrap; }
+
+  .paper section { margin-top: 7mm; }
+  .paper h2 { margin-bottom: 2mm; color: var(--sv-red-700); font-size: 13pt; line-height: 1.4; break-after: avoid; break-inside: avoid; }
+  .paper h3 { margin-bottom: 1.5mm; padding: 1.2mm 3mm; border-radius: 1.5mm; background: var(--sv-soft); font-size: 10.5pt; break-after: avoid; break-inside: avoid; }
+  .paper [data-scene] { break-inside: avoid; }
+  .paper [data-scene] + [data-scene] { margin-top: 4mm; }
+  .paper h3 + .paper__lines > :first-child { border-top: 0; }
+  .paper__lines > div { display: grid; grid-template-columns: 42mm minmax(0, 1fr); gap: 5mm; padding: 1.6mm 0; border-top: .5pt solid var(--sv-line); box-decoration-break: clone; }
+  .paper__lines > [data-short] { break-inside: avoid; }
+  .paper__lines dt { color: var(--sv-ink-2); }
+  .paper__lines dd { white-space: pre-wrap; }
+  .paper__lines > [data-hook] dd { font-weight: 700; }
+}

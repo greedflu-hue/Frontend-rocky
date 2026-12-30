@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Download, Plus, Send, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Copy, Download, Plus, Send, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api, post, type User } from '../../api';
 import { Alert } from '../../components/Alert';
@@ -10,11 +10,11 @@ import type { BrandProfile } from '../brands/brands';
 import { ProductPicker } from '../brands/ProductPicker';
 import { dueText, itemPath } from '../content/content';
 import { DayTile, RoadLine } from '../content/Progress';
-import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, datesClash, fieldLabel, filled, holdsBack, isFilled, momentLabel, needed, parts, pdfName, secondProduct, type Angle, type Brief } from './brief';
+import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, briefStage, briefStep, datesClash, fieldLabel, filled, holdsBack, isFilled, kolText, momentLabel, needed, parts, pdfName, secondProduct, type Angle, type Brief } from './brief';
 import { BriefAi } from './BriefAi';
 import { Field, Fold } from './BriefFields';
 import { BriefMessages } from './BriefMessages';
-import { BriefPrint } from './BriefPrint';
+import { BriefPaper } from './BriefPaper';
 import { BriefSheet } from './BriefSheet';
 import { ChannelNote } from './ChannelNote';
 import { useBrief, useChannel } from './useBrief';
@@ -60,7 +60,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
   const badLink = !!brief.data.kol_url && !brief.kol_url && data.kol_url === brief.data.kol_url ? 'ลิงก์นี้ยังไม่ใช่หน้าโปรไฟล์ วางลิงก์เต็ม เช่น https://www.tiktok.com/@ชื่อ' : '';
   const missing = needed.filter(([key]) => !isFilled(data[key]));
   const clash = unsentBrief ? datesClash(data) : ''; // once sent, the server refuses them field by field
-  const step = briefStep(brief, user);
+  const step = briefStep(brief, user), name = typeof data.campaign === 'string' && data.campaign || 'ยังไม่ตั้งชื่อแคมเปญ';
   const due = brief.item ? '' : dueText('ส่งดราฟต์', String(data.draft_due ?? ''));
 
   async function run(path: string, body: object, done: string) {
@@ -132,14 +132,17 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     onConfirm: () => { setPicked(undefined); void run('send', {}, 'บันทึกว่าส่งบรีฟแล้ว'); } });
   const accept = () => ask({ title: 'KOL รับงานแล้ว', confirmLabel: 'บันทึกว่ารับงาน', description: `งาน "${brief.campaign}" จะเข้าปฏิทินของ ${brief.manager} วันที่ ${momentLabel(brief.post_at)} พร้อม Story Board จากบรีฟ หลังจากนี้ยกเลิกบรีฟไม่ได้`,
     onConfirm: () => { void run('accept', {}, 'บันทึกแล้ว งานอยู่ในปฏิทิน'); } });
-  function print() {
+  async function print() {
+    // Only letters that have arrived are printed.
+    await Promise.allSettled(['400', '700'].flatMap((weight) => ['Montserrat', '"SV Thai"'].map((font) => document.fonts.load(`${weight} 1em ${font}`, 'Aก'))));
+    if (!document.querySelector('.paper')) return; // the person left the page meanwhile
     const title = document.title; // the browser names the file after the page
     document.title = pdfName(String(data.campaign ?? ''), brief!.kol);
     window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
     window.print();
   }
   const exportPdf = () => doubtful.length ? ask({ title: 'ส่งออก PDF', confirmLabel: 'ส่งออก', description: `ยังมี ${doubtful.length} ช่องที่ AI เขียนและควรตรวจก่อนส่งต่อ: ${doubtful.map(fieldLabel).join(', ')}`,
-    onConfirm: () => window.setTimeout(print) }) : print(); // once the question has closed
+    onConfirm: () => window.setTimeout(print) }) : void print(); // once the question has closed
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => onDone(`คัดลอก${label}แล้ว`), () => setError('คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'));
   const sendButton = <button type="button" className="btn btn--primary" disabled={busy} onClick={send}><Send size={16} aria-hidden="true" />บันทึกว่าส่งแล้ว</button>;
   const drop = brief.item ? null : brief.status === 'draft'
@@ -157,13 +160,13 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       <ul className="brief-needs">{missing.map(([key, label]) => <li key={key}><button type="button" onClick={() => goTo(key)}>{label}<ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul></>
     : clash ? <><h2>แก้วันก่อนส่งให้ KOL</h2><p>{clash}</p>
       <button type="button" className="btn btn--primary" onClick={() => goTo('draft_due')}>แก้วันนัดส่งดราฟต์</button></>
-    : <><h2>ข้อมูลครบแล้ว ส่งให้ KOL ได้เลย</h2><p>ส่งบรีฟให้ {brief.kol} ทาง LINE หรือแชต แล้วบันทึกที่นี่</p>
+    : <><h2>ข้อมูลครบแล้ว ส่งให้ KOL ได้เลย</h2><p>คัดลอกจากหน้าตรวจหรือส่งออก PDF ส่งให้ {brief.kol} ทาง LINE หรือแชต แล้วบันทึกที่นี่</p>
       {sendButton}{!reading && <button type="button" className="link-button" onClick={() => goPart(READ)}>ตรวจทั้งฉบับก่อน</button>}</>;
 
   const aiBox = !brief.item && <BriefAi key="ai" ai={ai} busy={busy} working={aiBusy} ready={isFilled(data.main_product) || isFilled(data.product_1_name)} wish={wish} story={story.split('\n')[0]} onDropStory={() => setAngle('')}
     channel={channel.busy ? 'reading' : brief.channel?.watching ? 'watching' : brief.channel?.status === 'ready' || brief.channel?.style ? brief.kol : ''} facts={aiFacts.filter(([key]) => !isFilled(data[key]))} empty={empty} offered={drafted.length} written={written.length} doubtful={doubtful.map(fieldLabel)}
     onWish={setDirection} onAngles={askAngles} onDraft={(fields) => void askAi(fields)} onRead={part === STORY ? undefined : () => goPart(STORY)}
-    onUndo={() => undo(written, true)} onClose={() => void closeAi()} goTo={goTo}>
+    onUndo={() => undo(written, true)} onClose={() => void closeAi()} onPdf={exportPdf} goTo={goTo}>
     {!!angles.length && <div className="brief-angles"><h3>เลือกมุมเล่าของคลิปนี้</h3>
       <p>{empty.length ? 'เลือกแล้ว AI จะเขียนลงช่องที่ว่างให้เลย ข้อความที่กรอกไว้แล้วจะไม่เปลี่ยน' : 'ช่องที่ AI เขียนได้มีข้อความครบแล้ว ถ้าเลือก AI จะเขียนใหม่ทุกช่อง'}</p>
       <ol>{angles.map((entry, index) => <li key={entry.title}><h4>{entry.title}</h4><blockquote>{entry.hook}</blockquote>
@@ -176,7 +179,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     <div className="brief-bar">{back}
       <p role="status">{saveError ? '' : onlyRefused ? `ยังไม่ได้บันทึก: ${unsaved.map(fieldLabel).join(', ')}` : dirty ? 'กำลังบันทึก…' : failure ? 'ขาดการเชื่อมต่อ กำลังลองใหม่' : `บันทึกแล้ว · ${brief.updated_by ?? brief.manager} แก้ล่าสุด ${formatDate(brief.updated_at)}`}</p>
       <button type="button" className="btn" onClick={exportPdf}><Download size={16} aria-hidden="true" />ส่งออก PDF</button></div>
-    <header className="brief-head"><DayTile date={String(data.post_at ?? '')} /><div><h1>{typeof data.campaign === 'string' && data.campaign || 'ยังไม่ตั้งชื่อแคมเปญ'}</h1>
+    <header className="brief-head"><DayTile date={String(data.post_at ?? '')} /><div><h1>{name}</h1>
       <p>KOL {brief.kol_url ? <a href={brief.kol_url} target="_blank" rel="noreferrer noopener">{brief.kol}</a> : brief.kol} · ผู้ดูแล {brief.manager}</p></div>
       <RoadLine at={briefStage(brief)} from={0} /></header>
     {saveError && <div className="content__failure"><Alert className="mb-0">ยังไม่ได้บันทึก: {saveError}</Alert><button type="button" className="btn" onClick={() => void flush()}>บันทึกอีกครั้ง</button></div>}
@@ -193,6 +196,8 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
               <small>{!entry ? unsentBrief ? missing.length ? `ยังขาด ${missing.length} ช่อง` : clash ? 'แก้วันก่อน' : 'พร้อมส่ง' : 'ทั้งฉบับ' : changed ? 'เพิ่งมีการแก้' : offered ? `AI ร่าง ${offered} ช่อง` : lacking ? `ขาด ${lacking} ช่อง` : done ? `กรอกแล้ว ${done} ช่อง` : 'ยังว่าง'}</small></span></button>;
         })}</nav>
         {reading ? <><p id="brief-part" tabIndex={-1} className="brief-hint">กวาดตาดูภาพรวม แล้วกดบรรทัดที่อยากอ่านละเอียด</p>
+          <div className="brief-share"><button type="button" className="btn" onClick={() => void copy(kolText(name, brief.kol, data), 'บรีฟทั้งฉบับ')}><Copy size={16} aria-hidden="true" />คัดลอกทั้งฉบับ</button>
+            <p>สำหรับส่งให้ KOL ไม่มีบัดเจทและ Credit term{!!doubtful.length && <b>ยังมี {doubtful.length} ช่องที่ AI เขียนและควรตรวจก่อนส่ง: {doubtful.map(fieldLabel).join(', ')}</b>}</p></div>
           <BriefSheet data={data} marked={marked} onCopy={copy} /></>
           : <><h2 id="brief-part" tabIndex={-1} className="sr-only">{parts[part].title}</h2><p className="brief-hint">{parts[part].hint}</p>
             <div className="brief-form">{!parts[part].groups.some((group) => group.ai) && aiBox}{parts[part].groups.filter((group) => !group.second || hasSecond).map((group) => {
@@ -228,6 +233,6 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       </div>
     </div>
     {askDialog}
-    <BriefPrint brief={brief} data={data} />
+    <BriefPaper title={name} kol={brief.kol} data={data} />
   </>;
 }

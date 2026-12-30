@@ -319,6 +319,9 @@
 .brief-turn > .btn--primary { margin-left: auto; }
 
 /* the brief as something to read */
+.brief-share { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 24px; }
+.briefs .brief-share p { flex: 1 1 220px; margin: 0; color: var(--sv-ink-2); font-size: .875rem; }
+.brief-share p b { display: block; color: var(--sv-red-700); font-weight: 600; }
 .brief-sheet { display: grid; gap: 28px; }
 .brief-sheet section, .brief-sheet > dl { min-width: 0; }
 .retro.workspace-theme .briefs .brief-sheet h2 { margin: 0 0 14px; font-size: 1.375rem; font-weight: 700; }
@@ -382,7 +385,7 @@
   .brief-glance summary, .brief-glance[data-scenes] summary { grid-template-columns: minmax(0, 1fr) 20px; padding: 10px 0; }
   .brief-glance summary b { grid-column: 1 / -1; }
   .brief-glance dl, .brief-glance[data-scenes] dl { padding: 0 0 18px; }
-  .brief-turn .btn { flex: 1 1 100%; }
+  .brief-turn .btn, .brief-share .btn { flex: 1 1 100%; }
   .brief-turn .btn--primary { order: -1; }
   /* the KOL's answer stays within reach while reading */
   .brief-next__actions[data-dock] { position: fixed; inset: auto 0 calc(63px + env(safe-area-inset-bottom)); z-index: 29; grid-template-columns: 1fr 1.4fr; padding: 10px 16px; border-top: 1px solid var(--sv-line); background: #fff; }

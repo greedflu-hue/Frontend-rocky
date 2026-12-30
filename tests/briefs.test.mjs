@@ -8,7 +8,7 @@ const load = async (path, change = (text) => text) => {
   return 'data:text/javascript;base64,' + Buffer.from(ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText).toString('base64');
 };
 const content = await load('../src/features/content/content.ts');
-const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines, fieldLabel, handoff, notInPdf, pdfName } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
+const { filterChoices, inFilter, noBrand, parts, sheet, briefStep, briefStage, changedKeys, openChanges, stillUnsaved, worthSending, filled, datesClash, holdsBack, needed, aiFields, aiBefore, aiEmpty, aiOffered, aiWritten, styleLines, forKol, kolText, pdfName } = await import(await load('../src/features/briefs/brief.ts', (text) => text.replace('../content/content', content)));
 
 test('the form asks for exactly the fields the API knows', async () => {
   const api = await readFile(new URL('../../backend/library/briefs.py', import.meta.url), 'utf8').catch(() => undefined);
@@ -110,23 +110,15 @@ test('how a KOL comes across is shown topic by topic, however the team wrote it'
   assert.deepEqual(styleLines(' '), []);
 });
 
-test('the PDF holds every field but the money, the KOL link and what stands at its top', () => {
+test('the KOL gets every field but the money, with the scenes numbered as they are left', () => {
   const keys = parts.flatMap((part) => part.groups.flatMap((group) => group.fields.map((field) => field.key)));
-  const top = ['campaign', ...sheet.facts];
-  const without = (gone) => JSON.stringify(handoff(Object.fromEntries(keys.filter((key) => key !== gone).map((key) => [key, `<${key}>`]))));
-  const all = without();
-  for (const key of notInPdf) assert.ok(!all.includes(`<${key}>`), key);
-  // A product's description only stands in for selling points that are missing, and the main product for its name.
-  for (const [key, stand] of [['product_1_info', 'product_1_selling'], ['product_2_info', 'product_2_selling'], ['main_product', 'product_1_name']]) {
-    assert.ok(!all.includes(`<${key}>`), key);
-    assert.ok(without(stand).includes(`<${key}>`), key);
-  }
-  for (const key of keys) if (![...notInPdf, ...top, 'product_1_info', 'product_2_info', 'main_product'].includes(key)) assert.ok(all.includes(`<${key}>`), `${key} ${fieldLabel(key)}`);
-});
-
-test('the PDF leaves out what is empty', () => {
-  assert.deepEqual(handoff({}), { focus: '', products: [], scenes: [], look: [], post: [] });
-  assert.deepEqual(handoff({ scene_1_hook: ' ', scene_3_hook: 'เปิด' }).scenes.map((scene) => scene.title), ['ข้อมูลสินค้า']);
+  const all = { ...Object.fromEntries(keys.map((key) => [key, `<${key}>`])), platforms: ['TikTok', 'IG'], draft_due: '2027-01-01T13:04', post_at: '2027-01-03T13:04' };
+  const text = kolText('วาเลนไทน์', '@pat', all);
+  assert.deepEqual(keys.filter((key) => !['platforms', 'draft_due', 'post_at', 'kol_url', 'campaign'].includes(key) && !text.includes(`<${key}>`)), sheet.pay);
+  for (const part of ['บรีฟ วาเลนไทน์\nKOL @pat', 'แพลตฟอร์ม: TikTok · IG', 'วันนัดส่งดราฟต์: 1 ม.ค. 2570 13:04', '■ สินค้า 2', '■ Scene 05: ปิดคลิป']) assert.ok(text.includes(part), part);
+  assert.deepEqual(forKol({ main_product: 'ลิป', product_1_name: 'ลิป', scene_1_hook: 'ก', scene_4_hook: 'ข\nค', budget: '5,000', focus: ' ' }), [
+    { title: 'สินค้า', lines: [['ชื่อสินค้า', 'ลิป']] }, { title: 'Scene 01: เปิด Hook 3 วินาทีแรก', lines: [['ตัวอย่าง Hook', 'ก']] }, { title: 'Scene 02: จุดขายและประสบการณ์ใช้งาน', lines: [['ตัวอย่าง Hook', 'ข\nค']] }]);
+  assert.deepEqual(forKol({ main_product: 'ลิป' }), [{ title: 'รายละเอียดงาน', lines: [['สินค้าหลัก', 'ลิป']] }]);
 });
 
 test('the PDF is named after the campaign and the KOL', () => {

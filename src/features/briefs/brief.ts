@@ -96,25 +96,28 @@ export const sheet = {
   look: parts[1].groups.flatMap((group) => group.fields.map((field) => field.key)),
   post: ['caption', 'hashtags', 'brand_account', 'sales_channel', 'asset_links'], pay: ['budget', 'credit_term'],
 };
-/** What the PDF leaves out on purpose: the money, as it is handed on to people outside the deal, and the KOL's link, as their name is there. */
-export const notInPdf = ['budget', 'credit_term', 'kol_url'];
-/** The brief cut down to what someone needs to make the clip: only what is filled in, and of a product its selling points before its long description. */
-export function handoff(data: BriefData) {
-  const text = (key: string) => { const value = data[key]; return Array.isArray(value) ? value.join(' · ') : value?.trim() ?? ''; };
-  const lines = (keys: readonly string[]) => keys.map((key) => ({ key, label: fieldLabel(key).replace(/ \(บรรทัดละ.*/, ''), text: text(key) })).filter((line) => line.text);
-  const products = [1, 2].map((n) => ({
-    name: text(`product_${n}_name`) || (n === 1 ? text('main_product') : ''),
-    about: ['brand', 'price'].map((key) => text(`product_${n}_${key}`)).filter(Boolean).join(' · '),
-    lines: lines([text(`product_${n}_selling`) ? `product_${n}_selling` : `product_${n}_info`, `product_${n}_link`]),
-  })).filter((entry) => entry.name || entry.about || entry.lines.length);
-  // Numbered as they are left, like the calendar's Story Board: a skipped scene must not look forgotten.
-  const scenes = sceneGroups.map((group, index) => ({ title: group.title.split(': ')[1], hook: text(`scene_${index + 1}_hook`),
-    lines: lines(['points', 'visual', 'ref'].map((key) => `scene_${index + 1}_${key}`)) })).filter((entry) => entry.hook || entry.lines.length);
-  return { focus: text('focus'), products, scenes, look: lines(sheet.look), post: lines(sheet.post) };
-}
 /** The name the browser offers for the saved PDF, without what a file name cannot hold. */
 export const pdfName = (campaign: string, kol: string) => ['Brief', campaign, kol].map((part) => part.replace(/[\\/:*?"<>|\s]+/g, ' ').trim()).filter(Boolean).join(' - ');
 export const fieldLabel = (key: string) => parts.flatMap((part) => part.groups.flatMap((group) => group.fields)).find((field) => field.key === key)?.label ?? key;
+
+/** The brief as the KOL gets it, by chat or as a PDF: all of it but the money, which is agreed with the KOL apart. */
+export function forKol(data: BriefData): { title: string; lines: [label: string, text: string][] }[] {
+  const part = (title: string, keys: readonly string[]) => ({ title, lines: keys.filter((key) => isFilled(data[key])).map((key): [string, string] => {
+    const value = data[key]!;
+    return [fieldLabel(key).replace(/ \(บรรทัดละ.*\)$/, ''), Array.isArray(value) ? value.join(' · ') : key === 'draft_due' || key === 'post_at' ? momentLabel(value) : value.trim()];
+  }) });
+  const groups = (list: Group[]) => list.map((group) => part(group.title, group.fields.map((field) => field.key))).filter(({ lines }) => lines.length);
+  const products = groups(productGroups);
+  return [
+    part('รายละเอียดงาน', [...sheet.facts, ...(data.main_product === data.product_1_name ? [] : ['main_product']), ...sheet.focus]),
+    ...products.map((entry, index) => ({ ...entry, title: products.length > 1 ? `สินค้า ${index + 1}` : 'สินค้า' })),
+    // Numbered as they are left, like the storyboard in the calendar: a skipped scene must not look forgotten.
+    ...groups(sceneGroups).map((entry, index) => ({ ...entry, title: entry.title.replace(/\d+/, String(index + 1).padStart(2, '0')) })),
+    part('ตัวอย่างที่ต้องการ', sheet.look), part('ตอนโพสต์', sheet.post),
+  ].filter(({ lines }) => lines.length);
+}
+export const kolText = (title: string, kol: string, data: BriefData) => [`บรีฟ ${title}\nKOL ${kol}`, ...forKol(data).map((part) =>
+  [`■ ${part.title}`, ...part.lines.map(([label, text]) => `${label}:${text.includes('\n') ? '\n' : ' '}${text}`)].join('\n'))].join('\n\n');
 
 /** What someone else changed since this page last looked, leaving out what is being typed here. */
 export const changedKeys = (before: BriefData, after: BriefData, typing: BriefData) => [...new Set([...Object.keys(before), ...Object.keys(after)])]
