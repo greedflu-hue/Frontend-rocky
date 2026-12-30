@@ -41,7 +41,7 @@ test('blank text does not count as filled', () => {
   assert.equal(filled(parts[0], { campaign: ' ', main_product: 'ลิป', platforms: [] }).done, 1);
 });
 
-test('a draft stays on its first part until that is filled in', () => {
+test('a draft reaches its last step only once everything needed is filled in', () => {
   const data = { kol_url: 'x', campaign: 'x', main_product: 'x', post_at: 'x', draft_due: 'x', platforms: ['IG'], scope: 'x', budget: ' ' };
   assert.deepEqual(holdsBack(data), ['budget', 'credit_term']);
   assert.deepEqual(holdsBack({ ...data, budget: '1', credit_term: '1' }), []);

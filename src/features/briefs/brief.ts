@@ -79,7 +79,7 @@ export const parts: { title: string; hint: string; groups: Group[] }[] = [
 /** What a brief needs before it can be sent; the server's briefs.REQUIRED decides. All of it is in the first part. */
 export const needed = [['kol_url', 'ลิงก์โปรไฟล์ KOL'], ['campaign', 'แคมเปญ'], ['main_product', 'สินค้าหลัก'], ['post_at', 'วันและเวลาโพสต์'], ['draft_due', 'วันนัดส่งดราฟต์'],
   ['platforms', 'แพลตฟอร์ม'], ['scope', 'รายละเอียดงาน'], ['budget', 'บัดเจท'], ['credit_term', 'Credit term']] as const;
-/** What keeps a draft on its first part. */
+/** What keeps a draft from its last step, where it is sent. */
 export const holdsBack = (data: BriefData) => needed.map(([key]) => key).filter((key) => !isFilled(data[key]));
 /** The server refuses these dates when the brief is sent; said while they are typed. */
 export const datesClash = (data: BriefData) => isFilled(data.draft_due) && isFilled(data.post_at) && data.draft_due! >= data.post_at! ? 'วันนัดส่งดราฟต์ต้องมาก่อนวันโพสต์' : '';

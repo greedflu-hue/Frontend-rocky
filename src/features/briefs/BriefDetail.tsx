@@ -99,9 +99,9 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     catch (reason) { setError(errorMessage(reason)); }
     finally { setBusy(false); }
   }
-  /** A draft leaves its first part only once that is filled in; otherwise this goes to the first field missing. */
+  /** Every part can be read and written at any time; only the last step, where a draft is sent, waits for what is missing and goes there instead. */
   function mayOpen(index: number) {
-    const lacking = unsentBrief && index > 0 ? holdsBack(data) : [];
+    const lacking = unsentBrief && index === READ ? holdsBack(data) : [];
     setHeld(lacking.length > 0);
     if (lacking.length) goTo(lacking[0]);
     return !lacking.length;
@@ -113,7 +113,6 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
   }
   function goTo(key: string) {
     const index = Math.max(0, parts.findIndex((entry) => entry.groups.some((group) => group.fields.some((field) => field.key === key))));
-    if (index > 0 && !mayOpen(index)) return;
     setPicked(index);
     window.setTimeout(() => {
       const field = document.getElementById(`brief-${key}`) ?? document.querySelector<HTMLInputElement>('.content-platforms input'), fold = field?.closest('details');
