@@ -14,7 +14,6 @@ import { aiBefore, aiEmpty, aiFacts, aiFields, aiOffered, aiWritten, angleText, 
 import { BriefAi } from './BriefAi';
 import { Field, Fold } from './BriefFields';
 import { BriefMessages } from './BriefMessages';
-import { BriefPaper } from './BriefPaper';
 import { BriefSheet } from './BriefSheet';
 import { ChannelNote } from './ChannelNote';
 import { useBrief, useChannel } from './useBrief';
@@ -27,6 +26,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
   const channel = useChannel(brief, show);
   const [picked, setPicked] = useState<number>();
   const [busy, setBusy] = useState(false);
+  const [making, setMaking] = useState(false); // the PDF
   const [error, setError] = useState('');
   const [held, setHeld] = useState(false); // tried to go on with something still missing
   const [direction, setDirection] = useState<string>(); // what the manager wants from the AI; until typed, what the last request said
@@ -132,17 +132,22 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
     onConfirm: () => { setPicked(undefined); void run('send', {}, 'บันทึกว่าส่งบรีฟแล้ว'); } });
   const accept = () => ask({ title: 'KOL รับงานแล้ว', confirmLabel: 'บันทึกว่ารับงาน', description: `งาน "${brief.campaign}" จะเข้าปฏิทินของ ${brief.manager} วันที่ ${momentLabel(brief.post_at)} พร้อม Story Board จากบรีฟ หลังจากนี้ยกเลิกบรีฟไม่ได้`,
     onConfirm: () => { void run('accept', {}, 'บันทึกแล้ว งานอยู่ในปฏิทิน'); } });
-  async function print() {
-    // Only letters that have arrived are printed.
-    await Promise.allSettled(['400', '700'].flatMap((weight) => ['Montserrat', '"SV Thai"'].map((font) => document.fonts.load(`${weight} 1em ${font}`, 'Aก'))));
-    if (!document.querySelector('.paper')) return; // the person left the page meanwhile
-    const title = document.title; // the browser names the file after the page
-    document.title = pdfName(String(data.campaign ?? ''), brief!.kol);
-    window.addEventListener('afterprint', () => { document.title = title; }, { once: true });
-    window.print();
+  async function download() {
+    setMaking(true); setError('');
+    try {
+      const { briefPdf } = await import('./briefPdf'); // half a megabyte, so only for who asks for the file
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await briefPdf(name, brief!.kol, data));
+      link.download = `${pdfName(String(data.campaign ?? ''), brief!.kol)}.pdf`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000); // a phone may still be reading it
+      onDone('ดาวน์โหลด PDF แล้ว');
+    } catch (reason) { console.error(reason); setError('ทำไฟล์ PDF ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); }
+    finally { setMaking(false); }
   }
-  const exportPdf = () => doubtful.length ? ask({ title: 'ส่งออก PDF', confirmLabel: 'ส่งออก', description: `ยังมี ${doubtful.length} ช่องที่ AI เขียนและควรตรวจก่อนส่งต่อ: ${doubtful.map(fieldLabel).join(', ')}`,
-    onConfirm: () => window.setTimeout(print) }) : void print(); // once the question has closed
+  const askPdf = () => doubtful.length ? ask({ title: 'ดาวน์โหลด PDF', confirmLabel: 'ดาวน์โหลด', description: `ยังมี ${doubtful.length} ช่องที่ AI เขียนและควรตรวจก่อนส่งต่อ: ${doubtful.map(fieldLabel).join(', ')}`,
+    onConfirm: () => void download() }) : void download();
+  const pdf = <button type="button" className="btn" disabled={making} onClick={askPdf}><Download size={16} aria-hidden="true" />{making ? 'กำลังทำไฟล์…' : 'ดาวน์โหลด PDF'}</button>;
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => onDone(`คัดลอก${label}แล้ว`), () => setError('คัดลอกไม่ได้ ลองเลือกข้อความแล้วคัดลอกเอง'));
   const sendButton = <button type="button" className="btn btn--primary" disabled={busy} onClick={send}><Send size={16} aria-hidden="true" />บันทึกว่าส่งแล้ว</button>;
   const drop = brief.item ? null : brief.status === 'draft'
@@ -160,13 +165,13 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       <ul className="brief-needs">{missing.map(([key, label]) => <li key={key}><button type="button" onClick={() => goTo(key)}>{label}<ArrowRight size={18} aria-hidden="true" /></button></li>)}</ul></>
     : clash ? <><h2>แก้วันก่อนส่งให้ KOL</h2><p>{clash}</p>
       <button type="button" className="btn btn--primary" onClick={() => goTo('draft_due')}>แก้วันนัดส่งดราฟต์</button></>
-    : <><h2>ข้อมูลครบแล้ว ส่งให้ KOL ได้เลย</h2><p>คัดลอกจากหน้าตรวจหรือส่งออก PDF ส่งให้ {brief.kol} ทาง LINE หรือแชต แล้วบันทึกที่นี่</p>
+    : <><h2>ข้อมูลครบแล้ว ส่งให้ KOL ได้เลย</h2><p>คัดลอกจากหน้าตรวจหรือดาวน์โหลด PDF ส่งให้ {brief.kol} ทาง LINE หรือแชต แล้วบันทึกที่นี่</p>
       {sendButton}{!reading && <button type="button" className="link-button" onClick={() => goPart(READ)}>ตรวจทั้งฉบับก่อน</button>}</>;
 
   const aiBox = !brief.item && <BriefAi key="ai" ai={ai} busy={busy} working={aiBusy} ready={isFilled(data.main_product) || isFilled(data.product_1_name)} wish={wish} story={story.split('\n')[0]} onDropStory={() => setAngle('')}
     channel={channel.busy ? 'reading' : brief.channel?.watching ? 'watching' : brief.channel?.status === 'ready' || brief.channel?.style ? brief.kol : ''} facts={aiFacts.filter(([key]) => !isFilled(data[key]))} empty={empty} offered={drafted.length} written={written.length} doubtful={doubtful.map(fieldLabel)}
     onWish={setDirection} onAngles={askAngles} onDraft={(fields) => void askAi(fields)} onRead={part === STORY ? undefined : () => goPart(STORY)}
-    onUndo={() => undo(written, true)} onClose={() => void closeAi()} onPdf={exportPdf} goTo={goTo}>
+    onUndo={() => undo(written, true)} onClose={() => void closeAi()} pdf={pdf} goTo={goTo}>
     {!!angles.length && <div className="brief-angles"><h3>เลือกมุมเล่าของคลิปนี้</h3>
       <p>{empty.length ? 'เลือกแล้ว AI จะเขียนลงช่องที่ว่างให้เลย ข้อความที่กรอกไว้แล้วจะไม่เปลี่ยน' : 'ช่องที่ AI เขียนได้มีข้อความครบแล้ว ถ้าเลือก AI จะเขียนใหม่ทุกช่อง'}</p>
       <ol>{angles.map((entry, index) => <li key={entry.title}><h4>{entry.title}</h4><blockquote>{entry.hook}</blockquote>
@@ -178,7 +183,7 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
   return <>
     <div className="brief-bar">{back}
       <p role="status">{saveError ? '' : onlyRefused ? `ยังไม่ได้บันทึก: ${unsaved.map(fieldLabel).join(', ')}` : dirty ? 'กำลังบันทึก…' : failure ? 'ขาดการเชื่อมต่อ กำลังลองใหม่' : `บันทึกแล้ว · ${brief.updated_by ?? brief.manager} แก้ล่าสุด ${formatDate(brief.updated_at)}`}</p>
-      <button type="button" className="btn" onClick={exportPdf}><Download size={16} aria-hidden="true" />ส่งออก PDF</button></div>
+      {pdf}</div>
     <header className="brief-head"><DayTile date={String(data.post_at ?? '')} /><div><h1>{name}</h1>
       <p>KOL {brief.kol_url ? <a href={brief.kol_url} target="_blank" rel="noreferrer noopener">{brief.kol}</a> : brief.kol} · ผู้ดูแล {brief.manager}</p></div>
       <RoadLine at={briefStage(brief)} from={0} /></header>
@@ -233,6 +238,5 @@ export function BriefDetail({ id, user, onBack, onDone }: { id: number; user: Us
       </div>
     </div>
     {askDialog}
-    <BriefPaper title={name} kol={brief.kol} data={data} />
   </>;
 }

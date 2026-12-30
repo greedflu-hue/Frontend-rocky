@@ -96,7 +96,7 @@ export const sheet = {
   look: parts[1].groups.flatMap((group) => group.fields.map((field) => field.key)),
   post: ['caption', 'hashtags', 'brand_account', 'sales_channel', 'asset_links'], pay: ['budget', 'credit_term'],
 };
-/** The name the browser offers for the saved PDF, without what a file name cannot hold. */
+/** The name of the PDF file, without what a file name cannot hold. */
 export const pdfName = (campaign: string, kol: string) => ['Brief', campaign, kol].map((part) => part.replace(/[\\/:*?"<>|\s]+/g, ' ').trim()).filter(Boolean).join(' - ');
 export const fieldLabel = (key: string) => parts.flatMap((part) => part.groups.flatMap((group) => group.fields)).find((field) => field.key === key)?.label ?? key;
 

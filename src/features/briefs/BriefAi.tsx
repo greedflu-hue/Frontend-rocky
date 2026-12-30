@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Download, Sparkles } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import type { AiDraft } from './brief';
 
 /** The AI's side of the form: say what the clip should be, get three stories or straight drafts, and undo what does not fit. */
-export function BriefAi({ ai, busy, working, ready, wish, story, channel, facts, empty, offered, written, doubtful, onWish, onAngles, onDraft, onUndo, onClose, onDropStory, onRead, onPdf, goTo, children }: {
+export function BriefAi({ ai, busy, working, ready, wish, story, channel, facts, empty, offered, written, doubtful, onWish, onAngles, onDraft, onUndo, onClose, onDropStory, onRead, pdf, goTo, children }: {
   /** `ready`: there is a product to write about. `channel`: the KOL whose channel the AI knows, or 'reading' or 'watching' while it looks at the posts or the clips. `onRead`: opens the scenes, unless they are on this page. `children`: the stories to choose from. */
   ai?: AiDraft | null; busy: boolean; working: boolean; ready: boolean; wish: string; story: string; channel: string; facts: readonly (readonly [string, string])[]; empty: string[]; offered: number; written: number; doubtful: string[];
-  onWish: (text: string) => void; onAngles: () => void; onDraft: (fields: string[]) => void; onUndo: () => void; onClose: () => void; onDropStory: () => void; onRead?: () => void; onPdf: () => void; goTo: (key: string) => void; children?: ReactNode;
+  onWish: (text: string) => void; onAngles: () => void; onDraft: (fields: string[]) => void; onUndo: () => void; onClose: () => void; onDropStory: () => void; onRead?: () => void; pdf: ReactNode; goTo: (key: string) => void; children?: ReactNode;
 }) {
   const missing = (title: string) => !!ai?.missing.length && <details className="brief-tips"><summary>{title}อีก {ai.missing.length} เรื่อง</summary><ul className="brief-missing">{ai.missing.map((entry) => <li key={entry}>{entry}</li>)}</ul></details>;
   const done = ai?.status === 'complete' && !ai.angles.length; // the fields are written, so the wish has done its work
@@ -31,7 +31,7 @@ export function BriefAi({ ai, busy, working, ready, wish, story, channel, facts,
       : <><p>{written ? <>อ่านทวนก่อนส่ง{!!doubtful.length && <> โดยเฉพาะ <b>{doubtful.join(', ')}</b></>}</> : 'เรียบร้อยแล้ว'}{story && <> · มุม “{story}” {drop}</>}</p>
         {!!offered && <p>อีก {offered} ช่องมีข้อความของคนอยู่ จึงไม่ได้เขียนทับ ดูร่างได้ใต้ช่องนั้น</p>}
         {!written && !!doubtful.length && <p>ควรตรวจก่อนใช้: {doubtful.join(', ')}</p>}{missing('ร่างจะดีขึ้นถ้าเติม')}
-        <div className="brief-ai__do">{!!written && onRead && <button type="button" className="btn btn--primary" onClick={onRead}>ดู Story Board<ArrowRight size={16} aria-hidden="true" /></button>}{!!written && <button type="button" className="btn" onClick={onPdf}><Download size={16} aria-hidden="true" />ส่งออก PDF</button>}
+        <div className="brief-ai__do">{!!written && onRead && <button type="button" className="btn btn--primary" onClick={onRead}>ดู Story Board<ArrowRight size={16} aria-hidden="true" /></button>}{!!written && pdf}
           {!!written && <button type="button" className="brief-link" disabled={busy} onClick={onUndo}>ย้อนกลับทั้งหมด</button>}<button type="button" className="brief-link" disabled={busy} onClick={onClose}>ปิดกล่องนี้</button></div></>}
   </div></section>;
 }
